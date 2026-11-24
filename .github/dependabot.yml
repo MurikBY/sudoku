@@ -88,6 +88,9 @@ updates:
       # The Node runtime moves by hand, together with CI and @types/node.
       - dependency-name: node
         update-types: ["version-update:semver-major"]
+      # Odd nginx minors are mainline; the stable branch moves by hand.
+      - dependency-name: nginx
+        update-types: ["version-update:semver-minor"]
     groups:
       minor-and-patch:
         patterns:
