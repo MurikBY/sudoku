@@ -10,3 +10,4 @@ Read in this order.
 | [SECURITY.md](SECURITY.md) | Trust boundaries and known limits |
 | [LEARN.md](LEARN.md) | How Learn works |
 | [DESIGN.md](DESIGN.md) | Palette, type, and the gazette components |
+| [COMMANDS.md](COMMANDS.md) | How to run the checks and the test database |
