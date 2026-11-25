@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker run -d --rm --name sudoku-test-pg -e POSTGRES_USER=sudoku -e POSTGRES_PASSWORD=test -e POSTGRES_DB=sudoku_test --tmpfs /var/lib/postgresql/data -p 127.0.0.1:55433:5432 postgres:16.14-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777)",
+      "Bash(docker exec sudoku-test-pg pg_isready -h 127.0.0.1 -U sudoku -d sudoku_test)",
+      "Bash(docker stop sudoku-test-pg)",
+      "Bash(uv run --directory backend ruff check . ../deploy)",
+      "Bash(uv run --directory backend ruff format --check . ../deploy)",
+      "Bash(uv run --directory backend mypy app ../deploy)",
+      "Bash(uv run --directory backend python scripts/export_openapi.py --check)",
+      "Bash(uv run --directory backend pytest)",
+      "Bash(npm --prefix frontend run gen:api)",
+      "Bash(git diff --exit-code frontend/src/api/schema.d.ts)",
+      "Bash(npm --prefix frontend run lint)",
+      "Bash(npm --prefix frontend run typecheck)",
+      "Bash(npm --prefix frontend test)",
+      "Bash(npm --prefix frontend run build)"
+    ]
+  },
+  "env": {
+    "DATABASE_URL": "postgresql+asyncpg://sudoku:test@127.0.0.1:55433/sudoku_test",
+    "BOT_TOKEN": "123456:ABC-DEF",
+    "DOMAIN": "sudoku.murik.dev",
+    "WEBAPP_URL": "https://sudoku.murik.dev",
+    "ALLOWED_ORIGINS": "[\"https://sudoku.murik.dev\"]",
+    "TELEGRAM_BOT_ENABLED": "false"
+  }
+}
