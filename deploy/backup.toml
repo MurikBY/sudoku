@@ -1,0 +1,25 @@
+# What the off-server backup of this project copies and where it stores the copy.
+# Read on the server by server-backup, the host tool that makes the backup with
+# restic. Secrets are not here: they are in /etc/sudoku/backup.env on the server.
+
+schema = 1
+
+[repository]
+bucket = "murik-sudoku"
+endpoint = "s3.eu-central-003.backblazeb2.com"
+
+[database]
+container = "sudoku-postgres-1"
+user = "sudoku"
+name = "sudoku"
+dump_file = "sudoku.sql"
+
+[files]
+paths = ["/opt/sudoku/.env"]
+
+[schedule]
+backup = "*-*-* 03:30:00 UTC"
+check = "Sun *-*-* 04:00:00 UTC"
+
+[restore_check]
+required_tables = ["alembic_version", "users"]
