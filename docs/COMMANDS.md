@@ -9,7 +9,7 @@ Deploy, backups and restore: [DEPLOY.md](DEPLOY.md).
 Backend tests run against a disposable Postgres, never the dev database. Its data lives in RAM and disappears when the container stops, it listens on `127.0.0.1` only, and its password `test` is not a secret: CI uses the same.
 
 ```bash
-docker run -d --rm --name sudoku-test-pg -e POSTGRES_USER=sudoku -e POSTGRES_PASSWORD=test -e POSTGRES_DB=sudoku_test --tmpfs /var/lib/postgresql/data -p 127.0.0.1:55433:5432 postgres:16.14-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777
+docker run -d --rm --name sudoku-test-pg -e POSTGRES_USER=sudoku -e POSTGRES_PASSWORD=test -e POSTGRES_DB=sudoku_test --tmpfs /var/lib/postgresql/data -p 127.0.0.1:55433:5432 postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
 ```
 
 ```bash
