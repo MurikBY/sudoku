@@ -92,6 +92,8 @@ restic snapshots --no-lock --host sudoku
 cd /opt/sudoku && docker compose stop backend && ./deploy/backup-db.sh && docker compose exec -T postgres dropdb -U sudoku sudoku && docker compose exec -T postgres createdb -U sudoku sudoku
 ```
 
+If the command stops before the database is dropped, the data is untouched: `docker compose start backend` brings the application back.
+
 On a new host, restore `.env` first, then start postgres alone. The backend would run the migrations and create the tables before the load.
 
 ```bash
