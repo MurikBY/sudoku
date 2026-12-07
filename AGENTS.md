@@ -38,3 +38,4 @@ Backend layers: `api/` (routers, HTTP only) → `services/` (business logic) →
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | How the host is deployed, backed up, and restored |
 | [`docs/LEARN.md`](docs/LEARN.md) | How Learn works |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Palette, type, and the gazette components |
+| [`docs/COMMANDS.md`](docs/COMMANDS.md) | How to run the checks and the test database |
