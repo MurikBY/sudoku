@@ -7,6 +7,8 @@ from tests.deploy_scripts import load_deploy_script
 
 _PRUNE = load_deploy_script("prune_backups")
 NOW = datetime(2026, 11, 13, 20, 0, tzinfo=UTC)
+# \d matches these digits too; backup-db.sh writes ASCII ones only.
+_ARABIC_INDIC_DIGITS = str.maketrans({str(digit): chr(0x0660 + digit) for digit in range(10)})
 
 
 def _stamp(moment: datetime) -> str:
@@ -44,16 +46,23 @@ def test_newest_dump_is_kept_even_when_it_is_old() -> None:
 def test_prune_removes_old_dumps_and_nothing_else(tmp_path: Path) -> None:
     for days in range(0, 120):
         _write_dump(tmp_path, NOW - timedelta(days=days))
-    (tmp_path / "sudoku-manual-copy.dump").write_bytes(b"manual")
-    (tmp_path / "cron.log").write_text("log")
+    # The last two are old enough to be pruned if prune took them for dumps.
+    stamp = _stamp(NOW - timedelta(days=50, hours=1))
+    not_dumps = [
+        "sudoku-manual-copy.dump",
+        "cron.log",
+        f"sudoku-{stamp}.dump\n",
+        f"sudoku-{stamp.translate(_ARABIC_INDIC_DIGITS)}.dump",
+    ]
+    for name in not_dumps:
+        (tmp_path / name).write_bytes(b"not a dump")
 
     removed, kept = _PRUNE.prune(tmp_path, NOW)
 
     dumps = sorted(path.name for path in tmp_path.glob("sudoku-2*.dump"))
     assert kept == len(dumps)
     assert len(removed) == 120 - kept
-    assert (tmp_path / "sudoku-manual-copy.dump").exists()
-    assert (tmp_path / "cron.log").exists()
+    assert [name for name in not_dumps if not (tmp_path / name).exists()] == []
     assert f"sudoku-{_stamp(NOW)}.dump" in dumps
 
 

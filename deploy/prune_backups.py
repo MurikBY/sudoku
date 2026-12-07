@@ -12,14 +12,14 @@ KEEP_WEEKS = 4
 KEEP_MONTHS = 6
 
 # The names backup-db.sh writes; the UTC stamp sorts in time order.
-_DUMP_NAME = re.compile(r"^sudoku-(\d{8}T\d{6}Z)\.dump$")
+_DUMP_NAME = re.compile(r"sudoku-([0-9]{8}T[0-9]{6}Z)\.dump")
 _STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
 
 
 def _dumps(backup_dir: Path) -> list[tuple[datetime, Path]]:
     found: list[tuple[datetime, Path]] = []
     for path in backup_dir.iterdir():
-        match = _DUMP_NAME.match(path.name)
+        match = _DUMP_NAME.fullmatch(path.name)
         if match is not None and path.is_file():
             stamp = datetime.strptime(match.group(1), _STAMP_FORMAT).replace(tzinfo=UTC)
             found.append((stamp, path))
