@@ -22,7 +22,7 @@ docker stop sudoku-test-pg
 
 - Repeat `pg_isready` until it prints `accepting connections`. It checks TCP on purpose: on first start the image runs a temporary server on the Unix socket only, and a socket check reports ready too early.
 - If `docker run` says the name is already in use, the container is running: reuse it.
-- The image is the same ref as `docker-compose.yml`. Dependabot does not see it here: update it by hand together with CI.
+- The image is the same ref as `docker-compose.yml`. Dependabot does not see it here: update it by hand together with CI and with `.claude/settings.json`, whose rule allows this command as an exact string.
 
 ## Backend checks
 
