@@ -5,9 +5,9 @@ from pathlib import Path
 
 from backup_files import dumps, env_copy
 
-# Backups come from the daily cron and from every deploy. Recent ones are all kept,
-# because a bad migration is found within days; older ones thin out to one a week,
-# then one a month. Pruning runs only after a new dump, so a stopped cron deletes nothing.
+# deploy.sh takes a dump before every deploy. Recent ones are all kept, because a bad
+# migration is found within days; older ones thin out to one a week, then one a month.
+# Pruning runs only after a new dump, so a stretch without deploys deletes nothing.
 KEEP_EVERY_DUMP_DAYS = 7
 KEEP_WEEKS = 4
 KEEP_MONTHS = 6

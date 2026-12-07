@@ -84,6 +84,14 @@ Migration `018` creates `rating_counter_archive` and seeds one row per difficult
 
 **Trade-off.** Any client can report a time up to the age of the game. Waiting, or solving off the recorded path, is inside the bound.
 
+## Off-server backups
+
+**Decision.** The copy off the server is made by `server-backup`, a host tool that is not part of this repository. It runs restic from systemd timers and stores the database and the production `.env` in a Backblaze B2 bucket that only this project uses. This repository holds its config, `deploy/backup.toml`, and nothing else of it. The nightly dump from cron, the weekly encrypted copy sent to Telegram, and the check that the newest dump was fresh were retired on 2026-12-07. `deploy.sh` still takes a dump on the host before the migrations. What is copied, when, and how to restore it is in [DEPLOY.md](DEPLOY.md).
+
+**Why.** The Telegram copy was one dump a week, so losing the host could cost seven days of games, and `.env` was not in it. The freshness alert was sent from the host it watched, so a dead host stayed silent. No job restored a copy to prove that it could be read. Now there is a snapshot every night with a history behind it, a weekly job restores the newest dump into a throwaway database, and a monitor outside the host alerts when a run fails or does not happen. The same tool backs up every project on the host, so the backup code is written and tested once, in its own repository, and a project adds one config file.
+
+**Trade-off.** A restore needs the restic password and the B2 key from the owner's password manager; without the password nothing reads the copy. The backup no longer arrives with a deploy of this repository: a new host needs the tool installed and `/etc/sudoku/backup.env` filled in before anything is copied. The data sits with a third party, encrypted before it leaves the host.
+
 ## What would change at 100,000 users
 
 `games` is indexed on `user_id`, `party_id`, `share_code`, `is_analysis`, `is_lesson`, and `analysis_source_game_id`. `party_members` is indexed on `user_id` and `game_id` beside its `(party_id, user_id)` key. There is no index on `difficulty` or `status`. A partial index for the rating reads must use the `IS FALSE` form of `SCORED_GAME` in its predicate: PostgreSQL 16 does not match `NOT is_analysis` to the queries.

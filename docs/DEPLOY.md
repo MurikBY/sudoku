@@ -16,38 +16,124 @@ bash reads a script while it runs. When a commit changes `deploy.sh` itself, run
 
 ## Backups
 
-| When (UTC) | Script | What it does |
+There are two copies. A dump on the host makes a deploy reversible. A copy off the server survives the loss of the host.
+
+### On the host, before every deploy
+
+`deploy.sh` runs `backup-db.sh` right before the migrations: `pg_dump` in custom format to `backups/sudoku-<stamp>.dump`. After each dump, `prune_backups.py` keeps every dump of the last 7 days, then the newest dump of each of the last 4 weeks and of each of the last 6 months that have one. It runs only after a new dump succeeds, so a failed dump never costs an old one. `.env` is not copied next to the dumps.
+
+### Off the server
+
+`server-backup` makes this copy with restic. It is a separate tool installed on the host, not code in this repository: the reasons are in [DECISIONS.md](DECISIONS.md#off-server-backups). It runs from two systemd timers and reads [`deploy/backup.toml`](../deploy/backup.toml) from the checkout at every run. The schedule also lives in the timers, so a new schedule is live only after the tool writes its units again.
+
+| When (UTC) | Timer | What it does |
 |---|---|---|
-| every deploy | `backup-db.sh` | `pg_dump` to `backups/sudoku-<stamp>.dump` before the migrations |
-| daily 03:30 | `backup-db.sh` | the same dump |
-| daily 05:00 | `check-backup-freshness.sh` | the bot messages `ADMIN_TELEGRAM_IDS` when the newest dump is older than 26 hours |
-| Monday 04:00 | `send-weekly-backup.sh` | the bot sends the newest dump, AES-256 encrypted, to `BACKUP_TELEGRAM_CHAT_ID` |
+| daily 03:30 | `sudoku-backup.timer` | takes one snapshot of the database and one of `.env`, then applies the retention |
+| Sunday 04:00 | `sudoku-backup-check.timer` | runs `restic check`, restores the newest dump into a throwaway container, and counts the rows of `alembic_version` and `users`; an empty table fails the check |
 
-Root's crontab on the host:
+- **What is copied.** A plain SQL dump of the `sudoku` database, stored as `/sudoku.sql`, and the production `/opt/sudoku/.env`. The dump goes from `pg_dump` straight into restic and is never written to the host's disk. The database is the only persistent state: the application stores no files.
+- **Where.** A restic repository in Backblaze B2, bucket `murik-sudoku`, region EU Central. restic encrypts on the host, before upload.
+- **Retention.** Every snapshot of the last 2 days, then 7 daily, 4 weekly, and 6 monthly.
+- **Alerts.** Each job reports to a monitor outside the host. A failed run, or a run that did not happen, reaches the owner.
+- **Secrets.** The restic password and the B2 application key are in `/etc/sudoku/backup.env` on the host, mode `600`, owner root, and in the owner's password manager. They are not in this repository and not in the copy.
+- **Not copied.** The dumps on the host and `/etc/sudoku/backup.env`. Code and images come from git.
 
-```
-30 3 * * * /opt/sudoku/deploy/backup-db.sh >> /opt/sudoku/backups/cron.log 2>&1
-0 4 * * 1 /opt/sudoku/deploy/send-weekly-backup.sh >> /opt/sudoku/backups/cron.log 2>&1
-0 5 * * * /opt/sudoku/deploy/check-backup-freshness.sh >> /opt/sudoku/backups/cron.log 2>&1
-```
-
-After each dump, `prune_backups.py` keeps every dump of the last 7 days, then the newest dump of each of the last 4 weeks and of each of the last 6 months. It runs only after a new dump succeeds, so a stopped cron deletes nothing. `.env` is not copied next to the dumps.
-
-The weekly copy is the only one off the server. Its passphrase is `BACKUP_PASSPHRASE` in `.env`; keep a copy in a password manager, because the copy cannot be opened without it.
+Restore drill: 2026-12-06. The copy was read on a workstation with restic alone and the values from the password manager, loaded into an empty database, and compared with production. All 8 tables matched by row count and row checksum, and `.env` matched by SHA-256.
 
 ## Restoring
 
-`restore-db.sh` stops the backend, replaces the data in `POSTGRES_DB`, and starts the backend again. It is destructive.
+Both ways replace the data in the database.
 
-From a dump on the host:
+### From a dump on the host
+
+`restore-db.sh` stops the backend, replaces the data in `POSTGRES_DB`, and starts the backend again. It is destructive.
 
 ```bash
 cd /opt/sudoku && ./deploy/restore-db.sh backups/sudoku-<stamp>.dump
 ```
 
-From the weekly copy in Telegram, decrypt it first, then copy the dump to the host and restore it the same way. On macOS, copy the passphrase from the password manager and pipe it in from the clipboard, so it never lands in the shell history; clear the clipboard afterwards:
+### From the copy off the server
+
+The copy is an ordinary restic repository, so restic alone restores it, from any machine: neither the host nor `server-backup` is needed. The drill used restic 0.20. A restore takes four values from the password manager: the repository address, the restic password, and the keyID and applicationKey of the B2 key. Without the restic password nothing can read the copy.
+
+The commands run on a workstation, in zsh on macOS. `<host>` is the SSH name of the server.
+
+**Values.** The address is not a secret: it repeats `deploy/backup.toml`.
 
 ```bash
-pbpaste | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass stdin -in sudoku-<stamp>.dump.enc -out sudoku-<stamp>.dump
-pbcopy < /dev/null
+export RESTIC_REPOSITORY='s3:https://s3.eu-central-003.backblazeb2.com/murik-sudoku'
 ```
+
+Each secret is entered hidden: copy it, run the command, paste, press Enter. The value stays off the screen and out of the shell history. The command clears the clipboard, also after Ctrl-C.
+
+```bash
+{ read -rs 'RESTIC_PASSWORD?restic password: ' && export RESTIC_PASSWORD; } always { pbcopy < /dev/null; echo; }
+```
+
+```bash
+{ read -rs 'AWS_ACCESS_KEY_ID?keyID: ' && export AWS_ACCESS_KEY_ID; } always { pbcopy < /dev/null; echo; }
+```
+
+```bash
+{ read -rs 'AWS_SECRET_ACCESS_KEY?applicationKey: ' && export AWS_SECRET_ACCESS_KEY; } always { pbcopy < /dev/null; echo; }
+```
+
+**Snapshots.** `db` snapshots hold `/sudoku.sql`, `files` snapshots hold `/opt/sudoku/.env`. Every command uses `--no-lock`: an interrupted read then leaves no lock for the nightly job to fail on. Pick snapshots by ID, not `latest`: the host may write a new one while the restore runs.
+
+```bash
+restic snapshots --no-lock --host sudoku
+```
+
+**Database.** The dump loads only into an empty database, in one transaction. On the running host, take a dump, stop the backend, and recreate the database:
+
+```bash
+cd /opt/sudoku && ./deploy/backup-db.sh && docker compose stop backend && docker compose exec -T postgres dropdb -U sudoku sudoku && docker compose exec -T postgres createdb -U sudoku sudoku
+```
+
+On a new host, restore `.env` first, then start postgres alone. The backend would run the migrations and create the tables before the load.
+
+```bash
+cd /opt/sudoku && docker compose up -d postgres
+```
+
+Then load from the workstation. `COMMIT` is sent only after restic has delivered the whole dump, so a broken stream leaves the database empty. Success is the last line `LOADED`. `VERBOSITY=sqlstate` keeps row data out of error messages.
+
+```bash
+{ echo 'BEGIN;'; restic dump --no-lock --quiet <db snapshot id> /sudoku.sql && printf 'COMMIT;\n\\echo LOADED\n'; } | ssh <host> docker exec -i sudoku-postgres-1 psql -X -q -U sudoku -d sudoku -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate
+```
+
+Start the application: `docker compose start backend` on the running host, `./deploy/deploy.sh` on a new one. If the load cannot be finished on the running host, `restore-db.sh` with the dump just taken brings the previous data back.
+
+**`.env`.** The file goes to the host under a temporary name with mode `600` and replaces the live one only after its SHA-256 matches the snapshot. Its content never reaches the screen or the workstation's disk. Each step names its own success: a hash, `SENT`, `REPLACED`. Without it, stop: restic did not deliver the file.
+
+The hash in the snapshot:
+
+```bash
+sha=$(set -o pipefail; restic dump --no-lock --quiet <files snapshot id> /opt/sudoku/.env | shasum -a 256) && echo $sha
+```
+
+The file, to the host:
+
+```bash
+(set -o pipefail; restic dump --no-lock --quiet <files snapshot id> /opt/sudoku/.env | ssh <host> 'umask 077 && cat > /opt/sudoku/.env.restored') && echo SENT
+```
+
+The hash on the host must equal the first one:
+
+```bash
+ssh <host> sha256sum /opt/sudoku/.env.restored
+```
+
+Then into place:
+
+```bash
+ssh <host> 'test -s /opt/sudoku/.env.restored && mv /opt/sudoku/.env.restored /opt/sudoku/.env && echo REPLACED'
+```
+
+**After.** Close the terminal window or drop the values:
+
+```bash
+unset RESTIC_REPOSITORY RESTIC_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+```
+
+Replacing a lost host has not been rehearsed: the drill covered reading the copy and loading it into an empty database. A new host also needs Docker, the reverse proxy, and this checkout in `/opt/sudoku`, which this document does not cover.
