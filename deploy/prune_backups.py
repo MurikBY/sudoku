@@ -1,9 +1,8 @@
+import re
 import sys
 from collections.abc import Callable, Hashable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-
-from backup_files import dumps
 
 # deploy.sh takes a dump before every deploy. Recent ones are all kept, because a bad
 # migration is found within days; older ones thin out to one a week, then one a month.
@@ -11,6 +10,20 @@ from backup_files import dumps
 KEEP_EVERY_DUMP_DAYS = 7
 KEEP_WEEKS = 4
 KEEP_MONTHS = 6
+
+# The names backup-db.sh writes; the UTC stamp sorts in time order.
+_DUMP_NAME = re.compile(r"^sudoku-(\d{8}T\d{6}Z)\.dump$")
+_STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
+
+
+def _dumps(backup_dir: Path) -> list[tuple[datetime, Path]]:
+    found: list[tuple[datetime, Path]] = []
+    for path in backup_dir.iterdir():
+        match = _DUMP_NAME.match(path.name)
+        if match is not None and path.is_file():
+            stamp = datetime.strptime(match.group(1), _STAMP_FORMAT).replace(tzinfo=UTC)
+            found.append((stamp, path))
+    return sorted(found)
 
 
 def _newest_per_group(
@@ -38,7 +51,7 @@ def stamps_to_keep(stamps: list[datetime], now: datetime) -> set[datetime]:
 
 
 def prune(backup_dir: Path, now: datetime) -> tuple[list[str], int]:
-    found = dumps(backup_dir)
+    found = _dumps(backup_dir)
     keep = stamps_to_keep([stamp for stamp, _path in found], now)
     removed: list[str] = []
     for stamp, dump in found:
