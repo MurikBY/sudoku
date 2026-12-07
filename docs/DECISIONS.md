@@ -92,6 +92,16 @@ Migration `018` creates `rating_counter_archive` and seeds one row per difficult
 
 **Trade-off.** A restore needs the restic password and the B2 key from the owner's password manager; without the password nothing reads the copy. The backup no longer arrives with a deploy of this repository: a new host needs the tool installed and `/etc/sudoku/backup.env` filled in before anything is copied. The data sits with a third party, encrypted before it leaves the host.
 
+## Dumps kept on the host
+
+**Decision.** `prune_backups.py` keeps the dumps on the host by age, not by count: every dump of the last 7 days, then the newest dump of each of the last 4 weeks and of each of the last 6 months that have one. The rule was written when cron took a dump every night. Since 2026-12-07 only `deploy.sh` writes there, and the rule stayed as it was.
+
+**Why.** A dump on the host exists to undo a deploy, and a bad migration is found within days, so the window that matters is counted in days. Seven days of every dump covers it however many deploys those days hold. An older state comes from the copy off the server, which keeps a nightly history: [DEPLOY.md](DEPLOY.md#off-the-server). Weeks and months are counted among those that have a dump, and pruning runs only after a new dump, so a stretch without deploys deletes nothing.
+
+**Trade-off.** The directory has no upper bound: a week with many deploys keeps every dump of it, about 1 MB each today. The weekly and monthly dumps now fall on deploy dates, and they repeat history that the copy off the server already holds.
+
+**Rejected: keep the newest N dumps.** The usual rule for dumps taken on deploy. A few busy days would use up the count and push out the dump taken before a migration of the same week.
+
 ## What would change at 100,000 users
 
 `games` is indexed on `user_id`, `party_id`, `share_code`, `is_analysis`, `is_lesson`, and `analysis_source_game_id`. `party_members` is indexed on `user_id` and `game_id` beside its `(party_id, user_id)` key. There is no index on `difficulty` or `status`. A partial index for the rating reads must use the `IS FALSE` form of `SCORED_GAME` in its predicate: PostgreSQL 16 does not match `NOT is_analysis` to the queries.
