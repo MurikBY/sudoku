@@ -57,7 +57,7 @@ jobs:
       - run: uv sync --frozen
       - run: uv run ruff check . ../deploy
       - run: uv run ruff format --check . ../deploy
-      - run: uv run mypy app ../deploy/*.py
+      - run: uv run mypy app ../deploy
       - run: uv run python scripts/export_openapi.py --check
       - run: uv run alembic upgrade head
       - run: uv run pytest --cov=app --cov-report=term-missing

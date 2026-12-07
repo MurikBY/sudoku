@@ -74,4 +74,4 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-CI runs the same checks and also builds the backend and frontend Docker images.
+CI runs the same checks. It also applies the migrations to an empty database before the tests, reports test coverage, and builds the backend and frontend Docker images.
