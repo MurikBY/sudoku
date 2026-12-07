@@ -22,6 +22,7 @@ dist/
 .cursor/
 .tmp/
 docs/media/raw/
+docs/PLAN.md
 
 postgres_data/
 backups/
