@@ -100,6 +100,9 @@ updates:
       minor-and-patch:
         patterns:
           - "*"
+        # nginx gets a PR of its own, so a move to the next stable branch shows in the title.
+        exclude-patterns:
+          - nginx
         update-types:
           - minor
           - patch
