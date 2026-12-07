@@ -13,9 +13,8 @@ def _stamp(moment: datetime) -> str:
     return moment.strftime("%Y%m%dT%H%M%SZ")
 
 
-def _write_backup(backup_dir: Path, moment: datetime) -> None:
+def _write_dump(backup_dir: Path, moment: datetime) -> None:
     (backup_dir / f"sudoku-{_stamp(moment)}.dump").write_bytes(b"dump")
-    (backup_dir / f"env-{_stamp(moment)}").write_text("env")
 
 
 def test_recent_dumps_are_all_kept() -> None:
@@ -42,21 +41,17 @@ def test_newest_dump_is_kept_even_when_it_is_old() -> None:
     assert max(old) in _PRUNE.stamps_to_keep(old, NOW)
 
 
-def test_prune_removes_a_dump_with_its_env_copy_and_nothing_else(tmp_path: Path) -> None:
+def test_prune_removes_old_dumps_and_nothing_else(tmp_path: Path) -> None:
     for days in range(0, 120):
-        _write_backup(tmp_path, NOW - timedelta(days=days))
+        _write_dump(tmp_path, NOW - timedelta(days=days))
     (tmp_path / "sudoku-manual-copy.dump").write_bytes(b"manual")
     (tmp_path / "cron.log").write_text("log")
 
     removed, kept = _PRUNE.prune(tmp_path, NOW)
 
     dumps = sorted(path.name for path in tmp_path.glob("sudoku-2*.dump"))
-    envs = sorted(path.name for path in tmp_path.glob("env-*"))
     assert kept == len(dumps)
-    assert [name.removeprefix("sudoku-").removesuffix(".dump") for name in dumps] == [
-        name.removeprefix("env-") for name in envs
-    ]
-    assert len(removed) == 2 * (120 - kept)
+    assert len(removed) == 120 - kept
     assert (tmp_path / "sudoku-manual-copy.dump").exists()
     assert (tmp_path / "cron.log").exists()
     assert f"sudoku-{_stamp(NOW)}.dump" in dumps

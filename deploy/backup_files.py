@@ -15,7 +15,3 @@ def dumps(backup_dir: Path) -> list[tuple[datetime, Path]]:
             stamp = datetime.strptime(match.group(1), STAMP_FORMAT).replace(tzinfo=UTC)
             found.append((stamp, path))
     return sorted(found)
-
-
-def env_copy(backup_dir: Path, stamp: datetime) -> Path:
-    return backup_dir / f"env-{stamp.strftime(STAMP_FORMAT)}"

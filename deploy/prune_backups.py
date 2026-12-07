@@ -3,7 +3,7 @@ from collections.abc import Callable, Hashable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from backup_files import dumps, env_copy
+from backup_files import dumps
 
 # deploy.sh takes a dump before every deploy. Recent ones are all kept, because a bad
 # migration is found within days; older ones thin out to one a week, then one a month.
@@ -46,11 +46,6 @@ def prune(backup_dir: Path, now: datetime) -> tuple[list[str], int]:
             continue
         dump.unlink()
         removed.append(dump.name)
-        # Dumps written before backup-db.sh stopped copying .env still have one.
-        copy = env_copy(backup_dir, stamp)
-        if copy.is_file():
-            copy.unlink()
-            removed.append(copy.name)
     kept = sum(1 for stamp, _path in found if stamp in keep)
     return removed, kept
 
