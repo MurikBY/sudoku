@@ -84,7 +84,7 @@ Each secret is entered hidden: copy it, run the command, paste, press Enter. The
 restic snapshots --no-lock --host sudoku
 ```
 
-**Database.** The dump loads only into an empty database, in one transaction. On the running host, take a dump, stop the backend, and recreate the database:
+**Database.** The dump loads only into an empty database, in one transaction. Keep the restore clear of the nightly backup at 03:30 UTC: until the load commits, every other session sees an empty database, and a backup taken then is a successful copy of nothing. On the running host, take a dump, stop the backend, and recreate the database:
 
 ```bash
 cd /opt/sudoku && ./deploy/backup-db.sh && docker compose stop backend && docker compose exec -T postgres dropdb -U sudoku sudoku && docker compose exec -T postgres createdb -U sudoku sudoku
