@@ -14,6 +14,8 @@ cd /opt/sudoku && ./deploy/deploy.sh
 
 bash reads a script while it runs. When a commit changes `deploy.sh` itself, run `git pull --ff-only` first, then `deploy.sh`.
 
+Keep a deploy clear of the nightly backup at 03:30 UTC. When a migration rewrites a table, a `pg_dump` that waited for the migration's lock reads that table as empty and still exits with 0: [the copy off the server](#off-the-server) of that night would hold an empty table and report success.
+
 ## Backups
 
 There are two copies. A dump on the host makes a deploy reversible. A copy off the server survives the loss of the host.
@@ -24,7 +26,7 @@ There are two copies. A dump on the host makes a deploy reversible. A copy off t
 
 ### Off the server
 
-`server-backup` makes this copy with restic. It is a separate tool installed on the host, not code in this repository: the reasons are in [DECISIONS.md](DECISIONS.md#off-server-backups). It runs from two systemd timers and reads [`deploy/backup.toml`](../deploy/backup.toml) from the checkout at every run. The schedule also lives in the timers, so a new schedule is live only after the tool writes its units again.
+`server-backup` makes this copy with restic. It is a separate tool installed on the host. Its code lives in a private repository, not in this one: the reasons are in [DECISIONS.md](DECISIONS.md#off-server-backups). It runs from two systemd timers and reads [`deploy/backup.toml`](../deploy/backup.toml) from the checkout at every run. The schedule also lives in the timers, so a new schedule is live only after the tool writes its units again.
 
 | When (UTC) | Timer | What it does |
 |---|---|---|
@@ -66,15 +68,15 @@ export RESTIC_REPOSITORY='s3:https://s3.eu-central-003.backblazeb2.com/murik-sud
 
 Each secret is entered hidden: copy it, run the command, paste, press Enter. The value stays off the screen and out of the shell history. The command clears the clipboard, also after Ctrl-C.
 
-```bash
+```zsh
 { read -rs 'RESTIC_PASSWORD?restic password: ' && export RESTIC_PASSWORD; } always { pbcopy < /dev/null; echo; }
 ```
 
-```bash
+```zsh
 { read -rs 'AWS_ACCESS_KEY_ID?keyID: ' && export AWS_ACCESS_KEY_ID; } always { pbcopy < /dev/null; echo; }
 ```
 
-```bash
+```zsh
 { read -rs 'AWS_SECRET_ACCESS_KEY?applicationKey: ' && export AWS_SECRET_ACCESS_KEY; } always { pbcopy < /dev/null; echo; }
 ```
 
@@ -84,10 +86,10 @@ Each secret is entered hidden: copy it, run the command, paste, press Enter. The
 restic snapshots --no-lock --host sudoku
 ```
 
-**Database.** The dump loads only into an empty database, in one transaction. Keep the restore clear of the nightly backup at 03:30 UTC: until the load commits, every other session sees an empty database, and a backup taken then is a successful copy of nothing. On the running host, take a dump, stop the backend, and recreate the database:
+**Database.** The dump loads only into an empty database, in one transaction. Keep the restore clear of the nightly backup at 03:30 UTC: until the load commits, every other session sees an empty database, and a backup taken then is a successful copy of nothing. On the running host, stop the backend, take a dump, and recreate the database. The backend stops first, so the dump holds every write:
 
 ```bash
-cd /opt/sudoku && ./deploy/backup-db.sh && docker compose stop backend && docker compose exec -T postgres dropdb -U sudoku sudoku && docker compose exec -T postgres createdb -U sudoku sudoku
+cd /opt/sudoku && docker compose stop backend && ./deploy/backup-db.sh && docker compose exec -T postgres dropdb -U sudoku sudoku && docker compose exec -T postgres createdb -U sudoku sudoku
 ```
 
 On a new host, restore `.env` first, then start postgres alone. The backend would run the migrations and create the tables before the load.
@@ -128,6 +130,12 @@ Then into place:
 
 ```bash
 ssh <host> 'test -s /opt/sudoku/.env.restored && mv /opt/sudoku/.env.restored /opt/sudoku/.env && echo REPLACED'
+```
+
+When a step fails or the hashes differ, do not move the file into place. Remove it before a retry: it holds the secrets.
+
+```bash
+ssh <host> rm -f /opt/sudoku/.env.restored
 ```
 
 **After.** Close the terminal window or drop the values:

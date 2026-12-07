@@ -1,6 +1,6 @@
 # Security
 
-What the server checks, what a client can still do, and what is not built. The choices behind the pool, the lobby, and recorded time are in [DECISIONS.md](DECISIONS.md).
+What the server checks, what a client can still do, what is not built, and who can read the copy off the server. The choices behind the pool, the lobby, and recorded time are in [DECISIONS.md](DECISIONS.md).
 
 ## Authentication
 
@@ -79,6 +79,12 @@ There is no Content-Security-Policy. The client is a Vite bundle inside the Tele
 `/api/health`, `/api/ready`, `/api/docs`, and `/api/openapi.json` do not require a session. Readiness runs `SELECT 1`. The OpenAPI document describes the routes. It does not contain secrets.
 
 Dependabot opens weekly update requests for the backend `uv` lock, the frontend npm lock, GitHub Actions, the backend and frontend Docker images, and the PostgreSQL image in the compose file. Every base image is pinned by exact version and digest, and every GitHub Action by commit SHA, so a rebuild or a CI run uses the same code until one of those requests changes it. Minor and patch updates are grouped. The Python and Node runtimes move by hand, so Dependabot ignores their new versions, and it ignores the TypeScript, `@vitejs/plugin-react`, and `@types/node` majors. Each ignore names its reason in `.github/dependabot.yml`. CI runs the tests and builds the images. It does not run `npm audit` or a Python audit: those checks fail the build on transitive advisories, and the same updates already arrive as Dependabot requests.
+
+## The copy off the server
+
+The nightly copy holds a dump of the whole database and the production `.env`, so it holds every secret of the application. It is stored with a third party, in a Backblaze B2 bucket. restic encrypts it on the host before upload, and nothing reads it without the restic password. What is copied and how it is restored is in [DEPLOY.md](DEPLOY.md#off-the-server).
+
+The restic password and the B2 key are in `/etc/sudoku/backup.env` on the host, mode `600`, owner root. The file is outside the checkout, and no container receives it. Root on the host reads it, so whoever takes over the host can read the whole history of the copy. They cannot erase it at once: the key is limited to this one bucket and cannot delete a file version, and the bucket keeps a removed version for 30 days. Bringing such versions back has not been rehearsed.
 
 ## Reporting
 
