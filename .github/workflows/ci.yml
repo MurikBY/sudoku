@@ -3,6 +3,8 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  # No paths-ignore here: main requires these checks, and a skipped workflow leaves a docs-only PR waiting for them.
   pull_request:
     branches: [main]
 
@@ -19,6 +21,7 @@ jobs:
       contents: read
       actions: write
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: backend
@@ -67,6 +70,7 @@ jobs:
       contents: read
       actions: write
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: frontend
@@ -87,6 +91,7 @@ jobs:
   # Deploy builds these Dockerfiles. The jobs above never run them, so a broken COPY only fails on the server.
   images:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
