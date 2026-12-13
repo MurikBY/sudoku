@@ -36,6 +36,23 @@ wait_until_healthy() {
   exit 1
 }
 
+# git pull --ff-only exits 0 when the host has a commit of its own, so it proves nothing alone.
+require_clean_origin_main() {
+  local head origin_main local_changes
+  head="$(git rev-parse HEAD)"
+  origin_main="$(git rev-parse origin/main)"
+  if [[ "$head" != "$origin_main" ]]; then
+    echo "checkout ${head:0:7} is not origin/main ${origin_main:0:7}; stopping before the build" >&2
+    exit 1
+  fi
+  local_changes="$(git status --porcelain)"
+  if [[ -n "$local_changes" ]]; then
+    echo "the checkout has local changes; stopping before the build:" >&2
+    echo "$local_changes" >&2
+    exit 1
+  fi
+}
+
 backup_running_database() {
   # A first deploy has no database to back up yet.
   if [[ -z "$(docker compose ps -q postgres)" ]]; then
@@ -48,6 +65,7 @@ backup_running_database() {
 echo "previous $(git rev-parse --short HEAD)"
 # The host never holds its own commits, so anything but a fast-forward is a mistake to stop on.
 git pull --ff-only
+require_clean_origin_main
 # Build while the old containers still serve, then back up right before
 # the new backend starts and runs its migrations.
 docker compose build
