@@ -10,7 +10,7 @@ Commit and push, wait for CI, then run on the host:
 cd /opt/sudoku && ./deploy/deploy.sh
 ```
 
-`deploy.sh` pulls fast-forward only and stops unless the checkout then equals `origin/main` with no local changes: `git pull --ff-only` alone exits 0 when the host has a commit of its own. It builds the images while the old containers still serve, takes a database backup, and starts the new containers. The backend runs `alembic upgrade head` before uvicorn, so the backup comes right before the migrations. The script waits until postgres, backend, and frontend report healthy.
+`deploy.sh` stops before the pull when the checkout has local changes. It pulls fast-forward only, then stops unless the checkout equals `origin/main`: `git pull --ff-only` alone exits 0 when the host has a commit of its own. It builds the images while the old containers still serve, takes a database backup, and starts the new containers. The backend runs `alembic upgrade head` before uvicorn, so the backup comes right before the migrations. The script waits until postgres, backend, and frontend report healthy.
 
 bash reads a script while it runs. When a commit changes `deploy.sh` itself, run `git pull --ff-only` first, then `deploy.sh`.
 
