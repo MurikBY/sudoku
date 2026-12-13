@@ -31,6 +31,8 @@ remove_partial_dump() {
 
 mkdir -p "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR"
+# A run killed past its EXIT trap (SIGKILL, a reboot) leaves its .partial behind.
+rm -f "$BACKUP_DIR"/sudoku-*.dump.partial
 trap remove_partial_dump EXIT
 
 echo "dumping to $PARTIAL_PATH"
