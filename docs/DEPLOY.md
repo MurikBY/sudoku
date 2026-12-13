@@ -48,11 +48,15 @@ Both ways replace the data in the database.
 
 ### From a dump on the host
 
-`restore-db.sh` stops the backend, replaces the data in `POSTGRES_DB`, and starts the backend again. It is destructive.
+`restore-db.sh` never loads into the live database. It loads the dump into a new database, `sudoku_restore`, in one transaction, while the backend keeps serving: a dump that does not load leaves production untouched. Then it stops the backend, renames `sudoku` to `sudoku_before_<stamp>` and `sudoku_restore` to `sudoku` in one transaction, and starts the backend.
 
 ```bash
 cd /opt/sudoku && ./deploy/restore-db.sh backups/sudoku-<stamp>.dump
 ```
+
+A rename fails while another session uses the database, the nightly backup at 03:30 UTC included. Then neither name changes, the backend starts again on the old data, and the restore can simply run again. A `sudoku_restore` left by a killed run is dropped by the next one.
+
+The previous data stays in `sudoku_before_<stamp>`: nothing drops it on its own, and the copy off the server does not include it. The script prints the command that swaps it back and the one that drops it.
 
 ### From the copy off the server
 
