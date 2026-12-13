@@ -22,7 +22,7 @@ There are two copies. A dump on the host makes a deploy reversible. A copy off t
 
 ### On the host, before every deploy
 
-`deploy.sh` runs `backup-db.sh` right before the migrations: `pg_dump` in custom format to `backups/sudoku-<stamp>.dump`. After each dump, `prune_backups.py` keeps every dump of the last 7 days, then the newest dump of each of the last 4 weeks and of each of the last 6 months that have one. It runs only after a new dump succeeds, so a failed dump never costs an old one. `.env` is not copied next to the dumps.
+`deploy.sh` runs `backup-db.sh` right before the migrations: `pg_dump` in custom format to `backups/sudoku-<stamp>.dump.partial`. `pg_restore` then reads the whole file, and only a dump that reads in full is renamed to `backups/sudoku-<stamp>.dump`. A dump that fails or ends early is deleted, and the deploy stops before the new containers start. After each dump, `prune_backups.py` keeps every dump of the last 7 days, then the newest dump of each of the last 4 weeks and of each of the last 6 months that have one. It runs only after a new dump is checked and renamed, so a failed dump never costs an old one. `.env` is not copied next to the dumps.
 
 ### Off the server
 

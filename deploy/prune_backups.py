@@ -11,7 +11,8 @@ KEEP_EVERY_DUMP_DAYS = 7
 KEEP_WEEKS = 4
 KEEP_MONTHS = 6
 
-# The names backup-db.sh writes; the UTC stamp sorts in time order.
+# The names of the checked dumps backup-db.sh keeps, never its *.partial files;
+# the UTC stamp sorts in time order.
 _DUMP_NAME = re.compile(r"sudoku-([0-9]{8}T[0-9]{6}Z)\.dump")
 _STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
 
