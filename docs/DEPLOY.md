@@ -16,6 +16,33 @@ bash reads a script while it runs. When a commit changes `deploy.sh` itself, run
 
 Keep a deploy clear of the nightly backup at 03:30 UTC. When a migration rewrites a table, a `pg_dump` that waited for the migration's lock reads that table as empty and still exits with 0: [the copy off the server](#off-the-server) of that night would hold an empty table and report success.
 
+## Undoing a deploy
+
+Revert the bad commits and push: the host deploys only `origin/main`. What else it takes depends on whether the bad deploy ran a migration, that is, added a file under `backend/alembic/versions`.
+
+Without a migration, `deploy.sh` with the revert is the whole undo. The data stays as it is.
+
+With a migration, the old code cannot start on the migrated database, because alembic does not know the newer revision, and the new code would migrate restored data again. So the data goes back first, with the backend stopped, and the revert is deployed after it:
+
+1. Push the revert and wait for CI. The bad release keeps serving meanwhile.
+2. Stop the backend, so nothing writes while the data goes back:
+
+   ```bash
+   cd /opt/sudoku && docker compose stop backend
+   ```
+
+3. Restore the dump that the bad deploy took right before its migration. The deploy's output names it on the line `wrote /opt/sudoku/backups/sudoku-<stamp>.dump`. Without that output, take the newest dump older than the bad deploy: a later one may already hold the migration. The backend stays stopped.
+
+   ```bash
+   cd /opt/sudoku && ./deploy/restore-db.sh backups/sudoku-<stamp>.dump
+   ```
+
+4. Run `deploy.sh`. It pulls the revert, builds the old code, takes a dump of the restored data, and starts the backend.
+
+Data written between the bad deploy and step 2 stays only in `sudoku_before_<restore time>`: nothing merges it back. If step 2 is skipped, `restore-db.sh` still leaves the backend stopped, because the dump's migration revision differs from the live database's.
+
+`alembic downgrade` is not the way back. Six of the 24 migrations have an empty `downgrade()`, because the data they delete or reshape cannot be put back ([DECISIONS.md](DECISIONS.md)), and only migration `023` has a tested downgrade.
+
 ## Backups
 
 There are two copies. A dump on the host makes a deploy reversible. A copy off the server survives the loss of the host.
@@ -48,11 +75,13 @@ Both ways replace the data in the database.
 
 ### From a dump on the host
 
-`restore-db.sh` never loads into the live database. It loads the dump into a new database, `sudoku_restore`, in one transaction: a dump that does not load leaves production untouched, and a running backend keeps serving meanwhile. Then it stops the backend if it was up (running, or in a restart loop that Docker would resume), renames `sudoku` to `sudoku_before_<restore time>` and `sudoku_restore` to `sudoku` in one transaction, and starts the backend again. A backend that was stopped before the run stays stopped. The restore time is UTC, in the form `20261214_003406`.
+`restore-db.sh` never loads into the live database. It loads the dump into a new database, `sudoku_restore`, in one transaction: a dump that does not load leaves production untouched, and a running backend keeps serving meanwhile. Then it stops the backend if it was up (running, or in a restart loop that Docker would resume), renames `sudoku` to `sudoku_before_<restore time>` and `sudoku_restore` to `sudoku` in one transaction, and starts the backend again when the migration check below allows it. A backend that was stopped before the run stays stopped. The restore time is UTC, in the form `20261214_003406`.
 
 ```bash
 cd /opt/sudoku && ./deploy/restore-db.sh backups/sudoku-<stamp>.dump
 ```
+
+The backend starts again only when the dump has the same migration revision as the database it replaces. Otherwise it stays stopped, even if it was up: its entrypoint runs `alembic upgrade head` and would migrate the restored data to the newest migration of the deployed code. The script prints both revisions and what to run next; [Undoing a deploy](#undoing-a-deploy) relies on this.
 
 A rename fails while another session is connected to the database: the nightly backup at 03:30 UTC, an open psql, or a client on the published port. Then neither name changes, the backend is left as the script found it, the script lists the sessions on `sudoku`, and the restore can run again once they are gone. The script reads the outcome of the swap from `pg_database`, not from the exit code of psql, so an interrupted client does not hide a swap that went through. One restore runs at a time, and a `sudoku_restore` left by a killed run is dropped by the next one.
 

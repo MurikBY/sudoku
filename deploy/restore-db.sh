@@ -55,12 +55,23 @@ in_postgres() {
     postgres "$@"
 }
 
-# Sets SQL_VALUE. A failed query ends the run, so it never reads as an answer about production.
+# Sets SQL_VALUE from a query in database $1. A failed query ends the run,
+# so it never reads as an answer about production.
 read_sql_value() {
-  if ! SQL_VALUE="$(in_postgres psql -X -q -tA -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -c "$1")"; then
-    echo "query failed: $1" >&2
+  if ! SQL_VALUE="$(in_postgres psql -X -q -tA -U "$POSTGRES_USER" -d "$1" -v ON_ERROR_STOP=1 -c "$2")"; then
+    echo "query failed in $1: $2" >&2
     exit 1
   fi
+}
+
+# Sets SQL_VALUE to the migration revision of database $1, or to "none" when it has no alembic_version.
+read_migration_revision() {
+  read_sql_value "$1" "SELECT to_regclass('public.alembic_version') IS NOT NULL"
+  if [[ "$SQL_VALUE" == f ]]; then
+    SQL_VALUE=none
+    return
+  fi
+  read_sql_value "$1" "SELECT coalesce(string_agg(version_num, ',' ORDER BY version_num), 'empty') FROM alembic_version"
 }
 
 # A backend in a restart loop counts as up: Docker would start it again during the swap.
@@ -74,12 +85,12 @@ backend_is_up() {
 }
 
 database_exists() {
-  read_sql_value "SELECT count(*) FROM pg_database WHERE datname = '$1'"
+  read_sql_value postgres "SELECT count(*) FROM pg_database WHERE datname = '$1'"
   [[ "$SQL_VALUE" == 1 ]]
 }
 
 swap_session_is_open() {
-  read_sql_value "SELECT count(*) FROM pg_stat_activity WHERE application_name = '$SWAP_APPLICATION'"
+  read_sql_value postgres "SELECT count(*) FROM pg_stat_activity WHERE application_name = '$SWAP_APPLICATION'"
   [[ "$SQL_VALUE" != 0 ]]
 }
 
@@ -146,6 +157,12 @@ echo "loading $DUMP_PATH into $RESTORE_DB"
 in_postgres pg_restore -U "$POSTGRES_USER" -d "$RESTORE_DB" --no-owner \
   --single-transaction --exit-on-error <"$DUMP_PATH"
 
+read_migration_revision "$POSTGRES_DB"
+live_revision="$SQL_VALUE"
+read_migration_revision "$RESTORE_DB"
+dump_revision="$SQL_VALUE"
+echo "migration revision: $live_revision in $POSTGRES_DB, $dump_revision in the dump"
+
 if $backend_was_up; then
   echo "stopping backend"
   backend_stopped_by_restore=true
@@ -166,7 +183,13 @@ if ! database_exists "$PREVIOUS_DB"; then
 fi
 print_previous_db_commands
 
-if $backend_was_up; then
+if [[ "$dump_revision" != "$live_revision" ]]; then
+  # The backend's entrypoint runs alembic upgrade head, which would migrate the restored data again.
+  backend_stopped_by_restore=false
+  echo "the backend stays stopped: the dump is at migration $dump_revision, the replaced database was at $live_revision"
+  echo "if the deployed code's newest migration is $dump_revision, start it: cd $ROOT && $COMPOSE_CMD start backend"
+  echo "otherwise deploy the code that matches $dump_revision; deploy.sh starts the backend"
+elif $backend_was_up; then
   echo "starting backend"
   $COMPOSE_CMD start backend
   backend_stopped_by_restore=false
