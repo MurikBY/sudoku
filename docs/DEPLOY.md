@@ -48,7 +48,7 @@ Both ways replace the data in the database.
 
 ### From a dump on the host
 
-`restore-db.sh` never loads into the live database. It loads the dump into a new database, `sudoku_restore`, in one transaction: a dump that does not load leaves production untouched, and a running backend keeps serving meanwhile. Then it stops the backend if it was running, renames `sudoku` to `sudoku_before_<restore time>` and `sudoku_restore` to `sudoku` in one transaction, and starts the backend again. A backend that was stopped before the run stays stopped. The restore time is UTC, in the form `20261214_003406`.
+`restore-db.sh` never loads into the live database. It loads the dump into a new database, `sudoku_restore`, in one transaction: a dump that does not load leaves production untouched, and a running backend keeps serving meanwhile. Then it stops the backend if it was up (running, or in a restart loop that Docker would resume), renames `sudoku` to `sudoku_before_<restore time>` and `sudoku_restore` to `sudoku` in one transaction, and starts the backend again. A backend that was stopped before the run stays stopped. The restore time is UTC, in the form `20261214_003406`.
 
 ```bash
 cd /opt/sudoku && ./deploy/restore-db.sh backups/sudoku-<stamp>.dump

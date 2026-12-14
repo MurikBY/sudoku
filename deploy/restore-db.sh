@@ -51,20 +51,36 @@ SWAP_APPLICATION="restore_db_swap"
 
 in_postgres() {
   $COMPOSE_CMD exec -T \
-    -e "PGOPTIONS=-c client_min_messages=warning" \
+    -e "PGOPTIONS=-c client_min_messages=warning -c lock_timeout=10s" \
     postgres "$@"
 }
 
-sql_value() {
-  in_postgres psql -X -q -tA -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -c "$1"
+# Sets SQL_VALUE. A failed query ends the run, so it never reads as an answer about production.
+read_sql_value() {
+  if ! SQL_VALUE="$(in_postgres psql -X -q -tA -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -c "$1")"; then
+    echo "query failed: $1" >&2
+    exit 1
+  fi
 }
 
-backend_is_running() {
-  [[ -n "$($COMPOSE_CMD ps --status running -q backend)" ]]
+# A backend in a restart loop counts as up: Docker would start it again during the swap.
+backend_is_up() {
+  local container_ids
+  if ! container_ids="$($COMPOSE_CMD ps --status running --status restarting -q backend)"; then
+    echo "docker compose ps failed" >&2
+    exit 1
+  fi
+  [[ -n "$container_ids" ]]
 }
 
 database_exists() {
-  [[ "$(sql_value "SELECT count(*) FROM pg_database WHERE datname = '$1'")" == 1 ]]
+  read_sql_value "SELECT count(*) FROM pg_database WHERE datname = '$1'"
+  [[ "$SQL_VALUE" == 1 ]]
+}
+
+swap_session_is_open() {
+  read_sql_value "SELECT count(*) FROM pg_stat_activity WHERE application_name = '$SWAP_APPLICATION'"
+  [[ "$SQL_VALUE" != 0 ]]
 }
 
 drop_restore_db() {
@@ -83,7 +99,7 @@ swap_databases() {
 # An interrupted client leaves the swap's psql running in the container, so its exit code proves nothing.
 wait_for_swap_session_to_end() {
   local deadline=$((SECONDS + 60))
-  while [[ "$(sql_value "SELECT count(*) FROM pg_stat_activity WHERE application_name = '$SWAP_APPLICATION'")" != 0 ]]; do
+  while swap_session_is_open; do
     if ((SECONDS >= deadline)); then
       echo "the swap is still running after 60 s; check pg_database before anything else" >&2
       exit 1
@@ -104,11 +120,11 @@ print_previous_db_commands() {
   echo "to drop the previous data: cd $ROOT && $COMPOSE_CMD exec -T postgres dropdb -U $POSTGRES_USER $PREVIOUS_DB"
 }
 
-backend_was_running=false
+backend_was_up=false
 backend_stopped_by_restore=false
 
 # However the run ends, the backend is left as the run found it and the side database is gone.
-finish() {
+leave_as_found() {
   local status=0
   if $backend_stopped_by_restore; then
     $COMPOSE_CMD start backend || status=1
@@ -117,20 +133,20 @@ finish() {
   return "$status"
 }
 
-if backend_is_running; then
-  backend_was_running=true
+if backend_is_up; then
+  backend_was_up=true
 fi
 
 # A run killed before its EXIT trap (SIGKILL, a reboot) leaves its database behind.
 drop_restore_db
 in_postgres createdb -U "$POSTGRES_USER" "$RESTORE_DB"
-trap finish EXIT
+trap leave_as_found EXIT
 
 echo "loading $DUMP_PATH into $RESTORE_DB"
 in_postgres pg_restore -U "$POSTGRES_USER" -d "$RESTORE_DB" --no-owner \
   --single-transaction --exit-on-error <"$DUMP_PATH"
 
-if $backend_was_running; then
+if $backend_was_up; then
   echo "stopping backend"
   backend_stopped_by_restore=true
   $COMPOSE_CMD stop backend
@@ -139,6 +155,8 @@ fi
 echo "swapping: $POSTGRES_DB becomes $PREVIOUS_DB, $RESTORE_DB becomes $POSTGRES_DB"
 if ! swap_databases; then
   echo "psql reported an error during the swap; checking whether the swap happened" >&2
+  # An interrupted client can return before psql in the container has connected.
+  sleep 2
 fi
 wait_for_swap_session_to_end
 if ! database_exists "$PREVIOUS_DB"; then
@@ -148,7 +166,7 @@ if ! database_exists "$PREVIOUS_DB"; then
 fi
 print_previous_db_commands
 
-if $backend_was_running; then
+if $backend_was_up; then
   echo "starting backend"
   $COMPOSE_CMD start backend
   backend_stopped_by_restore=false
