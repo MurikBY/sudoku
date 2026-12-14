@@ -16,6 +16,13 @@ if [[ ! -f "$DUMP_PATH" ]]; then
   exit 1
 fi
 
+# Every run uses the same side database, so two runs at once would undo each other.
+exec 9<"$ROOT"
+if ! flock -n 9; then
+  echo "another restore-db.sh is running" >&2
+  exit 1
+fi
+
 if [[ ! -f .env ]]; then
   echo "missing .env in $ROOT" >&2
   exit 1
@@ -29,9 +36,9 @@ set +a
 : "${POSTGRES_USER:?POSTGRES_USER missing in .env}"
 : "${POSTGRES_DB:?POSTGRES_DB missing in .env}"
 
-# The database names below go into SQL unquoted.
-if [[ ! "$POSTGRES_DB" =~ ^[a-z_][a-z0-9_]*$ ]]; then
-  echo "POSTGRES_DB must be a lowercase identifier: $POSTGRES_DB" >&2
+# The names below go into SQL unquoted and must fit in 63 bytes: the longest adds 26 characters.
+if [[ ! "$POSTGRES_DB" =~ ^[a-z_][a-z0-9_]{0,36}$ ]]; then
+  echo "POSTGRES_DB must be a lowercase identifier of at most 37 characters: $POSTGRES_DB" >&2
   exit 1
 fi
 
@@ -39,6 +46,8 @@ COMPOSE_CMD=${COMPOSE_CMD:-docker compose}
 STAMP="$(date -u +%Y%m%d_%H%M%S)"
 RESTORE_DB="${POSTGRES_DB}_restore"
 PREVIOUS_DB="${POSTGRES_DB}_before_${STAMP}"
+DISCARDED_DB="${POSTGRES_DB}_discarded_${STAMP}"
+SWAP_APPLICATION="restore_db_swap"
 
 in_postgres() {
   $COMPOSE_CMD exec -T \
@@ -46,42 +55,104 @@ in_postgres() {
     postgres "$@"
 }
 
-drop_restore_db() {
-  in_postgres dropdb -U "$POSTGRES_USER" --if-exists "$RESTORE_DB"
+sql_value() {
+  in_postgres psql -X -q -tA -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -c "$1"
 }
 
-# Both renames commit together or not at all. A rename fails while another session uses that database.
+backend_is_running() {
+  [[ -n "$($COMPOSE_CMD ps --status running -q backend)" ]]
+}
+
+database_exists() {
+  [[ "$(sql_value "SELECT count(*) FROM pg_database WHERE datname = '$1'")" == 1 ]]
+}
+
+drop_restore_db() {
+  in_postgres dropdb -U "$POSTGRES_USER" --if-exists --force "$RESTORE_DB"
+}
+
+# Unlike CREATE and DROP DATABASE, RENAME runs inside a transaction, so both renames commit
+# together or not at all. A rename fails while another session is connected to that database.
 swap_databases() {
   printf 'BEGIN;\nALTER DATABASE %s RENAME TO %s;\nALTER DATABASE %s RENAME TO %s;\nCOMMIT;\n' \
     "$POSTGRES_DB" "$PREVIOUS_DB" "$RESTORE_DB" "$POSTGRES_DB" |
-    in_postgres psql -X -q -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1
+    in_postgres psql -X -q -U "$POSTGRES_USER" -v ON_ERROR_STOP=1 \
+      -d "dbname=postgres application_name=$SWAP_APPLICATION"
 }
 
-print_way_back() {
-  local discarded_db="${POSTGRES_DB}_discarded_${STAMP}"
+# An interrupted client leaves the swap's psql running in the container, so its exit code proves nothing.
+wait_for_swap_session_to_end() {
+  local deadline=$((SECONDS + 60))
+  while [[ "$(sql_value "SELECT count(*) FROM pg_stat_activity WHERE application_name = '$SWAP_APPLICATION'")" != 0 ]]; do
+    if ((SECONDS >= deadline)); then
+      echo "the swap is still running after 60 s; check pg_database before anything else" >&2
+      exit 1
+    fi
+    sleep 1
+  done
+}
+
+print_sessions_on_live_db() {
+  in_postgres psql -X -U "$POSTGRES_USER" -d postgres -c \
+    "SELECT pid, usename, application_name, client_addr, state, backend_start FROM pg_stat_activity WHERE datname = '$POSTGRES_DB'"
+}
+
+print_previous_db_commands() {
   echo "the previous data is in database $PREVIOUS_DB; nothing drops it on its own"
-  echo "to go back: $COMPOSE_CMD stop backend && $COMPOSE_CMD exec -T postgres psql -U $POSTGRES_USER -d postgres -1 -c 'ALTER DATABASE $POSTGRES_DB RENAME TO $discarded_db' -c 'ALTER DATABASE $PREVIOUS_DB RENAME TO $POSTGRES_DB' && $COMPOSE_CMD start backend"
-  echo "to drop it: $COMPOSE_CMD exec -T postgres dropdb -U $POSTGRES_USER $PREVIOUS_DB"
+  echo "to go back: cd $ROOT && $COMPOSE_CMD stop backend && { $COMPOSE_CMD exec -T postgres psql -U $POSTGRES_USER -d postgres -v ON_ERROR_STOP=1 -1 -c 'ALTER DATABASE $POSTGRES_DB RENAME TO $DISCARDED_DB' -c 'ALTER DATABASE $PREVIOUS_DB RENAME TO $POSTGRES_DB'; $COMPOSE_CMD start backend; }"
+  echo "after going back, to drop the restored data: cd $ROOT && $COMPOSE_CMD exec -T postgres dropdb -U $POSTGRES_USER $DISCARDED_DB"
+  echo "to drop the previous data: cd $ROOT && $COMPOSE_CMD exec -T postgres dropdb -U $POSTGRES_USER $PREVIOUS_DB"
 }
 
-# A run killed past its EXIT trap leaves its database behind.
+backend_was_running=false
+backend_stopped_by_restore=false
+
+# However the run ends, the backend is left as the run found it and the side database is gone.
+finish() {
+  local status=0
+  if $backend_stopped_by_restore; then
+    $COMPOSE_CMD start backend || status=1
+  fi
+  drop_restore_db || status=1
+  return "$status"
+}
+
+if backend_is_running; then
+  backend_was_running=true
+fi
+
+# A run killed before its EXIT trap (SIGKILL, a reboot) leaves its database behind.
 drop_restore_db
 in_postgres createdb -U "$POSTGRES_USER" "$RESTORE_DB"
-trap drop_restore_db EXIT
+trap finish EXIT
 
-echo "loading $DUMP_PATH into $RESTORE_DB; the backend keeps serving"
+echo "loading $DUMP_PATH into $RESTORE_DB"
 in_postgres pg_restore -U "$POSTGRES_USER" -d "$RESTORE_DB" --no-owner \
   --single-transaction --exit-on-error <"$DUMP_PATH"
 
-echo "stopping backend"
-$COMPOSE_CMD stop backend
+if $backend_was_running; then
+  echo "stopping backend"
+  backend_stopped_by_restore=true
+  $COMPOSE_CMD stop backend
+fi
+
+echo "swapping: $POSTGRES_DB becomes $PREVIOUS_DB, $RESTORE_DB becomes $POSTGRES_DB"
 if ! swap_databases; then
-  echo "the rename failed, so $POSTGRES_DB is unchanged; starting backend" >&2
-  $COMPOSE_CMD start backend
+  echo "psql reported an error during the swap; checking whether the swap happened" >&2
+fi
+wait_for_swap_session_to_end
+if ! database_exists "$PREVIOUS_DB"; then
+  echo "the swap did not happen, so $POSTGRES_DB is unchanged; sessions on it now:" >&2
+  print_sessions_on_live_db >&2
   exit 1
 fi
-print_way_back
+print_previous_db_commands
 
-echo "starting backend"
-$COMPOSE_CMD start backend
+if $backend_was_running; then
+  echo "starting backend"
+  $COMPOSE_CMD start backend
+  backend_stopped_by_restore=false
+else
+  echo "the backend was not running before the restore and stays stopped; to start it: cd $ROOT && $COMPOSE_CMD start backend"
+fi
 echo "restore complete"

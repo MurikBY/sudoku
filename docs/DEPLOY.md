@@ -48,15 +48,15 @@ Both ways replace the data in the database.
 
 ### From a dump on the host
 
-`restore-db.sh` never loads into the live database. It loads the dump into a new database, `sudoku_restore`, in one transaction, while the backend keeps serving: a dump that does not load leaves production untouched. Then it stops the backend, renames `sudoku` to `sudoku_before_<stamp>` and `sudoku_restore` to `sudoku` in one transaction, and starts the backend.
+`restore-db.sh` never loads into the live database. It loads the dump into a new database, `sudoku_restore`, in one transaction: a dump that does not load leaves production untouched, and a running backend keeps serving meanwhile. Then it stops the backend if it was running, renames `sudoku` to `sudoku_before_<restore time>` and `sudoku_restore` to `sudoku` in one transaction, and starts the backend again. A backend that was stopped before the run stays stopped. The restore time is UTC, in the form `20261214_003406`.
 
 ```bash
 cd /opt/sudoku && ./deploy/restore-db.sh backups/sudoku-<stamp>.dump
 ```
 
-A rename fails while another session uses the database, the nightly backup at 03:30 UTC included. Then neither name changes, the backend starts again on the old data, and the restore can simply run again. A `sudoku_restore` left by a killed run is dropped by the next one.
+A rename fails while another session is connected to the database: the nightly backup at 03:30 UTC, an open psql, or a client on the published port. Then neither name changes, the backend is left as the script found it, the script lists the sessions on `sudoku`, and the restore can run again once they are gone. The script reads the outcome of the swap from `pg_database`, not from the exit code of psql, so an interrupted client does not hide a swap that went through. One restore runs at a time, and a `sudoku_restore` left by a killed run is dropped by the next one.
 
-The previous data stays in `sudoku_before_<stamp>`: nothing drops it on its own, and the copy off the server does not include it. The script prints the command that swaps it back and the one that drops it.
+The previous data stays in `sudoku_before_<restore time>`: nothing drops it on its own, and the copy off the server does not include it. The script prints the command that swaps it back, which starts the backend whether or not the swap back succeeds, and the commands that drop either copy. The new `sudoku` is a plain `createdb`, so settings, grants, a comment or a connection limit set on the database itself stay with `sudoku_before_<restore time>`. Production has none.
 
 ### From the copy off the server
 
@@ -110,7 +110,7 @@ Then load from the workstation. `COMMIT` is sent only after restic has delivered
 { echo 'BEGIN;'; restic dump --no-lock --quiet <db snapshot id> /sudoku.sql && printf 'COMMIT;\n\\echo LOADED\n'; } | ssh <host> docker exec -i sudoku-postgres-1 psql -X -q -U sudoku -d sudoku -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate
 ```
 
-Start the application: `docker compose start backend` on the running host, `./deploy/deploy.sh` on a new one. If the load cannot be finished on the running host, `restore-db.sh` with the dump just taken brings the previous data back.
+Start the application: `docker compose start backend` on the running host, `./deploy/deploy.sh` on a new one. If the load cannot be finished on the running host, `restore-db.sh` with the dump just taken brings the previous data back. It needs a database named `sudoku`: if `dropdb` succeeded and `createdb` did not, run `docker compose exec -T postgres createdb -U sudoku sudoku` first. The backend stays stopped until you start it.
 
 **`.env`.** The file goes to the host under a temporary name with mode `600` and replaces the live one only after its SHA-256 matches the snapshot. Its content never reaches the screen or the workstation's disk. Each step names its own success: a hash, `SENT`, `REPLACED`. Without it, stop: restic did not deliver the file.
 
