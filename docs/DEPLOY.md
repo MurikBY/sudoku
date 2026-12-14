@@ -20,7 +20,7 @@ Keep a deploy clear of the nightly backup at 03:30 UTC. When a migration rewrite
 
 Revert the bad commits and push: the host deploys only `origin/main`. What else it takes depends on whether the bad deploy ran a migration, that is, added a file under `backend/alembic/versions`.
 
-Without a migration, `deploy.sh` with the revert is the whole undo. The data stays as it is.
+Without a migration, `deploy.sh` with the revert is the whole undo, unless the bad release damaged data: then the data goes back too, in the order below.
 
 With a migration, the old code cannot start on the migrated database, because alembic does not know the newer revision, and the new code would migrate restored data again. So the data goes back first, with the backend stopped, and the revert is deployed after it:
 
@@ -31,7 +31,7 @@ With a migration, the old code cannot start on the migrated database, because al
    cd /opt/sudoku && docker compose stop backend
    ```
 
-3. Restore the dump that the bad deploy took right before its migration. The deploy's output names it on the line `wrote /opt/sudoku/backups/sudoku-<stamp>.dump`. Without that output, take the newest dump older than the bad deploy: a later one may already hold the migration. The backend stays stopped.
+3. Restore the dump that the bad deploy took right before its migration. The deploy's output names it on the line `wrote /opt/sudoku/backups/sudoku-<stamp>.dump`. Without that output, take the newest dump older than the backend container, which the bad deploy created right after its dump: `docker inspect --format '{{.Created}}' sudoku-backend-1` prints that time in UTC, like the dump names. A later dump may already hold the migration, an earlier one misses data. The backend stays stopped.
 
    ```bash
    cd /opt/sudoku && ./deploy/restore-db.sh backups/sudoku-<stamp>.dump
@@ -39,7 +39,7 @@ With a migration, the old code cannot start on the migrated database, because al
 
 4. Run `deploy.sh`. It pulls the revert, builds the old code, takes a dump of the restored data, and starts the backend.
 
-Data written between the bad deploy and step 2 stays only in `sudoku_before_<restore time>`: nothing merges it back. If step 2 is skipped, `restore-db.sh` still leaves the backend stopped, because the dump's migration revision differs from the live database's.
+Keep this order. A revert deployed before the restore takes its own dump, which already holds the migration, and `restore-db.sh` compares the dump with the live database, not with the deployed code. Data written between the bad deploy and step 2 stays only in `sudoku_before_<restore time>`: nothing merges it back. If step 2 is skipped, `restore-db.sh` still leaves the backend stopped, because the dump's migration revision differs from the live database's.
 
 `alembic downgrade` is not the way back. Six of the 24 migrations have an empty `downgrade()`, because the data they delete or reshape cannot be put back ([DECISIONS.md](DECISIONS.md)), and only migration `023` has a tested downgrade.
 
