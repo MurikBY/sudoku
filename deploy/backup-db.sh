@@ -15,7 +15,6 @@ source .env
 set +a
 
 : "${POSTGRES_USER:?POSTGRES_USER missing in .env}"
-: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing in .env}"
 : "${POSTGRES_DB:?POSTGRES_DB missing in .env}"
 
 COMPOSE_CMD=${COMPOSE_CMD:-docker compose}
@@ -36,9 +35,7 @@ rm -f "$BACKUP_DIR"/sudoku-*.dump.partial
 trap remove_partial_dump EXIT
 
 echo "dumping to $PARTIAL_PATH"
-$COMPOSE_CMD exec -T \
-  -e PGPASSWORD="$POSTGRES_PASSWORD" \
-  postgres \
+$COMPOSE_CMD exec -T postgres \
   pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc \
   >"$PARTIAL_PATH"
 

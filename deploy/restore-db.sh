@@ -27,7 +27,6 @@ source .env
 set +a
 
 : "${POSTGRES_USER:?POSTGRES_USER missing in .env}"
-: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing in .env}"
 : "${POSTGRES_DB:?POSTGRES_DB missing in .env}"
 
 # The database names below go into SQL unquoted.
@@ -43,7 +42,6 @@ PREVIOUS_DB="${POSTGRES_DB}_before_${STAMP}"
 
 in_postgres() {
   $COMPOSE_CMD exec -T \
-    -e PGPASSWORD="$POSTGRES_PASSWORD" \
     -e "PGOPTIONS=-c client_min_messages=warning" \
     postgres "$@"
 }
