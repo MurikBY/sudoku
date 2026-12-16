@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { fetchGameReview, fetchGameReviewByCode } from "@/api/games";
-import type { GameHistoryItem, GameReview } from "@/api/types";
+import type { GameHistoryItem, GameReview, PartyResults } from "@/api/types";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { GamesHistory } from "@/components/GamesHistory";
 import { PartyResultsDetail } from "@/components/PartyResultsDetail";
@@ -16,6 +16,23 @@ type PvpStatsBodyProps = {
   onPartyOpenChange: (open: boolean) => void;
   onOpenReview: (review: GameReview) => void;
 };
+
+type PartyView = { kind: "loading" } | { kind: "results"; results: PartyResults } | null;
+
+// The party view on screen, if any. A failed load leaves a selected party with no view.
+function partyView(
+  selectedPartyId: string | null,
+  loading: boolean,
+  results: PartyResults | null,
+): PartyView {
+  if (selectedPartyId === null) {
+    return null;
+  }
+  if (results === null) {
+    return loading ? { kind: "loading" } : null;
+  }
+  return results.id === selectedPartyId ? { kind: "results", results } : null;
+}
 
 export function PvpStatsBody({
   initialPartyId,
@@ -38,10 +55,12 @@ export function PvpStatsBody({
     error !== null ? reconnecting : selectedPartyId === null && history.reconnecting;
 
   usePartyMastheadTitle({ selectedPartyId, results, onMastheadTitleChange });
+  const view = partyView(selectedPartyId, loading, results);
+  const partyOnScreen = view !== null;
   useEffect(() => {
-    onPartyOpenChange(selectedPartyId !== null);
+    onPartyOpenChange(partyOnScreen);
     return () => onPartyOpenChange(false);
-  }, [onPartyOpenChange, selectedPartyId]);
+  }, [onPartyOpenChange, partyOnScreen]);
   const { reviewBusy, openReview } = useReviewOpener({ onOpenReview, setError });
 
   const handleHistoryItemClick = (item: GameHistoryItem) => {
@@ -58,7 +77,7 @@ export function PvpStatsBody({
     </div>
   );
 
-  if (selectedPartyId && loading && !results) {
+  if (view?.kind === "loading") {
     return (
       <>
         {banner}
@@ -71,12 +90,12 @@ export function PvpStatsBody({
     );
   }
 
-  if (selectedPartyId && results && results.id === selectedPartyId) {
+  if (view?.kind === "results") {
     return (
       <>
         {banner}
         <PartyResultsDetail
-          results={results}
+          results={view.results}
           loading={loading}
           reviewBusy={reviewBusy}
           onReviewPlayer={(shareCode) => {

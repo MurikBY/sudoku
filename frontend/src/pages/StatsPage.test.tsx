@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 
-import { act, screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { fetchGameHistory } from "@/api/games";
 import { fetchPartyResults } from "@/api/parties";
 import type { PartyResults } from "@/api/types";
+import { apiErrorFromStatus } from "@/lib/api/apiError";
 import { StatsPage } from "@/pages/StatsPage";
 import { flushArrowSync, installFakeBackButton } from "@/test/fakeTelegramBackButton";
 import { deferred, partyResultsFixture } from "@/test/fixtures";
@@ -18,6 +19,24 @@ vi.mock("@/api/games", () => ({
   fetchGameReviewByCode: vi.fn(),
 }));
 
+function renderPartyLink(onGoHome: () => void, onPartyDetailClosed: () => void) {
+  return renderWithQueryClient(
+    <StatsPage
+      stats={null}
+      period="all"
+      loading={false}
+      error={null}
+      onPeriodChange={vi.fn()}
+      onGoHome={onGoHome}
+      onPlayDataReset={vi.fn()}
+      initialMode="pvp"
+      initialPartyId="party-1"
+      onPartyDetailClosed={onPartyDetailClosed}
+      onOpenReview={vi.fn()}
+    />,
+  );
+}
+
 describe("StatsPage", () => {
   it("returns from party results opened by a link to the Games list, then Home", async () => {
     const arrow = installFakeBackButton();
@@ -26,21 +45,7 @@ describe("StatsPage", () => {
     vi.mocked(fetchGameHistory).mockResolvedValue({ items: [], total: 0 });
     const onGoHome = vi.fn();
     const onPartyDetailClosed = vi.fn();
-    renderWithQueryClient(
-      <StatsPage
-        stats={null}
-        period="all"
-        loading={false}
-        error={null}
-        onPeriodChange={vi.fn()}
-        onGoHome={onGoHome}
-        onPlayDataReset={vi.fn()}
-        initialMode="pvp"
-        initialPartyId="party-1"
-        onPartyDetailClosed={onPartyDetailClosed}
-        onOpenReview={vi.fn()}
-      />,
-    );
+    renderPartyLink(onGoHome, onPartyDetailClosed);
     expect(screen.getByText("Loading party results…")).toBeInTheDocument();
 
     act(() => arrow.tap());
@@ -52,6 +57,23 @@ describe("StatsPage", () => {
     expect(screen.queryByText(/ABCD/)).not.toBeInTheDocument();
 
     act(() => arrow.tap());
+    expect(onGoHome).toHaveBeenCalledOnce();
+    await flushArrowSync();
+  });
+
+  it("goes Home when party results opened by a link fail to load", async () => {
+    const arrow = installFakeBackButton();
+    vi.mocked(fetchPartyResults).mockRejectedValue(apiErrorFromStatus(404));
+    vi.mocked(fetchGameHistory).mockResolvedValue({ items: [], total: 0 });
+    const onGoHome = vi.fn();
+    renderPartyLink(onGoHome, vi.fn());
+
+    expect(await screen.findByText("That item no longer exists.")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText("Loading party results…")).not.toBeInTheDocument(),
+    );
+    act(() => arrow.tap());
+
     expect(onGoHome).toHaveBeenCalledOnce();
     await flushArrowSync();
   });
