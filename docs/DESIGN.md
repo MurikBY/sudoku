@@ -56,7 +56,7 @@ Settings stores `light`, `dark`, or `auto`. `auto` follows `appearanceSchedule.t
 
 Home has no header: the masthead, then the menu, then `Continue last game` or a fact at the bottom.
 
-- The menu is two groups, `New game`, `Play with Friends`, `Learning (n/99)` and then `Guide`, `Settings`, `My Stats`, `Rating`. Only space separates them: all seven rows are one size, `clamp(1.4rem, 4vh, 1.8rem)` on a `clamp(2.75rem, 7.9vh, 3.6rem)` row, with no red and no capitals. The free space is shared above, between, and below the groups, so the menu fills the screen and everything fits without scrolling from 320×480 to 430×800.
+- The menu is two groups, `New game`, `Play with Friends`, `Learning (n/99)` and then `Guide`, `Settings`, `My Stats`, `Rating`. Only space separates them: all seven rows are one size, `clamp(1.4rem, 4vh, 1.8rem)` on a `clamp(2.75rem, 7.9vh, 3.6rem)` row, with no red and no capitals. The free space is shared above, between, and below the groups, so the menu fills the screen and everything fits without scrolling from 320×480 to 430×800. The one exception is 320×480 while the hint that another device is playing shows: the menu then scrolls by about 35px.
 - `Continue last game` is the size of a menu row, red and bold. The fact in its place is `clamp(0.62rem, 2.95vw, 0.74rem)` on one line.
 - The masthead title is `clamp(2.05rem, 8.8vw, 2.7rem)`; `Puzzle edition` and the date are `0.72rem`.
 - `New game` opens a `GazetteDialog` (`styles/dialog.css`), the paper panel the lobby uses: the difficulty links, `Start game`, and a line about the unfinished game it will end.
