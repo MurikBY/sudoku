@@ -42,6 +42,27 @@ Source Serif 4 is `--font-sans`, `--font-display`, and `--font-mono`, with `"Tim
 
 IBM Plex Sans (400 and 600) is the second face. Literal `"IBM Plex Sans"` declarations, with `ui-sans-serif, system-ui, sans-serif` after them, sit on `.gazette-stats-percent`, `.gazette-coach-card-warn .gazette-coach-card-text`, and `.gazette-coach-card-strengthen`.
 
+### Scale
+
+Font sizes come from the `--type-*` tokens in `tokens.css`, one per role:
+
+| Token | Size | Role |
+|---|---|---|
+| `--type-display` | `clamp(2.1rem, 10vw, 2.5rem)` | The Home masthead |
+| `--type-title` | `clamp(1.25rem, 6.6vw, 1.6rem)` | A screen title, the My Stats tabs, `Puzzle solved` |
+| `--type-cta` | `1.5rem` | The main button of a dialog, `Practice this`, the invite code |
+| `--type-dialog-title` | `1.375rem` | A dialog title |
+| `--type-heading` | `1.25rem` | Guide topics, the lesson card title, `Play from here` |
+| `--type-lead` | `1rem` | List rows, inputs, uppercase section headings |
+| `--type-body` | `0.9rem` | Body text |
+| `--type-small` | `0.8125rem` | Secondary text, uppercase text buttons, difficulty and appearance choices |
+| `--type-label` | `0.75rem` | Uppercase labels, the smallest text |
+
+- Section headings in Guide and Rating are uppercase, bold, `--type-lead`, tracked `0.12em`.
+- Difficulty and appearance choices are uppercase and bold, tracked `0.1em`; the chosen one is red and underlined.
+- An input is at least `1rem`: iOS zooms the page when a smaller field takes focus.
+- Outside the scale: the board, the number pad, the Rating rows, the coach card text, the newspaper backdrop, the Guide setting names and the `Appearance` label (`0.875rem`), and the Home menu and `Continue last game`, which follow the screen height.
+
 ## Radius
 
 `--radius` is `0.25rem`. The `@theme` radii are `--radius-sm: 0.15rem`, `--radius-md: 0.25rem`, `--radius-lg: 0.35rem`, and `--radius-xl: 0.5rem`.
@@ -56,17 +77,17 @@ Settings stores `light`, `dark`, or `auto`. `auto` follows `appearanceSchedule.t
 
 Home has no header: the masthead, then the menu, then `Continue last game` or a fact at the bottom.
 
-- The menu is two groups, `New game`, `Play with Friends`, `Learning (n/99)` and then `Guide`, `Settings`, `My Stats`, `Rating`. Only space separates them: all seven rows are one size, `clamp(1.4rem, 4vh, 1.8rem)` on a `clamp(2.75rem, 7.9vh, 3.6rem)` row, with no red and no capitals. The free space is shared above, between, and below the groups, so the menu fills the screen and everything fits without scrolling from 320×480 to 430×800. The one exception is 320×480 while the hint that another device is playing shows: the menu then scrolls by about 35px.
-- `Continue last game` is the size of a menu row, red and bold. The fact in its place is `clamp(0.62rem, 2.95vw, 0.74rem)` on one line.
-- The masthead title is `clamp(2.05rem, 8.8vw, 2.7rem)`; `Puzzle edition` and the date are `0.72rem`.
-- `New game` opens a `GazetteDialog` (`styles/dialog.css`), the paper panel the lobby uses: the difficulty links, `Start game`, and a line about the unfinished game it will end.
+- The menu is two groups, `New game`, `Play with Friends`, `Learning (n/99)` and then `Guide`, `Settings`, `My Stats`, `Rating`. Only space separates them: all seven rows are one size, `clamp(1.4rem, 3.9vh, 1.75rem)` on a `clamp(2.75rem, 7.9vh, 3.6rem)` row, with no red and no capitals. The free space is shared above, between, and below the groups, so the menu fills the screen and everything fits without scrolling from 320×480 to 430×800. The one exception is 320×480 while the hint that another device is playing shows: the menu then scrolls by about 35px.
+- `Continue last game` is a little larger than a menu row, `clamp(1.45rem, 4.1vh, 1.85rem)`, red and bold. The fact in its place is `clamp(0.62rem, 2.95vw, 0.74rem)` on one line.
+- The masthead title is `--type-display`; `Puzzle edition` and the date are `--type-label`.
+- `New game` opens a `GazetteDialog` (`styles/dialog.css`), the paper panel the lobby uses: the difficulty choices, `Start game`, and a line about the unfinished game it will end. Both dialogs share their sizes: a `20rem` panel, the title at `--type-dialog-title`, the main button at `--type-cta`.
 
 ## Header
 
 Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx`, `styles/header.css`): a three-column grid with the title in the middle and at most one action on each side, then the double rule. There is no back or home link in it: Telegram's back arrow does that (see [DECISIONS.md](DECISIONS.md#back-navigation)).
 
-- The title is `clamp(1.15rem, 5.9vw, 1.45rem)`, `1.6rem` from 640px, and never wraps or truncates. The side columns are `1fr`, so a side action wider than its half of the free space moves the title over instead of covering it.
-- A side action is `.gazette-header-action`: uppercase, `0.9rem`, muted, at least 44×44px.
+- The title is `--type-title` and never wraps or truncates. The side columns are `1fr`, so a side action wider than its half of the free space moves the title over instead of covering it.
+- A side action is `.gazette-header-action`: uppercase, `--type-body`, semibold, muted, at least 44×44px.
 - My Stats puts its `Stats · Games` tabs where the title goes. A party name is the header's second row.
 - Guide and Learning put the language menu on the right: the flag and a down arrow, which open the list of languages.
 

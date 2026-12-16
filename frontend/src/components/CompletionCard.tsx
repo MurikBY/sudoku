@@ -46,7 +46,7 @@ export function CompletionCard({
             {ratingMove}
           </p>
         )}
-        <h2 className="font-display text-3xl font-bold italic tracking-tight text-primary">
+        <h2 className="font-display text-(length:--type-title) font-bold italic tracking-tight text-primary">
           Puzzle solved
         </h2>
         <hr className="gazette-rule-double mx-auto mt-3 w-24" />
@@ -65,7 +65,7 @@ export function CompletionCard({
         <LabeledMetric layout="stacked" label="Pencil" value={pencilCount} />
       </div>
 
-      <div className="mx-auto space-y-1 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
+      <div className="mx-auto space-y-1 font-mono text-(length:--type-label) uppercase tracking-[0.14em] text-muted-foreground">
         <p>
           Your clean average – {formatOptionalElapsedSeconds(completion.your_avg_clean_seconds)}
         </p>
@@ -81,7 +81,7 @@ export function CompletionCard({
       <div className="flex flex-col items-center gap-3">
         <button
           type="button"
-          className="font-mono text-[0.82rem] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-primary"
+          className="font-mono text-(length:--type-small) font-semibold uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-primary"
           onClick={onOpenRating}
         >
           Go to Rating
@@ -89,7 +89,7 @@ export function CompletionCard({
         {onPartyResults && (
           <button
             type="button"
-            className="font-mono text-[0.82rem] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-primary"
+            className="font-mono text-(length:--type-small) font-semibold uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-primary"
             onClick={onPartyResults}
           >
             Party results

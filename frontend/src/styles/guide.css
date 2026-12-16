@@ -143,7 +143,7 @@
   flex: 0 0 auto;
   margin: 0.2rem 0 0.35rem;
   padding: 0 0.5rem;
-  font-size: 0.88rem;
+  font-size: var(--type-body);
   line-height: 1.35;
   text-align: center;
   color: color-mix(in oklch, var(--muted-foreground) 92%, transparent);
@@ -204,7 +204,7 @@
   height: 0;
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: 1.28rem;
+  font-size: var(--type-heading);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -238,7 +238,7 @@
 
 .gazette-guide-toc-title {
   font-family: var(--font-display);
-  font-size: 1.28rem;
+  font-size: var(--type-heading);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -249,7 +249,7 @@
   width: 100%;
   max-width: 22rem;
   padding: 0;
-  font-size: 0.76rem;
+  font-size: var(--type-small);
   line-height: 1.35;
   white-space: normal;
   color: color-mix(in oklch, var(--muted-foreground) 90%, transparent);
@@ -297,7 +297,7 @@
 
 .gazette-guide-paragraph {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--type-body);
   line-height: 1.45;
   text-align: center;
   color: var(--foreground);
@@ -328,7 +328,7 @@
   border: 0;
   background: transparent;
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: var(--type-body);
   line-height: 1.45;
   text-align: center;
   color: var(--primary);
@@ -362,7 +362,7 @@
 .gazette-guide-level-name {
   margin: 0 0 var(--guide-level-heading-gap);
   font-family: var(--font-mono);
-  font-size: 1.01rem;
+  font-size: var(--type-lead);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -372,7 +372,7 @@
 
 .gazette-guide-level-tech {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--type-body);
   line-height: 1.4;
   text-align: center;
   color: var(--ink);
@@ -391,9 +391,9 @@
 .gazette-guide-friends-heading {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 1.01rem;
+  font-size: var(--type-lead);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: center;
   color: var(--ink);
@@ -432,7 +432,7 @@
   border: 0;
   background: transparent;
   font-family: inherit;
-  font-size: 1.02rem;
+  font-size: var(--type-lead);
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.25;
@@ -529,21 +529,14 @@
   gap: 0.45rem;
 }
 
-.gazette-guide-assist-name-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem 0.85rem;
-}
-
 .gazette-guide-assist-name {
   padding: 0.25rem 0;
   border: 0;
   border-bottom: 1px solid transparent;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 400;
   letter-spacing: 0.04em;
   line-height: 1.25;
   color: color-mix(in oklch, var(--muted-foreground) 75%, transparent);
@@ -552,6 +545,7 @@
 .gazette-guide-assist-name-active {
   border-bottom-color: color-mix(in oklch, var(--primary) 55%, transparent);
   color: var(--primary);
+  font-weight: 700;
 }
 
 .gazette-guide-assist-detail {
@@ -568,7 +562,7 @@
 
 .gazette-guide-assist-detail-label {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--type-lead);
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
@@ -755,7 +749,7 @@
   margin: 0;
   padding: 0.15rem 0 0.2rem;
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--type-lead);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.25;

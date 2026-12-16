@@ -7,7 +7,7 @@
   min-height: 2.75rem;
   padding: 0 0.375rem;
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 5.9vw, 1.45rem);
+  font-size: var(--type-title);
   font-weight: 700;
   font-style: normal;
   letter-spacing: -0.02em;
@@ -39,7 +39,7 @@
   margin: 0.55rem 0 0;
   padding: 0 0.5rem;
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--type-lead);
   font-weight: 700;
   font-style: italic;
   line-height: 1.15;
@@ -67,8 +67,8 @@
   margin: 0.55rem 0 0;
   padding: 0 0.15rem;
   font-family: var(--font-mono);
-  font-size: 0.98rem;
-  font-weight: 700;
+  font-size: var(--type-lead);
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-align: center;
   color: var(--muted-foreground);
@@ -136,7 +136,7 @@
 .gazette-stats-period-tab {
   padding: 0;
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: var(--type-body);
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.1em;
@@ -221,7 +221,7 @@
   align-items: baseline;
   gap: 0.4rem;
   padding: 0.4rem 0;
-  font-size: 0.875rem;
+  font-size: var(--type-body);
   line-height: 1.2;
 }
 
@@ -318,7 +318,7 @@
   align-items: center;
   flex-wrap: wrap;
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--type-lead);
   font-weight: 700;
   font-style: normal;
   line-height: 1.2;
@@ -327,7 +327,7 @@
 
 .gazette-stats-pvp-list-meta {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--type-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -339,7 +339,7 @@
 
 .gazette-stats-pvp-table th,
 .gazette-stats-pvp-table td {
-  font-size: 0.82rem;
+  font-size: var(--type-small);
 }
 
 .gazette-stats-pvp-table .gazette-stats-pvp-player-col {
@@ -347,16 +347,16 @@
 }
 
 .gazette-stats-pvp-assists .assists-detail-group-title {
-  font-size: 0.78rem;
+  font-size: var(--type-label);
   letter-spacing: 0.14em;
 }
 
 .gazette-stats-pvp-assists .assists-detail-label {
-  font-size: 0.84rem;
+  font-size: var(--type-small);
 }
 
 .gazette-stats-pvp-assists .assists-detail-state {
-  font-size: 0.72rem;
+  font-size: var(--type-label);
 }
 
 .assists-detail {
@@ -374,7 +374,7 @@
 .assists-detail-group-title {
   margin: 0 0 0.35rem;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--type-label);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -403,7 +403,7 @@
 
 .assists-detail-label {
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: var(--type-small);
   line-height: 1.25;
   text-align: left;
   color: var(--foreground);
@@ -412,7 +412,7 @@
 .assists-detail-state {
   flex: 0 0 auto;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--type-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: color-mix(in oklch, var(--muted-foreground) 85%, transparent);
@@ -427,7 +427,7 @@
   margin: 0;
   max-width: 18rem;
   margin-inline: auto;
-  font-size: 0.62rem;
+  font-size: var(--type-label);
   font-style: italic;
   font-weight: 400;
   line-height: 1.4;
@@ -457,12 +457,13 @@
   border: 0;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 0.92rem;
-  letter-spacing: 0.05em;
+  font-size: var(--type-small);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink);
   opacity: 0.55;
   cursor: pointer;
+  font-weight: 600;
 }
 
 .gazette-stats-reset-btn:hover:not(:disabled) {
@@ -575,9 +576,9 @@
   margin: 0 0 0.12rem;
   padding: 0.2rem 0.35rem 0.05rem;
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: var(--type-lead);
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: center;
   color: var(--ink);
@@ -673,7 +674,7 @@
 .stats-difficulty-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: var(--type-small);
   line-height: 1.35;
 }
 
@@ -690,7 +691,7 @@
   padding-bottom: 0.55rem;
   border-bottom: 1px solid color-mix(in oklch, var(--rule) 32%, transparent);
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: var(--type-small);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -732,7 +733,7 @@
 .gazette-stats-find-game-label {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--type-label);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -743,7 +744,7 @@
   flex: 0 0 auto;
   width: 6.5rem;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--type-lead);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-align: center;
@@ -766,8 +767,8 @@
   border: 0;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: var(--type-small);
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--primary);
@@ -804,7 +805,7 @@
 
 .gazette-stats-games-filter-label {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--type-label);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -820,7 +821,7 @@
   border-bottom: 1px solid color-mix(in oklch, var(--rule) 55%, transparent);
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--type-lead);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-align: center;
@@ -902,7 +903,7 @@
   justify-content: center;
   column-gap: 0.35rem;
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: var(--type-body);
   font-weight: 400;
   font-style: normal;
   line-height: 1.25;
@@ -960,7 +961,7 @@
 .gazette-stats-games-pager-status {
   min-width: 3.8rem;
   font-family: var(--font-mono);
-  font-size: 1.05rem;
+  font-size: var(--type-lead);
   letter-spacing: 0.04em;
   text-align: center;
   color: var(--muted-foreground);
@@ -1035,7 +1036,7 @@
   border: 0;
   background: transparent;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--primary);
   text-align: left;
   transition: color 140ms ease;
@@ -1053,7 +1054,7 @@
   margin: 0;
   padding: 0;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--type-small);
   letter-spacing: 0.04em;
   text-align: center;
   color: var(--muted-foreground);
@@ -1069,7 +1070,7 @@
   border: 0;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--type-small);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1122,7 +1123,7 @@
   gap: 0.12rem;
   padding: 0;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--type-small);
   letter-spacing: 0.04em;
   color: var(--muted-foreground);
 }
@@ -1136,8 +1137,8 @@
   gap: 0.15rem 0;
   padding: 0;
   font-family: var(--font-mono);
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: var(--type-body);
+  font-weight: 400;
   letter-spacing: 0.04em;
   color: var(--muted-foreground);
 }
@@ -1167,8 +1168,8 @@
 .gazette-review-export-line {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
+  font-size: var(--type-label);
+  font-weight: 600;
   letter-spacing: 0.1em;
   line-height: 1.35;
   text-transform: uppercase;
@@ -1204,7 +1205,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: var(--type-small);
   text-align: center;
   color: var(--muted-foreground);
 }
@@ -1275,7 +1276,7 @@
   margin: 0;
   padding: 0;
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: var(--type-small);
   font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
   text-align: center;
@@ -1299,8 +1300,8 @@
   border: 0;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
+  font-size: var(--type-small);
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -1313,8 +1314,8 @@
 
 .gazette-review-action-btn-primary {
   color: var(--primary);
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: var(--type-heading);
+  font-weight: 700;
   letter-spacing: 0.08em;
 }
 
@@ -1324,18 +1325,12 @@
 
 .gazette-review-action-error {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--type-small);
   color: var(--destructive);
 }
 
 .gazette-review-action-notice {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--type-small);
   color: var(--primary);
-}
-
-@media (min-width: 640px) {
-  .gazette-stats-mode-tab {
-    font-size: 1.6rem;
-  }
 }

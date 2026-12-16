@@ -8,7 +8,9 @@ export function LabeledMetric({ label, value, layout }: LabeledMetricProps) {
   if (layout === "stacked") {
     return (
       <div>
-        <p className="text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
+        <p className="text-(length:--type-label) uppercase tracking-[0.14em] text-muted-foreground">
+          {label}
+        </p>
         <p className="mt-1 text-xl font-medium tabular-nums">{value}</p>
       </div>
     );

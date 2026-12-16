@@ -1,19 +1,7 @@
 import { GuideAssistPreview } from "@/components/GuideAssistPreview";
-import {
-  type GuideAssistPreviewId,
-  type GuideRubricId,
-  type InfoGuideCopy,
-} from "@/content/infoGuideCopy";
+import { type GuideRubricId, type InfoGuideCopy } from "@/content/infoGuideCopy";
 import { renderGuideMarkedText } from "@/content/renderGuideMarkedText";
 import { cn } from "@/lib/classNames";
-
-const ASSIST_NAME_ROWS: GuideAssistPreviewId[][] = [
-  ["highlightPeers"],
-  ["highlightSameDigit"],
-  ["mistakeFeedback"],
-  ["dimCompletedDigits", "unitCompleteAnimation"],
-  ["autoClearNotes", "stickyDigit"],
-];
 
 type GuideRubricProps = {
   copy: InfoGuideCopy;
@@ -81,18 +69,13 @@ function AssistsRubric({ copy, assistIndex, onAssistIndexChange }: AssistsRubric
     <div className="gazette-guide-rubric-body gazette-guide-rubric-fill gazette-guide-assists">
       <p className="gazette-guide-paragraph">{copy.assists.intro}</p>
       <div className="gazette-guide-assist-names" role="tablist">
-        {ASSIST_NAME_ROWS.map((row) => (
-          <div key={row.join("-")} className="gazette-guide-assist-name-row">
-            {row.map((previewId) => (
-              <AssistNameTab
-                key={previewId}
-                copy={copy}
-                previewId={previewId}
-                activeIndex={assistIndex}
-                onSelect={onAssistIndexChange}
-              />
-            ))}
-          </div>
+        {copy.assists.items.map((item, itemIndex) => (
+          <AssistNameTab
+            key={item.previewId}
+            label={item.label}
+            isActive={itemIndex === assistIndex}
+            onSelect={() => onAssistIndexChange(itemIndex)}
+          />
         ))}
       </div>
       <div className="gazette-guide-assist-detail">
@@ -105,28 +88,21 @@ function AssistsRubric({ copy, assistIndex, onAssistIndexChange }: AssistsRubric
 }
 
 type AssistNameTabProps = {
-  copy: InfoGuideCopy;
-  previewId: GuideAssistPreviewId;
-  activeIndex: number;
-  onSelect: (index: number) => void;
+  label: string;
+  isActive: boolean;
+  onSelect: () => void;
 };
 
-function AssistNameTab({ copy, previewId, activeIndex, onSelect }: AssistNameTabProps) {
-  const itemIndex = copy.assists.items.findIndex((item) => item.previewId === previewId);
-  if (itemIndex < 0) {
-    throw new Error(`Missing guide assist: ${previewId}`);
-  }
-  const item = copy.assists.items[itemIndex];
-  const isActive = itemIndex === activeIndex;
+function AssistNameTab({ label, isActive, onSelect }: AssistNameTabProps) {
   return (
     <button
       type="button"
       role="tab"
       aria-selected={isActive}
       className={cn("gazette-guide-assist-name", isActive && "gazette-guide-assist-name-active")}
-      onClick={() => onSelect(itemIndex)}
+      onClick={onSelect}
     >
-      {item.label}
+      {label}
     </button>
   );
 }

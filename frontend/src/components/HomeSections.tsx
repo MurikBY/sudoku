@@ -8,7 +8,7 @@ export function HomeMasthead() {
     <header className="gazette-home-masthead home-masthead-panel">
       <p className="gazette-home-kicker">Puzzle edition</p>
       <h1 className="home-masthead home-masthead-title">The Daily Sudoku</h1>
-      <p className="home-masthead-date font-mono text-[0.72rem] tracking-[0.04em] text-muted-foreground">
+      <p className="home-masthead-date font-mono tracking-[0.04em] text-muted-foreground">
         {formatGazetteDateline()}
       </p>
       <div className="gazette-home-masthead-rule" />

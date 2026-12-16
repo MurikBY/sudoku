@@ -433,7 +433,7 @@ html.dark .gazette-pad-key-sticky {
   padding-block: 0;
   border-bottom: 0;
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: var(--type-lead);
   letter-spacing: 0.02em;
   line-height: 1;
 }
@@ -506,7 +506,7 @@ html.dark .gazette-pad-key-sticky {
   border: 1px solid color-mix(in oklch, var(--rule) 32%, transparent);
   background: var(--card);
   color: var(--ink);
-  font-size: 0.78rem;
+  font-size: var(--type-small);
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1.3;
@@ -635,9 +635,9 @@ html.dark .gazette-pad-key-sticky {
 
 .gazette-action-btn-label {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -834,7 +834,7 @@ html.dark .gazette-pad-key-sticky {
   border: 0;
   background: transparent;
   font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.68rem;
+  font-size: var(--type-label);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -922,7 +922,7 @@ html.dark .gazette-pad-key-sticky {
 
 .gazette-play-analysis-label {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--type-label);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -931,7 +931,7 @@ html.dark .gazette-pad-key-sticky {
 
 .gazette-toolbar-analysis-by {
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: var(--type-lead);
   font-weight: 400;
   letter-spacing: 0.04em;
   color: var(--muted-foreground);
