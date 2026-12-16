@@ -52,8 +52,8 @@ Font sizes come from the `--type-*` tokens in `tokens.css`, one per role:
 | `--type-title` | `clamp(1.25rem, 6.6vw, 1.6rem)` | A screen title, the My Stats tabs, `Puzzle solved` |
 | `--type-cta` | `1.5rem` | The main button of a dialog, `Practice this`, the invite code |
 | `--type-dialog-title` | `1.375rem` | A dialog title |
-| `--type-heading` | `1.25rem` | Guide topics, the lesson card title, `Play from here` |
-| `--type-lead` | `1rem` | List rows, inputs, uppercase section headings |
+| `--type-heading` | `1.25rem` | Guide topics, the lesson card title |
+| `--type-lead` | `1rem` | List rows, inputs, uppercase section headings, the main Game Review button |
 | `--type-body` | `0.9rem` | Body text |
 | `--type-small` | `0.8125rem` | Secondary text, uppercase text buttons, difficulty and appearance choices |
 | `--type-label` | `0.75rem` | Uppercase labels, the smallest text |

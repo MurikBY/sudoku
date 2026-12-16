@@ -1314,8 +1314,8 @@
 
 .gazette-review-action-btn-primary {
   color: var(--primary);
-  font-size: var(--type-heading);
-  font-weight: 700;
+  font-size: var(--type-lead);
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 
