@@ -100,7 +100,6 @@ function InfoScreen({ screen, app }: { screen: ScreenOf<"info">; app: AppScreenC
   const { dispatch } = app;
   return (
     <InfoPage
-      onGoHome={app.session.leave.home}
       onBack={() => dispatch({ type: "backFromGuide" })}
       rubricId={screen.rubricId}
       onRubricIdChange={(rubricId) => dispatch({ type: "setGuideRubric", rubricId })}
@@ -113,7 +112,6 @@ function LearnScreen({ screen, app }: { screen: ScreenOf<"learn">; app: AppScree
   const { lesson } = app.session;
   return (
     <LearnPage
-      onGoHome={app.session.leave.home}
       onBackFromList={() => app.dispatch({ type: "backFromLearn" })}
       articleId={screen.articleId}
       onArticleIdChange={(articleId) => app.dispatch({ type: "setLearnArticle", articleId })}

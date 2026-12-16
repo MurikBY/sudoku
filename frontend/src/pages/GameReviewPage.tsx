@@ -5,6 +5,7 @@ import {
   ReviewMeta,
   ReviewShareActions,
 } from "@/components/GameReviewSections";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { SudokuGrid } from "@/components/SudokuGrid";
 import { useReviewReplay } from "@/hooks/useReviewReplay";
 import { useReviewShare } from "@/hooks/useReviewShare";
@@ -34,15 +35,7 @@ export function GameReviewPage({
 
   return (
     <div className="gazette-review">
-      <header className="gazette-home-masthead gazette-stats-masthead gazette-review-masthead">
-        <div className="gazette-review-masthead-row">
-          <h1 className="home-masthead gazette-review-title">Game Review</h1>
-          <button type="button" onClick={onBack} className="gazette-review-back">
-            Back
-          </button>
-        </div>
-        <div className="gazette-home-masthead-rule" />
-      </header>
+      <ScreenHeader title="Game Review" />
 
       <div className="gazette-review-body">
         <div className="gazette-review-meta-by">

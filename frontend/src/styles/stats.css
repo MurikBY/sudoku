@@ -1,41 +1,22 @@
-.gazette-stats-masthead {
-  padding-top: max(0.85rem, var(--safe-top));
-  padding-bottom: 0;
-}
-
-.gazette-stats-masthead-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 1.7rem;
-}
-
-.gazette-stats-masthead-title {
-  font-size: 1.45rem;
-  line-height: 1;
-}
-
 .gazette-stats-mode {
-  position: absolute;
-  left: 0.45rem;
-  top: 50%;
-  transform: translateY(calc(-50% + 0.12rem));
   display: flex;
   align-items: center;
 }
 
 .gazette-stats-mode-tab {
-  padding: 0.1rem 0;
+  min-height: 2.75rem;
+  padding: 0 0.375rem;
   font-family: var(--font-display);
-  font-size: 1.32rem;
+  font-size: clamp(1.15rem, 5.9vw, 1.45rem);
   font-weight: 700;
   font-style: normal;
   letter-spacing: -0.02em;
   line-height: 1;
-  color: color-mix(in oklch, var(--muted-foreground) 70%, transparent);
+  color: var(--muted-foreground);
   background: transparent;
   border: 0;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.375rem;
   transition: color 140ms ease;
 }
 
@@ -45,30 +26,7 @@
 
 .gazette-stats-mode-tab-active {
   color: var(--ink);
-}
-
-.gazette-stats-go-home {
-  position: absolute;
-  right: 0.45rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-  transition: color 140ms ease;
-}
-
-.gazette-stats-go-home:hover {
-  color: var(--primary);
+  text-decoration-line: underline;
 }
 
 .gazette-stats-pvp-masthead-title-block {
@@ -164,7 +122,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin: 0 0.38rem;
+  margin: 0 0.375rem;
   font-family: var(--font-display);
   font-size: 1.15rem;
   font-weight: 700;
@@ -1136,58 +1094,6 @@
   overflow: hidden;
 }
 
-.gazette-review-masthead {
-  flex-shrink: 0;
-}
-
-.gazette-review-masthead-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 1.7rem;
-}
-
-.gazette-review-title {
-  position: absolute;
-  left: 0.45rem;
-  top: 50%;
-  transform: translateY(-50%);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: 1.45rem;
-  font-style: normal;
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--ink);
-}
-
-.gazette-review-back {
-  position: absolute;
-  right: 0.45rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-  transition: color 140ms ease;
-}
-
-.gazette-review-back:hover {
-  color: var(--primary);
-}
-
 .gazette-review-body {
   display: flex;
   flex: 1;
@@ -1429,14 +1335,7 @@
 }
 
 @media (min-width: 640px) {
-  .gazette-stats-masthead-title,
-  .gazette-guide-title,
-  .gazette-review-title,
-  .gazette-play-analysis-title {
-    font-size: 1.6rem;
-  }
-
   .gazette-stats-mode-tab {
-    font-size: 1.45rem;
+    font-size: 1.6rem;
   }
 }

@@ -1,6 +1,6 @@
 # Design
 
-The interface is a paper gazette: warm paper, a serif, and thin rules. The tokens in `frontend/src/styles/tokens.css` are the contract. `frontend/src/index.css` loads Tailwind, `tw-animate-css`, the font files, then `tokens`, `gazette`, `home`, `guide`, `lesson`, `party`, `play`, and `stats`. `main.tsx` imports `index.css` only.
+The interface is a paper gazette: warm paper, a serif, and thin rules. The tokens in `frontend/src/styles/tokens.css` are the contract. `frontend/src/index.css` loads Tailwind, `tw-animate-css`, the font files, then `tokens`, `gazette`, `header`, `home`, `guide`, `lesson`, `party`, `play`, and `stats`. `main.tsx` imports `index.css` only.
 
 The play screen: givens, entered digits, pencil marks, and the number pad.
 
@@ -51,6 +51,15 @@ IBM Plex Sans (400 and 600) is the second face. Literal `"IBM Plex Sans"` declar
 Dark mode is the `dark` class on `html`. `@custom-variant dark` matches `&:is(.dark *)`. `html.dark` sets `color-scheme: dark`.
 
 Settings stores `light`, `dark`, or `auto`. `auto` follows `appearanceSchedule.ts`: dark from 18:00 until 08:00. That choice is applied when `applyAppearanceTheme` runs, at launch and when the player changes Settings. No timer flips the theme while the app stays open.
+
+## Header
+
+Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx`, `styles/header.css`): a three-column grid with the title in the middle and at most one action on each side, then the double rule. There is no back or home link in it: Telegram's back arrow does that (see [DECISIONS.md](DECISIONS.md#back-navigation)).
+
+- The title is `clamp(1.15rem, 5.9vw, 1.45rem)`, `1.6rem` from 640px, and never wraps or truncates. The side columns are `1fr`, so a side action wider than its half of the free space moves the title over instead of covering it.
+- A side action is `.gazette-header-action`: uppercase, `0.9rem`, muted, at least 44×44px.
+- My Stats puts its `Stats · Games` tabs where the title goes. A party name is the header's second row.
+- Guide and Learning put the language menu on the right: the flag and a down arrow, which open the list of languages.
 
 ## Class names
 

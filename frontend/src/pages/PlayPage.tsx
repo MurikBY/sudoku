@@ -65,7 +65,6 @@ export function PlayPage({
         lessonTechnique={game.lesson_technique ?? null}
         onToggleLobby={() => session.setLobbyOpen((current) => !current)}
         onTogglePause={onTogglePause}
-        onLeaveToHome={onLeaveToHome}
       />
       {isPartyGame && (
         <PartyLobbyProgressPanel

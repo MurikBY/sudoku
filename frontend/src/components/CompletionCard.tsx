@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import type { CompletionRecap, Difficulty } from "@/api/types";
 import { AssistsDetailGroups } from "@/components/AssistsDetailGroups";
 import { LabeledMetric } from "@/components/LabeledMetric";
+import { DIFFICULTY_LABEL } from "@/lib/format/difficultyLabel";
 import { formatOptionalElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
 import type { GameAssists } from "@/lib/play/gameSettings";
 
@@ -17,12 +18,6 @@ type CompletionCardProps = {
   onClose: () => void;
   onOpenRating: () => void;
   onPartyResults?: () => void;
-};
-
-const DIFFICULTY_LABEL: Record<Difficulty, string> = {
-  easy: "Easy",
-  medium: "Medium",
-  hard: "Hard",
 };
 
 export function CompletionCard({

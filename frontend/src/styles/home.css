@@ -134,11 +134,7 @@
   font-size: 1.55rem;
 }
 
-.gazette-stats-masthead .gazette-home-masthead-rule {
-  margin-top: 0.55rem;
-}
-
-.gazette-stats-pvp-masthead-title-block > .gazette-home-masthead-rule {
+.gazette-stats-pvp-masthead-title-block > .gazette-header-rule {
   margin-top: 0.55rem;
 }
 
@@ -725,16 +721,4 @@
 .home-difficulty-link:disabled {
   cursor: default;
   opacity: 1;
-}
-
-.gazette-play-masthead > .gazette-home-masthead-rule {
-  margin: 0 0.25rem;
-}
-
-.gazette-play-masthead-analysis > .gazette-home-masthead-rule {
-  margin-top: 0.55rem;
-}
-
-.gazette-review-masthead > .gazette-home-masthead-rule {
-  margin-top: 0.55rem;
 }

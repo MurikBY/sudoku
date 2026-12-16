@@ -1,83 +1,69 @@
-.gazette-guide-masthead-row {
+.gazette-lang-menu {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 1.7rem;
 }
 
-.gazette-guide-title {
-  position: absolute;
-  left: 0.45rem;
-  top: 50%;
-  transform: translateY(-50%);
-  margin: 0;
-  padding: 0;
+.gazette-lang-menu-button {
+  gap: 0.375rem;
+}
+
+.gazette-lang-menu-button .gazette-guide-flag {
+  width: 1.6875rem;
+  height: 1.125rem;
+}
+
+.gazette-lang-menu-chevron {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: 0 0 auto;
+}
+
+.gazette-lang-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
   border: 0;
   background: transparent;
-  font-size: 1.45rem;
-  font-style: normal;
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--ink);
 }
 
-.gazette-guide-title-back {
+.gazette-lang-menu-list {
   position: absolute;
-  left: 0.45rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 31;
   margin: 0;
-  padding: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  border: 1px solid color-mix(in oklch, var(--rule) 35%, transparent);
+  background: var(--card);
+  box-shadow: 0 8px 24px color-mix(in oklch, var(--ink) 14%, transparent);
+}
+
+.gazette-lang-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 1rem 0 0.875rem;
   border: 0;
   background: transparent;
   font-family: var(--font-mono);
   font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
   color: var(--muted-foreground);
-  transition: color 140ms ease;
 }
 
-.gazette-guide-title-back:hover {
-  color: var(--primary);
+.gazette-lang-menu-item:hover,
+.gazette-lang-menu-item-active {
+  color: var(--ink);
 }
 
-.gazette-guide-langs {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-}
-
-.gazette-guide-lang-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.1rem;
-  border: 0;
-  background: transparent;
-  line-height: 0;
-  opacity: 0.45;
-  transition: opacity 140ms ease;
-}
-
-.gazette-guide-lang-tab:hover {
-  opacity: 0.8;
-}
-
-.gazette-guide-lang-tab-active {
-  opacity: 1;
-}
-
-.gazette-guide-lang-tab-active .gazette-guide-flag {
-  width: 1.485rem;
-  height: 0.99rem;
+.gazette-lang-menu-item-active span {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
 }
 
 .gazette-guide-flag {
@@ -87,31 +73,6 @@
   flex: 0 0 auto;
   border: 1px solid color-mix(in oklch, var(--rule) 35%, transparent);
   box-sizing: content-box;
-}
-
-.gazette-guide-go-home {
-  position: absolute;
-  right: 0.45rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--muted-foreground);
-  transition: color 140ms ease;
-}
-
-.gazette-guide-go-home:hover {
-  color: var(--primary);
 }
 
 .gazette-guide-ledger {
@@ -303,11 +264,6 @@
   padding-bottom: 0;
 }
 
-.gazette-guide-rubric-header {
-  flex: 0 0 auto;
-  padding: 0.55rem 0 0;
-}
-
 .gazette-guide-rubric-scroll {
   display: flex;
   flex: 1 1 auto;
@@ -316,21 +272,6 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   padding-bottom: max(0.35rem, var(--safe-bottom));
-}
-
-.gazette-guide-rubric-title {
-  margin: 0 0 0.55rem;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  text-align: center;
-  color: var(--ink);
-}
-
-.gazette-guide-rubric-header .gazette-stats-ledger-rule {
-  margin: 0;
 }
 
 .gazette-guide-rubric-body {

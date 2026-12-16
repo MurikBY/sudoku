@@ -29,7 +29,7 @@ function idleHome(): PlaySessionHome {
 
 describe("HomePage", () => {
   beforeEach(() => {
-    vi.mocked(fetchLessonProgress).mockResolvedValue({ items: [] });
+    vi.mocked(fetchLessonProgress).mockReturnValue(new Promise(() => {}));
   });
 
   it("hides an arrow left from the previous load and does not show it on Home", async () => {

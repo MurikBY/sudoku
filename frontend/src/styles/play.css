@@ -654,104 +654,11 @@ html.dark .gazette-pad-key-sticky {
   --play-section-gap: clamp(0.35rem, 2vh, 1rem);
 }
 
-.gazette-play-masthead,
 .gazette-toolbar,
 .gazette-play-controls {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-}
-
-.gazette-play-masthead {
-  position: relative;
-  flex: 0 0 auto;
-  padding: max(0.8rem, var(--safe-top)) 1rem 0;
-}
-
-.gazette-play-masthead-row {
-  position: relative;
-  display: flex;
-  min-height: 2rem;
-  align-items: center;
-  justify-content: flex-start;
-  padding-block: 0.7rem;
-}
-
-.gazette-play-difficulty {
-  display: flex;
-  align-items: center;
-  gap: 0.28rem;
-  margin: 0;
-  padding-right: 8.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-}
-
-.gazette-play-lobby-link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  letter-spacing: inherit;
-  line-height: inherit;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-  transition: color 140ms ease;
-}
-
-.gazette-play-lobby-link:hover,
-.gazette-play-lobby-link-active {
-  color: var(--primary);
-}
-
-.gazette-play-masthead-actions {
-  position: absolute;
-  inset-block: 0;
-  right: 0.45rem;
-  display: flex;
-  align-items: center;
-  gap: 0.28rem;
-}
-
-.gazette-play-header-sep {
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  line-height: 1;
-  color: color-mix(in oklch, var(--rule) 55%, transparent);
-  pointer-events: none;
-}
-
-.gazette-play-header-link,
-.gazette-play-go-home {
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-  transition: color 140ms ease;
-}
-
-.gazette-play-go-home {
-  position: absolute;
-  inset-block: 0;
-  right: 0.45rem;
-}
-
-.gazette-play-header-link:hover,
-.gazette-play-go-home:hover {
-  color: var(--primary);
 }
 
 .gazette-play-board {
@@ -1020,33 +927,6 @@ html.dark .gazette-pad-key-sticky {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-foreground);
-}
-
-.gazette-play-masthead-analysis {
-  padding-top: max(0.85rem, var(--safe-top));
-  padding-bottom: 0.2rem;
-}
-
-.gazette-play-masthead-analysis .gazette-play-masthead-row {
-  min-height: 1.6rem;
-  padding-block: 0;
-  justify-content: center;
-}
-
-.gazette-play-analysis-title {
-  position: absolute;
-  left: 0.45rem;
-  top: 50%;
-  transform: translateY(-50%);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: 1.45rem;
-  font-style: normal;
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--ink);
 }
 
 .gazette-toolbar-analysis-by {

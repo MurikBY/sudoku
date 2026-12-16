@@ -40,8 +40,6 @@ type GuideSection = {
 
 export type InfoGuideCopy = {
   title: string;
-  goHome: string;
-  back: string;
   tocIntro: string;
   toc: GuideTocItem[];
   difficulty: {
@@ -101,8 +99,6 @@ const ASSIST_LABELS = {
 const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
   en: {
     title: "Guide",
-    goHome: "Go home",
-    back: "Back",
     tocIntro: "Pick a topic below to open its guide page.",
     toc: [
       {
@@ -205,7 +201,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
         },
         {
           title: "Play and stats",
-          body: "During the game, Lobby Stats in the header shows a short live snapshot for each player. After the round, full lobby comparison is in Stats / Games.",
+          body: "During the game, Lobby in the header shows a short live snapshot for each player. After the round, full lobby comparison is in Stats / Games.",
         },
       ],
     },
@@ -227,8 +223,6 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
   },
   ua: {
     title: "Довідка",
-    goHome: "Додому",
-    back: "Назад",
     tocIntro: "Оберіть тему нижче, щоб відкрити її сторінку.",
     toc: [
       {
@@ -330,7 +324,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
         },
         {
           title: "Гра та статистика",
-          body: "Під час гри кнопка Lobby Stats у шапці показує коротку актуальну статистику кожного гравця. Після фінішу порівняльна статистика всього лобі доступна в Stats / Games.",
+          body: "Під час гри кнопка Lobby у шапці показує коротку актуальну статистику кожного гравця. Після фінішу порівняльна статистика всього лобі доступна в Stats / Games.",
         },
       ],
     },
@@ -352,8 +346,6 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
   },
   by: {
     title: "Даведка",
-    goHome: "Дадому",
-    back: "Назад",
     tocIntro: "Абярыце тэму ніжэй, каб адкрыць яе старонку.",
     toc: [
       {
@@ -455,7 +447,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
         },
         {
           title: "Гульня і статыстыка",
-          body: "Падчас гульні кнопка Lobby Stats у шапцы паказвае кароткую актуальную статыстыку кожнага гульца. Пасля фінішу параўнальная статыстыка ўсяго лобі даступная ў Stats / Games.",
+          body: "Падчас гульні кнопка Lobby у шапцы паказвае кароткую актуальную статыстыку кожнага гульца. Пасля фінішу параўнальная статыстыка ўсяго лобі даступная ў Stats / Games.",
         },
       ],
     },

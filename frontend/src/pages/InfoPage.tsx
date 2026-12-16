@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { GuideRubric } from "@/components/InfoGuideRubrics";
 import { GuideLangSwitch } from "@/components/GuideLangSwitch";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import {
   infoGuideCopy,
@@ -14,20 +15,13 @@ import {
 import { cn } from "@/lib/classNames";
 
 type InfoPageProps = {
-  onGoHome: () => void;
   onBack: () => void;
   rubricId: GuideRubricId | null;
   onRubricIdChange: (id: GuideRubricId | null) => void;
   onOpenLearn: () => void;
 };
 
-export function InfoPage({
-  onGoHome,
-  onBack,
-  rubricId,
-  onRubricIdChange,
-  onOpenLearn,
-}: InfoPageProps) {
+export function InfoPage({ onBack, rubricId, onRubricIdChange, onOpenLearn }: InfoPageProps) {
   const [lang, setLang] = useState<InfoGuideLang>(() => loadInfoGuideLang());
   const [assistIndex, setAssistIndex] = useState(0);
   const [paneKey, setPaneKey] = useState(0);
@@ -62,26 +56,10 @@ export function InfoPage({
 
   return (
     <div className="gazette-home">
-      <header className="gazette-home-masthead gazette-stats-masthead">
-        <div className="gazette-guide-masthead-row">
-          {rubricId === null ? (
-            <h1 className="home-masthead gazette-guide-title">{copy.title}</h1>
-          ) : (
-            <button
-              type="button"
-              className="gazette-guide-title-back"
-              onClick={() => showRubric(null)}
-            >
-              {copy.title}
-            </button>
-          )}
-          <GuideLangSwitch lang={lang} onLangChange={setLang} />
-          <button type="button" onClick={onGoHome} className="gazette-guide-go-home">
-            {copy.goHome}
-          </button>
-        </div>
-        <div className="gazette-home-masthead-rule" />
-      </header>
+      <ScreenHeader
+        title={activeToc === undefined ? copy.title : activeToc.title}
+        right={<GuideLangSwitch lang={lang} onLangChange={setLang} />}
+      />
 
       <div
         className={cn(
@@ -96,7 +74,6 @@ export function InfoPage({
             <GuideRubric
               copy={copy}
               rubricId={rubricId}
-              title={activeToc.title}
               assistIndex={visibleAssistIndex}
               onAssistIndexChange={setAssistIndex}
               onOpenLearn={onOpenLearn}

@@ -50,7 +50,6 @@ export function StatsPage({
         mode={statsMode.mode}
         pvpMastheadTitle={statsMode.pvpMastheadTitle}
         onSelectMode={statsMode.selectMode}
-        onGoHome={onGoHome}
       />
       {statsMode.mode === "solo" ? (
         <SoloStatsBody

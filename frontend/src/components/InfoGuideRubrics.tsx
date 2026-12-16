@@ -18,7 +18,6 @@ const ASSIST_NAME_ROWS: GuideAssistPreviewId[][] = [
 type GuideRubricProps = {
   copy: InfoGuideCopy;
   rubricId: GuideRubricId;
-  title: string;
   assistIndex: number;
   onAssistIndexChange: (index: number) => void;
   onOpenLearn: () => void;
@@ -27,18 +26,12 @@ type GuideRubricProps = {
 export function GuideRubric({
   copy,
   rubricId,
-  title,
   assistIndex,
   onAssistIndexChange,
   onOpenLearn,
 }: GuideRubricProps) {
   return (
     <div className="gazette-guide-rubric">
-      <div className="gazette-guide-rubric-header">
-        <h2 className="gazette-guide-rubric-title">{title}</h2>
-        <div className="gazette-stats-ledger-rule" aria-hidden="true" />
-      </div>
-
       <div className="gazette-guide-rubric-scroll">
         {rubricId === "difficulty" && <DifficultyRubric copy={copy} onOpenLearn={onOpenLearn} />}
         {rubricId === "assists" && (

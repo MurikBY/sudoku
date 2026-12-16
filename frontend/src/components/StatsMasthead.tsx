@@ -1,3 +1,4 @@
+import { ScreenHeader } from "@/components/ScreenHeader";
 import type { StatsMode } from "@/hooks/useStatsMode";
 
 const STATS_MODES = [
@@ -46,7 +47,7 @@ function StatsModeTabs({
 function PvpMastheadTitle({ title }: { title: string }) {
   return (
     <div className="gazette-stats-pvp-masthead-title-block">
-      <div className="gazette-home-masthead-rule" aria-hidden="true" />
+      <div className="gazette-header-rule" aria-hidden="true" />
       <h2
         className={
           title === "Games"
@@ -64,25 +65,12 @@ type StatsMastheadProps = {
   mode: StatsMode;
   pvpMastheadTitle: string | null;
   onSelectMode: (mode: StatsMode) => void;
-  onGoHome: () => void;
 };
 
-export function StatsMasthead({
-  mode,
-  pvpMastheadTitle,
-  onSelectMode,
-  onGoHome,
-}: StatsMastheadProps) {
+export function StatsMasthead({ mode, pvpMastheadTitle, onSelectMode }: StatsMastheadProps) {
   return (
-    <header className="gazette-home-masthead gazette-stats-masthead">
-      <div className="gazette-stats-masthead-row">
-        <StatsModeTabs mode={mode} onSelectMode={onSelectMode} />
-        <button type="button" onClick={onGoHome} className="gazette-stats-go-home">
-          Go home
-        </button>
-      </div>
+    <ScreenHeader title={<StatsModeTabs mode={mode} onSelectMode={onSelectMode} />}>
       {mode === "pvp" && pvpMastheadTitle && <PvpMastheadTitle title={pvpMastheadTitle} />}
-      <div className="gazette-home-masthead-rule" />
-    </header>
+    </ScreenHeader>
   );
 }

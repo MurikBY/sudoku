@@ -10,6 +10,7 @@
 
 @import "./styles/tokens.css";
 @import "./styles/gazette.css";
+@import "./styles/header.css";
 @import "./styles/home.css";
 @import "./styles/guide.css";
 @import "./styles/lesson.css";

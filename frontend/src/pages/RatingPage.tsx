@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchCleanBestRating } from "@/api/users";
 import type { Difficulty, RatingDifficulty } from "@/api/types";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { formatOptionalElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
 import { queryInFlight, queryLoadError, queryLoadReconnecting } from "@/lib/api/queryLoadStatus";
@@ -19,15 +20,7 @@ export function RatingPage({ onGoHome }: RatingPageProps) {
   useTelegramBack(onGoHome);
   return (
     <div className="gazette-home">
-      <header className="gazette-home-masthead gazette-stats-masthead">
-        <div className="gazette-guide-masthead-row">
-          <h1 className="home-masthead gazette-guide-title">Rating</h1>
-          <button type="button" onClick={onGoHome} className="gazette-guide-go-home">
-            Go home
-          </button>
-        </div>
-        <div className="gazette-home-masthead-rule" />
-      </header>
+      <ScreenHeader title="Rating" />
       <RatingStatsBody />
     </div>
   );

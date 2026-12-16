@@ -1,4 +1,5 @@
 import { AppearancePicker, AssistToggleList, AssistsFooter } from "@/components/AssistsSections";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import type { AssistKey, GameAssists } from "@/lib/play/gameSettings";
 
@@ -20,15 +21,7 @@ export function AssistsPage({
   useTelegramBack(onGoHome);
   return (
     <div className="gazette-home">
-      <header className="gazette-home-masthead gazette-stats-masthead">
-        <div className="gazette-guide-masthead-row">
-          <h1 className="home-masthead gazette-guide-title">Settings</h1>
-          <button type="button" onClick={onGoHome} className="gazette-guide-go-home">
-            Go home
-          </button>
-        </div>
-        <div className="gazette-home-masthead-rule" />
-      </header>
+      <ScreenHeader title="Settings" />
 
       <div className="gazette-stats-ledger gazette-guide-ledger gazette-guide-ledger-toc gazette-assists-page">
         <section className="gazette-home-module gazette-home-module-settings">
