@@ -5,11 +5,13 @@ import type { PartyLobbyPhase } from "@/hooks/partyLobbyState";
 export type PlaySessionHome = {
   playLocked: boolean;
   loading: boolean;
-  creating: boolean;
+  starting: boolean;
   error: string | null;
+  actionError: string | null;
   reconnecting: boolean;
-  hasResumableGame: boolean;
+  resumableGame: Game | null;
   clearError: () => void;
+  clearActionError: () => void;
   startNew: () => void;
   continueGame: () => void;
   playWithFriends: () => void;

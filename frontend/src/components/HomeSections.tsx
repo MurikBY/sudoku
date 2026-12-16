@@ -1,5 +1,3 @@
-import type { Difficulty } from "@/api/types";
-import { DifficultyLinks } from "@/components/DifficultyLinks";
 import { HomeIndexLink } from "@/components/HomeIndexLink";
 import { formatGazetteDateline } from "@/lib/format/gazetteDate";
 
@@ -10,7 +8,7 @@ export function HomeMasthead() {
     <header className="gazette-home-masthead home-masthead-panel">
       <p className="gazette-home-kicker">Puzzle edition</p>
       <h1 className="home-masthead home-masthead-title">The Daily Sudoku</h1>
-      <p className="home-masthead-date font-mono text-[0.58rem] tracking-[0.04em] text-muted-foreground">
+      <p className="home-masthead-date font-mono text-[0.72rem] tracking-[0.04em] text-muted-foreground">
         {formatGazetteDateline()}
       </p>
       <div className="gazette-home-masthead-rule" />
@@ -18,49 +16,18 @@ export function HomeMasthead() {
   );
 }
 
-type HomeLeadProps = {
-  difficulty: Difficulty;
-  playLocked: boolean;
-  creating: boolean;
-  disabled: boolean;
-  onStartNew: () => void;
-  onDifficultyChange: (difficulty: Difficulty) => void;
-};
-
-export function HomeLead({
-  difficulty,
-  playLocked,
-  creating,
-  disabled,
-  onStartNew,
-  onDifficultyChange,
-}: HomeLeadProps) {
+export function PlayLockHint() {
   return (
-    <section className="gazette-front-lead">
-      {playLocked && (
-        <p className="home-play-lock-hint" role="status">
-          Another device is playing. Leave the game there, or wait about 30 seconds.
-        </p>
-      )}
-      <button type="button" disabled={disabled} onClick={onStartNew} className="gazette-front-hed">
-        {creating ? "Setting the type…" : "NEW GAME"}
-      </button>
-      <div className="home-difficulty-band">
-        <hr className="home-band-rule" />
-        <DifficultyLinks
-          className="home-difficulty-row-editorial"
-          difficulty={difficulty}
-          onDifficultyChange={onDifficultyChange}
-        />
-        <hr className="home-band-rule" />
-      </div>
-    </section>
+    <p className="home-play-lock-hint" role="status">
+      Another device is playing. Leave the game there, or wait about 30 seconds.
+    </p>
   );
 }
 
 type HomeIndexProps = {
   learningLabel: string;
   playDisabled: boolean;
+  onNewGame: () => void;
   onPlayWithFriends: () => void;
   onOpenLearn: () => void;
   onOpenGuide: () => void;
@@ -72,6 +39,7 @@ type HomeIndexProps = {
 export function HomeIndex({
   learningLabel,
   playDisabled,
+  onNewGame,
   onPlayWithFriends,
   onOpenLearn,
   onOpenGuide,
@@ -82,6 +50,7 @@ export function HomeIndex({
   return (
     <nav className="home-index" aria-label="Home">
       <div className="home-index-group">
+        <HomeIndexLink label="New game" disabled={playDisabled} onClick={onNewGame} />
         <HomeIndexLink
           label="Play with Friends"
           disabled={playDisabled}

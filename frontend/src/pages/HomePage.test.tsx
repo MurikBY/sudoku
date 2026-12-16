@@ -1,25 +1,83 @@
 // @vitest-environment jsdom
 
+import type { Dispatch } from "react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchLessonProgress } from "@/api/games";
+import { createGame, fetchLessonProgress, fetchResumableGame } from "@/api/games";
+import type { Game } from "@/api/types";
 import { PartyLobbyModal } from "@/components/PartyLobbyModal";
 import type { PlaySessionHome, PlaySessionLobby } from "@/hooks/playSessionTypes";
+import type { ScreenAction } from "@/hooks/screenState";
+import { useHomeGames } from "@/hooks/useHomeGames";
+import { usePlaySessionHome } from "@/hooks/usePlaySessionHome";
+import { apiErrorFromStatus } from "@/lib/api/apiError";
+import { DEFAULT_ASSISTS } from "@/lib/play/gameSettings";
 import { HomePage } from "@/pages/HomePage";
 import { flushArrowSync, installFakeBackButton } from "@/test/fakeTelegramBackButton";
+import { deferred, gameFixture } from "@/test/fixtures";
 import { renderWithQueryClient } from "@/test/renderWithQueryClient";
 
-vi.mock("@/api/games", () => ({ fetchLessonProgress: vi.fn() }));
+vi.mock("@/api/games", () => ({
+  createGame: vi.fn(),
+  fetchLessonProgress: vi.fn(),
+  fetchResumableGame: vi.fn(),
+}));
+
+const NO_PUZZLES = "No puzzles ready for this difficulty. Try again in a couple of minutes.";
+
+type HarnessProps = {
+  playLockedByOther: boolean;
+  dispatch: Dispatch<ScreenAction>;
+  acquireLock?: () => Promise<boolean>;
+};
+
+// The real Home session with the play lock and the screen reducer faked.
+function HomeWithSession({ playLockedByOther, dispatch, acquireLock }: HarnessProps) {
+  const homeGames = useHomeGames();
+  const home = usePlaySessionHome({
+    homeGames,
+    dispatch,
+    difficulty: "medium",
+    assists: DEFAULT_ASSISTS,
+    loadStats: () => undefined,
+    playLockedByOther,
+    playLockIsHeld: acquireLock ?? (async () => !playLockedByOther),
+    releasePlayLock: async () => undefined,
+    playWithFriends: async () => undefined,
+  });
+  return (
+    <HomePage
+      difficulty="medium"
+      home={home}
+      onDifficultyChange={() => undefined}
+      onOpenResults={() => undefined}
+      onOpenRating={() => undefined}
+      onOpenSettings={() => undefined}
+      onOpenLearn={() => undefined}
+      onOpenGuide={() => undefined}
+    />
+  );
+}
+
+async function openNewGame() {
+  const row = screen.getByRole("button", { name: "New game" });
+  await waitFor(() => expect(row).toBeEnabled());
+  fireEvent.click(row);
+  return screen.getByRole("dialog", { name: "New game" });
+}
 
 function idleHome(): PlaySessionHome {
   return {
     playLocked: false,
     loading: false,
-    creating: false,
+    starting: false,
     error: null,
+    actionError: null,
     reconnecting: false,
-    hasResumableGame: false,
+    resumableGame: null,
     clearError: vi.fn(),
+    clearActionError: vi.fn(),
     startNew: vi.fn(),
     continueGame: vi.fn(),
     playWithFriends: vi.fn(),
@@ -29,7 +87,9 @@ function idleHome(): PlaySessionHome {
 
 describe("HomePage", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.mocked(fetchLessonProgress).mockReturnValue(new Promise(() => {}));
+    vi.mocked(fetchResumableGame).mockResolvedValue(null);
   });
 
   it("hides an arrow left from the previous load and does not show it on Home", async () => {
@@ -54,5 +114,68 @@ describe("HomePage", () => {
     await flushArrowSync();
 
     expect(arrow.button.show).not.toHaveBeenCalled();
+  });
+
+  it("keeps the window open with the reason when no puzzle is ready", async () => {
+    installFakeBackButton();
+    vi.mocked(createGame).mockRejectedValue(apiErrorFromStatus(503, "pool_empty", NO_PUZZLES));
+    const dispatch = vi.fn();
+    renderWithQueryClient(<HomeWithSession playLockedByOther={false} dispatch={dispatch} />);
+
+    const dialog = await openNewGame();
+    fireEvent.click(screen.getByRole("button", { name: "Start game" }));
+
+    expect(await screen.findByText(NO_PUZZLES)).toBeInTheDocument();
+    expect(dialog).toBeInTheDocument();
+    expect(dispatch).not.toHaveBeenCalled();
+    await flushArrowSync();
+  });
+
+  it("closes the window when another device takes the game, and keeps it shut after", async () => {
+    installFakeBackButton();
+    const dispatch = vi.fn();
+    const view = renderWithQueryClient(
+      <HomeWithSession playLockedByOther={false} dispatch={dispatch} />,
+    );
+    await openNewGame();
+
+    view.rerender(<HomeWithSession playLockedByOther dispatch={dispatch} />);
+    expect(screen.queryByRole("dialog", { name: "New game" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Another device is playing");
+
+    view.rerender(<HomeWithSession playLockedByOther={false} dispatch={dispatch} />);
+    expect(screen.queryByRole("dialog", { name: "New game" })).not.toBeInTheDocument();
+    await flushArrowSync();
+  });
+
+  it("ignores back, the close button and a tap outside while the game is set up", async () => {
+    const arrow = installFakeBackButton();
+    const lock = deferred<boolean>();
+    const creation = deferred<Game>();
+    vi.mocked(createGame).mockReturnValue(creation.promise);
+    const dispatch = vi.fn();
+    renderWithQueryClient(
+      <HomeWithSession
+        playLockedByOther={false}
+        dispatch={dispatch}
+        acquireLock={() => lock.promise}
+      />,
+    );
+
+    const dialog = await openNewGame();
+    fireEvent.click(screen.getByRole("button", { name: "Start game" }));
+    expect(await screen.findByRole("button", { name: "Setting the type…" })).toBeDisabled();
+    act(() => arrow.tap());
+    expect(screen.getByRole("dialog", { name: "New game" })).toBeInTheDocument();
+
+    await act(async () => lock.resolve(true));
+    act(() => arrow.tap());
+    expect(screen.getByRole("button", { name: "Close" })).toBeDisabled();
+    fireEvent.click(dialog.parentElement!);
+    expect(screen.getByRole("dialog", { name: "New game" })).toBeInTheDocument();
+
+    await act(async () => creation.resolve(gameFixture({ difficulty: "medium" })));
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "startPlay" }));
+    await flushArrowSync();
   });
 });

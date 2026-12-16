@@ -10,7 +10,6 @@ const RESUMABLE_GAME_QUERY_KEY = ["resumable-game"] as const;
 
 export function useHomeGames() {
   const queryClient = useQueryClient();
-  const [creating, setCreating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [dismissedReason, setDismissedReason] = useState<unknown>(undefined);
   const resumableQuery = useQuery({
@@ -34,7 +33,6 @@ export function useHomeGames() {
 
   const startNewGame = useCallback(
     async (difficulty: Difficulty) => {
-      setCreating(true);
       setActionError(null);
       dismissQueryError();
       try {
@@ -47,8 +45,6 @@ export function useHomeGames() {
         }
         setActionError(formatApiErrorMessage(createError));
         return null;
-      } finally {
-        setCreating(false);
       }
     },
     [dismissQueryError, queryClient],
@@ -67,13 +63,14 @@ export function useHomeGames() {
   return {
     resumableGame,
     loading: queryInFlight(resumableQuery),
-    creating,
+    actionError,
     error: actionError ?? visibleQueryError,
     reconnecting:
       actionError === null && visibleQueryError !== null && queryLoadReconnecting(resumableQuery),
     refreshResumable,
     startNewGame,
     setError: setActionError,
+    clearActionError: () => setActionError(null),
     clearError: () => {
       setActionError(null);
       dismissQueryError();

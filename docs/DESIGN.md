@@ -52,6 +52,15 @@ Dark mode is the `dark` class on `html`. `@custom-variant dark` matches `&:is(.d
 
 Settings stores `light`, `dark`, or `auto`. `auto` follows `appearanceSchedule.ts`: dark from 18:00 until 08:00. That choice is applied when `applyAppearanceTheme` runs, at launch and when the player changes Settings. No timer flips the theme while the app stays open.
 
+## Home
+
+Home has no header: the masthead, then the menu, then `Continue last game` or a fact at the bottom.
+
+- The menu is two groups, `New game`, `Play with Friends`, `Learning (n/99)` and then `Guide`, `Settings`, `My Stats`, `Rating`. Only space separates them: all seven rows are one size, `clamp(1.4rem, 4vh, 1.8rem)` on a `clamp(2.75rem, 7.9vh, 3.6rem)` row, with no red and no capitals. The free space is shared above, between, and below the groups, so the menu fills the screen and everything fits without scrolling from 320×480 to 430×800.
+- `Continue last game` is the size of a menu row, red and bold. The fact in its place is `clamp(0.62rem, 2.95vw, 0.74rem)` on one line.
+- The masthead title is `clamp(2.05rem, 8.8vw, 2.7rem)`; `Puzzle edition` and the date are `0.72rem`.
+- `New game` opens a `GazetteDialog` (`styles/dialog.css`), the paper panel the lobby uses: the difficulty links, `Start game`, and a line about the unfinished game it will end.
+
 ## Header
 
 Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx`, `styles/header.css`): a three-column grid with the title in the middle and at most one action on each side, then the double rule. There is no back or home link in it: Telegram's back arrow does that (see [DECISIONS.md](DECISIONS.md#back-navigation)).

@@ -1,4 +1,4 @@
-import { useCallback, type Dispatch } from "react";
+import { useCallback, useState, type Dispatch } from "react";
 
 import type { Difficulty, StatsPeriod } from "@/api/types";
 import type { PlaySessionHome } from "@/hooks/playSessionTypes";
@@ -31,18 +31,25 @@ export function usePlaySessionHome({
   playWithFriends,
 }: UsePlaySessionHomeArgs): PlaySessionHome {
   const { resumableGame, startNewGame } = homeGames;
+  // Covers the lock and the create call, so nothing can close the New game window in between.
+  const [starting, setStarting] = useState(false);
 
   const handleStartNew = useCallback(async () => {
-    if (!(await playLockIsHeld())) {
-      return;
+    setStarting(true);
+    try {
+      if (!(await playLockIsHeld())) {
+        return;
+      }
+      const started = await startNewGame(difficulty);
+      if (!started) {
+        await releasePlayLock();
+        return;
+      }
+      dispatch({ type: "startPlay", game: started, assists: { ...assists } });
+      void loadStats();
+    } finally {
+      setStarting(false);
     }
-    const started = await startNewGame(difficulty);
-    if (!started) {
-      await releasePlayLock();
-      return;
-    }
-    dispatch({ type: "startPlay", game: started, assists: { ...assists } });
-    void loadStats();
   }, [assists, difficulty, dispatch, loadStats, playLockIsHeld, releasePlayLock, startNewGame]);
 
   const handleContinue = useCallback(async () => {
@@ -62,11 +69,13 @@ export function usePlaySessionHome({
   return {
     playLocked: playLockedByOther,
     loading: homeGames.loading,
-    creating: homeGames.creating,
+    starting,
     error: homeGames.error,
+    actionError: homeGames.actionError,
     reconnecting: homeGames.reconnecting,
-    hasResumableGame: resumableGame !== null,
+    resumableGame,
     clearError: homeGames.clearError,
+    clearActionError: homeGames.clearActionError,
     startNew: () => {
       void handleStartNew();
     },
