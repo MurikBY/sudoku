@@ -14,10 +14,10 @@
   min-height: 3rem;
 }
 
+/* No min-width: 0 here: a side column must not shrink below its action, or the action covers the title. */
 .gazette-header-side {
   display: flex;
   align-items: center;
-  min-width: 0;
 }
 
 .gazette-header-left {
