@@ -207,7 +207,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
     },
     other: {
       paragraphs: [
-        "Solo games use the difficulty you pick in the New game window. Games with friends use the difficulty the host picks in the lobby. Settings apply to both.",
+        "Solo games use the difficulty you pick in the New Game window. Games with friends use the difficulty the host picks in the lobby. Settings apply to both.",
         "Continue last game restores only your most recent unfinished puzzle. Starting a new game abandons the previous unfinished one.",
         "Mistakes and hints are always counted for results and statistics, even when Highlight mistakes is off.",
         "In Game Review, Copy / Download Board for AI Help exports the step on screen: digits and pencil notes, not the solution. Copy puts the JSON on the clipboard. Download sends the same file to this Telegram bot chat so you can forward it.",
@@ -330,7 +330,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
     },
     other: {
       paragraphs: [
-        "Соло гра використовує складність, яку ви обираєте у вікні New game. Гра з друзями – складність, яку хост обирає в лобі. Settings діють і там, і там.",
+        "Соло гра використовує складність, яку ви обираєте у вікні New Game. Гра з друзями – складність, яку хост обирає в лобі. Settings діють і там, і там.",
         "Continue last game відновлює лише останню незавершену гру. Нова гра завершує попередню незавершену як abandoned.",
         "Помилки й підказки завжди враховуються в результатах і статистиці, навіть якщо Highlight mistakes вимкнено.",
         "У Game Review рядок Copy / Download Board for AI Help експортує поточний крок: цифри й позначки олівцем, без розв’язку. Copy копіює JSON. Download надсилає той самий файл у чат цього Telegram-бота, щоб його можна було переслати.",
@@ -453,7 +453,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
     },
     other: {
       paragraphs: [
-        "Сола гульня выкарыстоўвае складанасць, якую вы абіраеце ў акне New game. Гульня з сябрамі – складанасць, якую хост абірае ў лобі. Settings дзейнічаюць і там, і там.",
+        "Сола гульня выкарыстоўвае складанасць, якую вы абіраеце ў акне New Game. Гульня з сябрамі – складанасць, якую хост абірае ў лобі. Settings дзейнічаюць і там, і там.",
         "Continue last game аднаўляе толькі апошнюю незавершаную гульню. Новая гульня завяршае папярэднюю незавершаную як abandoned.",
         "Памылкі і падказкі заўсёды ўлічваюцца ў выніках і статыстыцы, нават калі Highlight mistakes выключаны.",
         "У Game Review радок Copy / Download Board for AI Help экспартуе бягучы крок: лічбы і пазнакі алоўкам, без развязку. Copy капіюе JSON. Download дасылае той самы файл у чат гэтага Telegram-бота, каб яго можна было пераслаць.",

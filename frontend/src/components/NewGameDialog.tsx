@@ -31,13 +31,13 @@ export function NewGameDialog(props: NewGameDialogProps) {
   };
   return (
     <GazetteDialog
-      label="New game"
+      label="New Game"
       className="gazette-new-game-panel"
       onBack={closeUnlessStarting}
       onBackdropClick={closeUnlessStarting}
     >
       <GazetteDialogTitle
-        title="New game"
+        title="New Game"
         close={{ label: "Close", disabled: starting, onClose: props.onClose }}
       />
       <div className="gazette-new-game-body">

@@ -50,7 +50,7 @@ export function HomeIndex({
   return (
     <nav className="home-index" aria-label="Home">
       <div className="home-index-group">
-        <HomeIndexLink label="New game" disabled={playDisabled} onClick={onNewGame} />
+        <HomeIndexLink label="Start New Game" disabled={playDisabled} onClick={onNewGame} />
         <HomeIndexLink
           label="Play with Friends"
           disabled={playDisabled}

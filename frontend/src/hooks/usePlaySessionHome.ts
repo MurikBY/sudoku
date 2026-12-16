@@ -33,7 +33,7 @@ export function usePlaySessionHome({
   playWithFriends,
 }: UsePlaySessionHomeArgs): PlaySessionHome {
   const { resumableGame, startNewGame } = homeGames;
-  // Covers the lock and the create call, so nothing can close the New game window in between.
+  // Covers the lock and the create call, so nothing can close the New Game window in between.
   const [starting, setStarting] = useState(false);
 
   const handleStartNew = useCallback(async () => {

@@ -80,10 +80,10 @@ function HomeLosingTheGameOnCreate({ dispatch }: { dispatch: Dispatch<ScreenActi
 }
 
 async function openNewGame() {
-  const row = screen.getByRole("button", { name: "New game" });
+  const row = screen.getByRole("button", { name: "Start New Game" });
   await waitFor(() => expect(row).toBeEnabled());
   fireEvent.click(row);
-  return screen.getByRole("dialog", { name: "New game" });
+  return screen.getByRole("dialog", { name: "New Game" });
 }
 
 function idleHome(): PlaySessionHome {
@@ -159,11 +159,11 @@ describe("HomePage", () => {
     await openNewGame();
 
     view.rerender(<HomeWithSession playLockedByOther dispatch={dispatch} />);
-    expect(screen.queryByRole("dialog", { name: "New game" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "New Game" })).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Another device is playing");
 
     view.rerender(<HomeWithSession playLockedByOther={false} dispatch={dispatch} />);
-    expect(screen.queryByRole("dialog", { name: "New game" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "New Game" })).not.toBeInTheDocument();
     await flushArrowSync();
   });
 
@@ -185,13 +185,13 @@ describe("HomePage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start game" }));
     expect(await screen.findByRole("button", { name: "Setting the type…" })).toBeDisabled();
     act(() => arrow.tap());
-    expect(screen.getByRole("dialog", { name: "New game" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "New Game" })).toBeInTheDocument();
 
     await act(async () => lock.resolve(true));
     act(() => arrow.tap());
     expect(screen.getByRole("button", { name: "Close" })).toBeDisabled();
     fireEvent.click(dialog.parentElement!);
-    expect(screen.getByRole("dialog", { name: "New game" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "New Game" })).toBeInTheDocument();
 
     await act(async () => creation.resolve(gameFixture({ difficulty: "medium" })));
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "startPlay" }));
@@ -211,7 +211,7 @@ describe("HomePage", () => {
 
     view.rerender(<HomeWithSession playLockedByOther dispatch={dispatch} />);
 
-    expect(screen.queryByRole("dialog", { name: "New game" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "New Game" })).not.toBeInTheDocument();
     expect(screen.queryByText(NO_PUZZLES)).not.toBeInTheDocument();
     await flushArrowSync();
   });
@@ -227,7 +227,7 @@ describe("HomePage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start game" }));
 
     await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "New game" })).not.toBeInTheDocument(),
+      expect(screen.queryByRole("dialog", { name: "New Game" })).not.toBeInTheDocument(),
     );
     expect(screen.getByRole("status")).toHaveTextContent("Another device is playing");
     await flushArrowSync();

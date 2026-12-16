@@ -320,7 +320,7 @@
     minmax(0, 1fr)
     auto
     auto
-    minmax(0, 1fr)
+    minmax(0, 0.5fr)
     auto
     minmax(0, 1fr);
   justify-items: center;

@@ -48,7 +48,7 @@ Font sizes come from the `--type-*` tokens in `tokens.css`, one per role:
 
 | Token | Size | Role |
 |---|---|---|
-| `--type-display` | `clamp(2.1rem, 10vw, 2.5rem)` | The Home masthead |
+| `--type-display` | `clamp(2rem, 9.2vw, 2.3rem)` | The Home masthead |
 | `--type-title` | `clamp(1.25rem, 6.6vw, 1.6rem)` | A screen title, the My Stats tabs, `Puzzle solved` |
 | `--type-cta` | `1.5rem` | The main button of a dialog, `Practice this`, the invite code |
 | `--type-dialog-title` | `1.375rem` | A dialog title |
@@ -78,10 +78,10 @@ Settings stores `light`, `dark`, or `auto`. `auto` follows `appearanceSchedule.t
 
 Home has no header: the masthead, then the menu, then `Continue last game` or a fact at the bottom.
 
-- The menu is two groups, `New game`, `Play with Friends`, `Learning (n/99)` and then `Guide`, `Settings`, `My Stats`, `Rating`. Only space separates them: all seven rows are one size, `clamp(1.4rem, 3.9vh, 1.75rem)` on a `clamp(2.75rem, 7.9vh, 3.6rem)` row, with no red and no capitals. The free space is shared above, between, and below the groups, so the menu fills the screen and everything fits without scrolling from 320×480 to 430×800. The one exception is 320×480 while the hint that another device is playing shows: the menu then scrolls by about 35px.
+- The menu is two groups, `Start New Game`, `Play with Friends`, `Learning (n/99)` and then `Guide`, `Settings`, `My Stats`, `Rating`. Only space separates them: all seven rows are one size, `clamp(1.4rem, 3.9vh, 1.75rem)` on a `clamp(2.75rem, 7.9vh, 3.6rem)` row, with no red and no all-caps. The free space goes above, between, and below the groups in the proportion 1 : 0.5 : 1, so the menu reads as one block and still fills the screen and everything fits without scrolling from 320×480 to 430×800. The one exception is 320×480 while the hint that another device is playing shows: the menu then scrolls by about 35px.
 - `Continue last game` is a little larger than a menu row, `clamp(1.45rem, 4.1vh, 1.85rem)`, red and bold. The fact in its place is `clamp(0.62rem, 2.95vw, 0.74rem)` on one line.
 - The masthead title is `--type-display`; `Puzzle edition` and the date are `--type-label`.
-- `New game` opens a `GazetteDialog` (`styles/dialog.css`), the paper panel the lobby uses: the difficulty choices, `Start game`, and a line about the unfinished game it will end. Both dialogs share their sizes: a `20rem` panel, the title at `--type-dialog-title`, the main button at `--type-cta`.
+- `Start New Game` opens a `GazetteDialog` titled `New Game` (`styles/dialog.css`), the paper panel the lobby uses: the difficulty choices, `Start game`, and a line about the unfinished game it will end. Both dialogs share their sizes: a `20rem` panel, the title at `--type-dialog-title`, the main button at `--type-cta`.
 
 ## Header
 

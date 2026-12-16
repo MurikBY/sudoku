@@ -28,7 +28,7 @@ describe("NewGameDialog", () => {
     installFakeBackButton();
     renderDialog(null);
 
-    expect(screen.getByRole("dialog", { name: "New game" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "New Game" })).toBeInTheDocument();
     expect(screen.queryByText(/will end/)).not.toBeInTheDocument();
     await flushArrowSync();
   });
