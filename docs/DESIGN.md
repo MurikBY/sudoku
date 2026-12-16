@@ -1,6 +1,6 @@
 # Design
 
-The interface is a paper gazette: warm paper, a serif, and thin rules. The tokens in `frontend/src/styles/tokens.css` are the contract. `frontend/src/index.css` loads Tailwind, `tw-animate-css`, the font files, then `tokens`, `gazette`, `header`, `home`, `guide`, `lesson`, `party`, `play`, and `stats`. `main.tsx` imports `index.css` only.
+The interface is a paper gazette: warm paper, a serif, and thin rules. The tokens in `frontend/src/styles/tokens.css` are the contract. `frontend/src/index.css` loads Tailwind, `tw-animate-css`, the font files, then `tokens`, `gazette`, `header`, `dialog`, `home`, `guide`, `lesson`, `party`, `play`, and `stats`. `main.tsx` imports `index.css` only.
 
 The play screen: givens, entered digits, pencil marks, and the number pad.
 
