@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { fetchGameReview, fetchGameReviewByCode } from "@/api/games";
 import type { GameHistoryItem, GameReview } from "@/api/types";
@@ -13,12 +13,14 @@ import { useReviewOpener } from "@/hooks/useReviewOpener";
 type PvpStatsBodyProps = {
   initialPartyId: string | null;
   onMastheadTitleChange: (title: string | null) => void;
+  onPartyOpenChange: (open: boolean) => void;
   onOpenReview: (review: GameReview) => void;
 };
 
 export function PvpStatsBody({
   initialPartyId,
   onMastheadTitleChange,
+  onPartyOpenChange,
   onOpenReview,
 }: PvpStatsBodyProps) {
   const [loading, setLoading] = useState(initialPartyId !== null);
@@ -36,6 +38,10 @@ export function PvpStatsBody({
     error !== null ? reconnecting : selectedPartyId === null && history.reconnecting;
 
   usePartyMastheadTitle({ selectedPartyId, results, onMastheadTitleChange });
+  useEffect(() => {
+    onPartyOpenChange(selectedPartyId !== null);
+    return () => onPartyOpenChange(false);
+  }, [onPartyOpenChange, selectedPartyId]);
   const { reviewBusy, openReview } = useReviewOpener({ onOpenReview, setError });
 
   const handleHistoryItemClick = (item: GameHistoryItem) => {

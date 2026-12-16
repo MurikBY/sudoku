@@ -1,4 +1,5 @@
 import type { PartyProgress } from "@/api/types";
+import { useTelegramBack } from "@/hooks/useTelegramBack";
 
 type PartyLobbyProgressPanelProps = {
   open: boolean;
@@ -15,6 +16,7 @@ export function PartyLobbyProgressPanel({
   error,
   onClose,
 }: PartyLobbyProgressPanelProps) {
+  useTelegramBack(open ? onClose : null);
   if (!open) {
     return null;
   }

@@ -2,23 +2,18 @@ import { X } from "lucide-react";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { LobbyClosedNotice, LobbyPhaseBody } from "@/components/PartyLobbyPhases";
-import type { PartyLobbyPhase } from "@/hooks/usePartyLobby";
 import type { PlaySessionLobby } from "@/hooks/playSessionTypes";
+import { useTelegramBack } from "@/hooks/useTelegramBack";
 
-function lobbyBackdropClick(
-  phase: PartyLobbyPhase,
-  onLeave: () => void,
-  onClose: () => void,
-): (() => void) | undefined {
-  if (phase === "host" || phase === "guest") {
-    return () => {
-      void onLeave();
-    };
+// Tap outside and the back arrow: the host cancels the lobby, a guest leaves it, a choice closes.
+function lobbyDismiss(lobby: PlaySessionLobby): () => void {
+  if (lobby.phase === "host" || lobby.phase === "guest") {
+    return lobby.onLeave;
   }
-  if (phase === "closed") {
-    return undefined;
+  if (lobby.phase === "closed") {
+    return lobby.onDismissClosed;
   }
-  return onClose;
+  return lobby.onClose;
 }
 
 type PartyLobbyModalProps = {
@@ -34,11 +29,16 @@ export function PartyLobbyModal({ lobby }: PartyLobbyModalProps) {
 
 function OpenPartyLobbyModal({ lobby }: PartyLobbyModalProps) {
   const { phase, busy, error, onLeave } = lobby;
+  useTelegramBack(() => {
+    if (!busy) {
+      lobbyDismiss(lobby)();
+    }
+  });
   return (
     <div
       className="party-lobby-backdrop"
       role="presentation"
-      onClick={lobbyBackdropClick(phase, onLeave, lobby.onClose)}
+      onClick={phase === "closed" ? undefined : lobbyDismiss(lobby)}
     >
       <div
         className="party-lobby-panel"

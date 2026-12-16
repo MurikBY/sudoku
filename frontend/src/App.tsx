@@ -6,12 +6,11 @@ import { useGameSettings } from "@/hooks/useGameSettings";
 import { usePlaySession } from "@/hooks/usePlaySession";
 import { initialScreenState, screenReducer } from "@/hooks/screenState";
 import { useStats } from "@/hooks/useStats";
+import { useTelegramBack } from "@/hooks/useTelegramBack";
+import { isTelegramWebApp } from "@/lib/telegram/isTelegramWebApp";
 
-function isTelegramWebApp(): boolean {
-  return Boolean(window.Telegram?.WebApp?.initData);
-}
-
-function SecondaryScreenFallback() {
+function SecondaryScreenFallback({ onBack }: { onBack: () => void }) {
+  useTelegramBack(onBack);
   return (
     <Layout bare>
       <p className="gazette-guide-paragraph">Loading…</p>
@@ -51,7 +50,7 @@ function TelegramApp() {
   }, [loadStats]);
 
   return (
-    <Suspense fallback={<SecondaryScreenFallback />}>
+    <Suspense fallback={<SecondaryScreenFallback onBack={session.leave.home} />}>
       <ActiveScreen screen={screen} app={{ dispatch, settings, stats, session, openStats }} />
     </Suspense>
   );

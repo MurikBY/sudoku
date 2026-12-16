@@ -1,4 +1,5 @@
 import { AppearancePicker, AssistToggleList, AssistsFooter } from "@/components/AssistsSections";
+import { useTelegramBack } from "@/hooks/useTelegramBack";
 import type { AssistKey, GameAssists } from "@/lib/play/gameSettings";
 
 type AssistsPageProps = {
@@ -16,6 +17,7 @@ export function AssistsPage({
   onOpenGuideAssists,
   onGoHome,
 }: AssistsPageProps) {
+  useTelegramBack(onGoHome);
   return (
     <div className="gazette-home">
       <header className="gazette-home-masthead gazette-stats-masthead">

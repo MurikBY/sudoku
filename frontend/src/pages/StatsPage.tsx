@@ -1,6 +1,7 @@
 import type { GameReview, StatsPeriod, UserStats } from "@/api/types";
 import { StatsMasthead } from "@/components/StatsMasthead";
 import { useStatsMode, type StatsMode } from "@/hooks/useStatsMode";
+import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { PvpStatsBody } from "@/pages/PvpStatsBody";
 import { SoloStatsBody } from "@/pages/SoloStatsBody";
 
@@ -34,6 +35,14 @@ export function StatsPage({
   onOpenReview,
 }: StatsPageProps) {
   const statsMode = useStatsMode({ initialMode, initialPartyId, onPartyDetailClosed });
+  // Party results, open or still loading, go back to the Games list; everything else to Home.
+  useTelegramBack(() => {
+    if (statsMode.mode === "pvp" && statsMode.pvpPartyOpen) {
+      statsMode.selectMode("pvp");
+      return;
+    }
+    onGoHome();
+  });
 
   return (
     <div className="gazette-home">
@@ -58,6 +67,7 @@ export function StatsPage({
           key={statsMode.pvpBodyKey}
           initialPartyId={statsMode.pvpSeedPartyId}
           onMastheadTitleChange={statsMode.setPvpMastheadTitle}
+          onPartyOpenChange={statsMode.setPvpPartyOpen}
           onOpenReview={onOpenReview}
         />
       )}

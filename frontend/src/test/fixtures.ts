@@ -1,4 +1,4 @@
-import type { Game, GameReview, PartyAssists } from "@/api/types";
+import type { Game, GameReview, PartyAssists, PartyResults } from "@/api/types";
 
 const ASSISTS_OFF: PartyAssists = {
   pencil: false,
@@ -70,10 +70,21 @@ export function gameReviewFixture(partyId: string | null): GameReview {
   };
 }
 
-export function deferred() {
-  let resolveGate: () => void = () => {};
-  const promise = new Promise<void>((resolve) => {
+export function partyResultsFixture(id: string): PartyResults {
+  return {
+    id,
+    code: "ABCD",
+    difficulty: "easy",
+    assists: ASSISTS_OFF,
+    players: [],
+    started_at: "2026-12-16T10:00:00Z",
+  };
+}
+
+export function deferred<T = void>() {
+  let resolveGate: (value: T) => void = () => {};
+  const promise = new Promise<T>((resolve) => {
     resolveGate = resolve;
   });
-  return { promise, resolve: () => resolveGate() };
+  return { promise, resolve: (value: T) => resolveGate(value) };
 }

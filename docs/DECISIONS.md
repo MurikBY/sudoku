@@ -102,6 +102,18 @@ Migration `018` creates `rating_counter_archive` and seeds one row per difficult
 
 **Rejected: keep the newest N dumps.** The usual rule for dumps taken on deploy. A few busy days would use up the count and push out the dump taken before a migration of the same week.
 
+## Back navigation
+
+**Decision.** Every screen except Home shows Telegram's native back arrow (`BackButton`) where the close icon was; Home keeps the close icon. The arrow goes one level up: a game to Home, a lesson to its article, an analysis to its review, a Guide page opened from Settings to Settings. `lib/telegram/backButton.ts` keeps a stack of handlers. Each screen pushes one, from the component that knows the screen's state, and an open dialog pushes another on top; a tap runs the newest. The arrow is shown or hidden once after a commit, so a screen that replaces another does not blink the close icon. The start of the page hides the arrow, since Telegram keeps it across a reload.
+
+**Why.** On Android the system back gesture closed the app in the middle of a game: while the arrow is hidden, Telegram gives the gesture to its own close action, and while it is shown, to the arrow. The headers also had a text `Go home` on the right, built differently on each screen.
+
+**Trade-off.** Leaving the app from inside a game takes two taps: the arrow, then the close icon. Telegram older than Bot API 6.1 (2022) shows no arrow, and there is no fallback: it would keep a second navigation for those clients.
+
+**Rejected: a `Home` text link in the header.** Two ways back that lead to different places, the arrow one level up and the link to Home, in a header that holds one centered title. The Android gesture needs the arrow anyway, so the link could only stand beside it.
+
+**Rejected: fullscreen mode.** It changes the layout of every screen, with content under the status bar and Telegram's overlay controls, and it does not handle the back gesture by itself. It is a change of its own, not part of this one.
+
 ## What would change at 100,000 users
 
 `games` is indexed on `user_id`, `party_id`, `share_code`, `is_analysis`, `is_lesson`, and `analysis_source_game_id`. `party_members` is indexed on `user_id` and `game_id` beside its `(party_id, user_id)` key. There is no index on `difficulty` or `status`. A partial index for the rating reads must use the `IS FALSE` form of `SCORED_GAME` in its predicate: PostgreSQL 16 does not match `NOT is_analysis` to the queries.

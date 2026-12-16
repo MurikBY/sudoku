@@ -5,6 +5,7 @@ import { PlayCompletion } from "@/components/PlayCompletion";
 import { PlayErrorNotice } from "@/components/PlayErrorNotice";
 import { PlayMasthead } from "@/components/PlayMasthead";
 import { usePlayPageState } from "@/hooks/usePlayPageState";
+import { useTelegramBack } from "@/hooks/useTelegramBack";
 import type { Game } from "@/api/types";
 import type { GameAssists } from "@/lib/play/gameSettings";
 import type { PlayMode } from "@/lib/play/playMode";
@@ -23,6 +24,17 @@ type PlayPageProps = {
   mode: PlayMode;
 };
 
+// Back leaves a game for Home, a lesson for its article, and an analysis for its review.
+function playBackHandler(mode: PlayMode, onLeaveToHome: () => void): () => void {
+  if (mode.kind === "lesson") {
+    return mode.onBackToGuide;
+  }
+  if (mode.kind === "analysis") {
+    return mode.onBackToReview;
+  }
+  return onLeaveToHome;
+}
+
 export function PlayPage({
   initialGame,
   assists,
@@ -39,6 +51,7 @@ export function PlayPage({
   const { board, session } = play;
   const { phase, game, error } = board;
   const isPartyGame = game.party_id !== null;
+  useTelegramBack(playBackHandler(mode, onLeaveToHome));
 
   return (
     <div className="gazette-play">

@@ -1,11 +1,7 @@
 import { useCallback, useReducer } from "react";
 
 import type { Difficulty, Party } from "@/api/types";
-import {
-  initialPartyLobbyState,
-  partyLobbyReducer,
-  type PartyLobbyPhase,
-} from "@/hooks/partyLobbyState";
+import { initialPartyLobbyState, partyLobbyReducer } from "@/hooks/partyLobbyState";
 import { useLobbyPoll } from "@/hooks/useLobbyPoll";
 import { usePartyLobbyControls } from "@/hooks/usePartyLobbyControls";
 import { usePartyLobbyEntry } from "@/hooks/usePartyLobbyEntry";
@@ -13,8 +9,6 @@ import { usePartyLobbySocket } from "@/hooks/usePartyLobbySocket";
 import { usePartySocket } from "@/hooks/usePartySocket";
 import { usePartyStartHandoff, type PartyStartedPayload } from "@/hooks/usePartyStartHandoff";
 import type { GameAssists } from "@/lib/play/gameSettings";
-
-export type { PartyLobbyPhase };
 
 type UsePartyLobbyArgs = {
   difficulty: Difficulty;

@@ -39,6 +39,7 @@ function devTelegramWebApp(initData: string): TelegramWebApp {
       notificationOccurred() {},
       impactOccurred() {},
     },
+    BackButton: devBackButton(),
     ready() {},
     expand() {},
     close() {},
@@ -53,6 +54,31 @@ function devTelegramWebApp(initData: string): TelegramWebApp {
     unlockOrientation() {},
     onEvent() {},
     offEvent() {},
+  };
+}
+
+// Escape stands in for Telegram's back arrow; <html data-dev-back-button> shows whether it is up.
+function devBackButton(): TelegramBackButton {
+  const listeners = new Set<() => void>();
+  let shown = false;
+  const setShown = (next: boolean) => {
+    shown = next;
+    document.documentElement.dataset.devBackButton = next ? "shown" : "hidden";
+  };
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && shown) {
+      listeners.forEach((listener) => listener());
+    }
+  });
+  return {
+    show: () => setShown(true),
+    hide: () => setShown(false),
+    onClick: (listener) => {
+      listeners.add(listener);
+    },
+    offClick: (listener) => {
+      listeners.delete(listener);
+    },
   };
 }
 

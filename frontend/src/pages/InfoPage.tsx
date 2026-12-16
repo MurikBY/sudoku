@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { GuideRubric } from "@/components/InfoGuideRubrics";
 import { GuideLangSwitch } from "@/components/GuideLangSwitch";
+import { useTelegramBack } from "@/hooks/useTelegramBack";
 import {
   infoGuideCopy,
   loadInfoGuideLang,
@@ -14,12 +15,19 @@ import { cn } from "@/lib/classNames";
 
 type InfoPageProps = {
   onGoHome: () => void;
+  onBack: () => void;
   rubricId: GuideRubricId | null;
   onRubricIdChange: (id: GuideRubricId | null) => void;
   onOpenLearn: () => void;
 };
 
-export function InfoPage({ onGoHome, rubricId, onRubricIdChange, onOpenLearn }: InfoPageProps) {
+export function InfoPage({
+  onGoHome,
+  onBack,
+  rubricId,
+  onRubricIdChange,
+  onOpenLearn,
+}: InfoPageProps) {
   const [lang, setLang] = useState<InfoGuideLang>(() => loadInfoGuideLang());
   const [assistIndex, setAssistIndex] = useState(0);
   const [paneKey, setPaneKey] = useState(0);
@@ -40,6 +48,12 @@ export function InfoPage({ onGoHome, rubricId, onRubricIdChange, onOpenLearn }: 
     onRubricIdChange(id);
     setPaneKey((current) => current + 1);
   }
+
+  // The reducer picks the target; a new pane key replays the entry animation if it stays here.
+  useTelegramBack(() => {
+    onBack();
+    setPaneKey((current) => current + 1);
+  });
 
   const activeToc = copy.toc.find((item) => item.id === rubricId);
   if (rubricId !== null && activeToc === undefined) {

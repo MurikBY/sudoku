@@ -4,6 +4,7 @@ import { GuideLangSwitch } from "@/components/GuideLangSwitch";
 import { TechniquesGuide } from "@/components/TechniquesGuide";
 import { useLearnNavigation } from "@/hooks/useLearnNavigation";
 import { useLearnProgress } from "@/hooks/useLearnProgress";
+import { useTelegramBack } from "@/hooks/useTelegramBack";
 import {
   infoGuideCopy,
   loadInfoGuideLang,
@@ -14,6 +15,7 @@ import { techniqueArticle, type TechniqueArticleId } from "@/content/techniquesG
 
 type LearnPageProps = {
   onGoHome: () => void;
+  onBackFromList: () => void;
   articleId: TechniqueArticleId | null;
   onArticleIdChange: (articleId: TechniqueArticleId | null) => void;
   onPracticeThis: (technique: TechniqueArticleId) => void;
@@ -53,6 +55,7 @@ function LearnMasthead({ lang, showBack, onBack, onLangChange, onGoHome }: Learn
 
 export function LearnPage({
   onGoHome,
+  onBackFromList,
   articleId,
   onArticleIdChange,
   onPracticeThis,
@@ -62,6 +65,7 @@ export function LearnPage({
   const [lang, setLang] = useState<InfoGuideLang>(() => loadInfoGuideLang());
   const navigation = useLearnNavigation({ articleId, onArticleIdChange });
   const { progressError, progressByTechnique } = useLearnProgress(articleId);
+  useTelegramBack(articleId === null ? onBackFromList : navigation.goBack);
 
   useEffect(() => {
     saveInfoGuideLang(lang);

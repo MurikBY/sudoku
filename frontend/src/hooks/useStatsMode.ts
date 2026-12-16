@@ -28,6 +28,7 @@ export function useStatsMode({
     setPvpSeedPartyId(initialPartyId);
   }
   const [pvpMastheadTitle, setPvpMastheadTitle] = useState<string | null>(null);
+  const [pvpPartyOpen, setPvpPartyOpen] = useState(false);
   if (mode !== "pvp" && pvpMastheadTitle !== null) {
     setPvpMastheadTitle(null);
   }
@@ -47,6 +48,8 @@ export function useStatsMode({
     pvpSeedPartyId,
     pvpMastheadTitle,
     setPvpMastheadTitle,
+    pvpPartyOpen,
+    setPvpPartyOpen,
     selectMode,
   };
 }

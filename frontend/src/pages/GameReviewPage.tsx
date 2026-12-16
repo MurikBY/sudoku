@@ -8,6 +8,7 @@ import {
 import { SudokuGrid } from "@/components/SudokuGrid";
 import { useReviewReplay } from "@/hooks/useReviewReplay";
 import { useReviewShare } from "@/hooks/useReviewShare";
+import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { formatByNickname } from "@/lib/format/formatByNickname";
 
 type GameReviewPageProps = {
@@ -29,6 +30,7 @@ export function GameReviewPage({
 }: GameReviewPageProps) {
   const replay = useReviewReplay(review);
   const share = useReviewShare(review, replay.currentGrid, replay.notes);
+  useTelegramBack(onBack);
 
   return (
     <div className="gazette-review">

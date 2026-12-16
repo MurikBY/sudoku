@@ -13,6 +13,13 @@ interface TelegramHapticFeedback {
   impactOccurred?(style: "light" | "medium" | "heavy" | "rigid" | "soft"): void;
 }
 
+interface TelegramBackButton {
+  show(): void;
+  hide(): void;
+  onClick(callback: () => void): void;
+  offClick(callback: () => void): void;
+}
+
 interface TelegramWebApp {
   initData: string;
   initDataUnsafe: {
@@ -25,6 +32,7 @@ interface TelegramWebApp {
   viewportStableHeight: number;
   isOrientationLocked?: boolean;
   HapticFeedback?: TelegramHapticFeedback;
+  BackButton: TelegramBackButton;
   ready(): void;
   expand(): void;
   close(): void;
