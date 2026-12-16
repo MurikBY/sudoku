@@ -23,6 +23,7 @@ dist/
 .tmp/
 docs/media/raw/
 docs/PLAN.md
+docs/phases/
 
 postgres_data/
 backups/
