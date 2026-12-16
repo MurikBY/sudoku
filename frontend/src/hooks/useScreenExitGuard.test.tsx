@@ -82,7 +82,11 @@ describe("useScreenExitGuard", () => {
     await settleExits();
 
     expect(abandonGame).toHaveBeenCalledOnce();
-    expect(result.current.screen).toEqual({ name: "learn", articleId: "naked_single" });
+    expect(result.current.screen).toEqual({
+      name: "learn",
+      articleId: "naked_single",
+      openedFrom: { name: "home" },
+    });
   });
 
   it("abandons an analysis once when back is tapped twice before the server answers", async () => {

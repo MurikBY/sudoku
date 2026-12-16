@@ -4,12 +4,27 @@ import type { GuideRubricId } from "@/content/infoGuideCopy";
 import type { TechniqueArticleId } from "@/content/techniquesGuideCopy";
 import type { StatsMode } from "@/hooks/useStatsMode";
 
+type HomeScreen = { name: "home" };
+
+type GuideScreen = {
+  name: "info";
+  rubricId: GuideRubricId | null;
+  openedFrom: "home" | "settings";
+};
+
+// Learning opened from a Guide page returns to that page, with the page's own origin.
+type LearnScreen = {
+  name: "learn";
+  articleId: TechniqueArticleId | null;
+  openedFrom: HomeScreen | GuideScreen;
+};
+
 export type ScreenState =
-  | { name: "home" }
+  | HomeScreen
   | { name: "settings" }
   | { name: "rating" }
-  | { name: "info"; rubricId: GuideRubricId | null }
-  | { name: "learn"; articleId: TechniqueArticleId | null }
+  | GuideScreen
+  | LearnScreen
   | { name: "stats"; mode: StatsMode; partyId: string | null }
   | { name: "review"; review: GameReview }
   | {
@@ -18,7 +33,7 @@ export type ScreenState =
       assists: GameAssists;
       paused: boolean;
       analysisReturnReview: GameReview | null;
-      learnArticleId: TechniqueArticleId | null;
+      lessonReturn: LearnScreen | null;
     };
 
 export type ScreenAction =
@@ -29,8 +44,10 @@ export type ScreenAction =
   | { type: "openSettings" }
   | { type: "openLearn" }
   | { type: "setLearnArticle"; articleId: TechniqueArticleId | null }
+  | { type: "backFromLearn" }
   | { type: "openGuide"; rubricId: GuideRubricId | null }
   | { type: "setGuideRubric"; rubricId: GuideRubricId | null }
+  | { type: "backFromGuide" }
   | { type: "openReview"; review: GameReview }
   | { type: "backFromReview" }
   | { type: "startPlay"; game: Game; assists: GameAssists }
@@ -55,7 +72,7 @@ function playState(
   game: Game,
   assists: GameAssists,
   analysisReturnReview: GameReview | null,
-  learnArticleId: TechniqueArticleId | null,
+  lessonReturn: LearnScreen | null,
 ): ScreenState {
   return {
     name: "play",
@@ -63,8 +80,42 @@ function playState(
     assists,
     paused: false,
     analysisReturnReview,
-    learnArticleId,
+    lessonReturn,
   };
+}
+
+function guideOrigin(screen: ScreenState): GuideScreen["openedFrom"] {
+  return screen.name === "settings" ? "settings" : "home";
+}
+
+function learnOrigin(screen: ScreenState): LearnScreen["openedFrom"] {
+  return screen.name === "info" ? screen : { name: "home" };
+}
+
+function guideBackTarget(screen: GuideScreen): ScreenState {
+  if (screen.rubricId === null) {
+    return { name: "home" };
+  }
+  if (screen.openedFrom === "settings") {
+    return { name: "settings" };
+  }
+  return { ...screen, rubricId: null };
+}
+
+// A lesson keeps the origin of the Learning screen it was started from, so Back after it still
+// leads where that screen would. A lesson that starts after Learning was left counts as Home's.
+function lessonOrigin(screen: ScreenState): LearnScreen["openedFrom"] {
+  if (screen.name === "learn") {
+    return screen.openedFrom;
+  }
+  if (screen.name === "play" && screen.lessonReturn !== null) {
+    return screen.lessonReturn.openedFrom;
+  }
+  return { name: "home" };
+}
+
+function lessonReturn(screen: ScreenState, articleId: TechniqueArticleId): LearnScreen {
+  return { name: "learn", articleId, openedFrom: lessonOrigin(screen) };
 }
 
 export function screenReducer(screen: ScreenState, action: ScreenAction): ScreenState {
@@ -83,19 +134,29 @@ export function screenReducer(screen: ScreenState, action: ScreenAction): Screen
     case "openSettings":
       return { name: "settings" };
     case "openLearn":
-      return { name: "learn", articleId: null };
+      return { name: "learn", articleId: null, openedFrom: learnOrigin(screen) };
     case "setLearnArticle":
       if (screen.name !== "learn") {
         return reject(action, screen);
       }
       return { ...screen, articleId: action.articleId };
+    case "backFromLearn":
+      if (screen.name !== "learn" || screen.articleId !== null) {
+        return reject(action, screen);
+      }
+      return screen.openedFrom;
     case "openGuide":
-      return { name: "info", rubricId: action.rubricId };
+      return { name: "info", rubricId: action.rubricId, openedFrom: guideOrigin(screen) };
     case "setGuideRubric":
       if (screen.name !== "info") {
         return reject(action, screen);
       }
       return { ...screen, rubricId: action.rubricId };
+    case "backFromGuide":
+      if (screen.name !== "info") {
+        return reject(action, screen);
+      }
+      return guideBackTarget(screen);
     case "openReview":
       return { name: "review", review: action.review };
     case "backFromReview":
@@ -116,12 +177,12 @@ export function screenReducer(screen: ScreenState, action: ScreenAction): Screen
       }
       return { name: "stats", mode: "pvp", partyId: null };
     case "startLesson":
-      return playState(action.game, action.assists, null, action.articleId);
+      return playState(action.game, action.assists, null, lessonReturn(screen, action.articleId));
     case "backFromLesson":
-      if (screen.name !== "play") {
+      if (screen.name !== "play" || screen.lessonReturn === null) {
         return reject(action, screen);
       }
-      return { name: "learn", articleId: screen.learnArticleId };
+      return screen.lessonReturn;
     case "setPaused":
       if (screen.name !== "play") {
         return reject(action, screen);

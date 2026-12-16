@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_ASSISTS } from "@/lib/play/gameSettings";
-import { initialScreenState, screenReducer, type ScreenState } from "@/hooks/screenState";
+import {
+  initialScreenState,
+  screenReducer,
+  type ScreenAction,
+  type ScreenState,
+} from "@/hooks/screenState";
 import { gameFixture, gameReviewFixture } from "@/test/fixtures";
+
+function startLesson(): ScreenAction {
+  return {
+    type: "startLesson",
+    game: gameFixture({ is_lesson: true }),
+    assists: DEFAULT_ASSISTS,
+    articleId: "naked_single",
+  };
+}
 
 describe("screenReducer", () => {
   it("leaves to home or rating from any screen", () => {
@@ -48,6 +62,7 @@ describe("screenReducer", () => {
     expect(screenReducer(initialScreenState, { type: "openLearn" })).toEqual({
       name: "learn",
       articleId: null,
+      openedFrom: { name: "home" },
     });
   });
 
@@ -56,6 +71,7 @@ describe("screenReducer", () => {
     expect(screenReducer(learn, { type: "setLearnArticle", articleId: "naked_single" })).toEqual({
       name: "learn",
       articleId: "naked_single",
+      openedFrom: { name: "home" },
     });
   });
 
@@ -63,6 +79,7 @@ describe("screenReducer", () => {
     expect(screenReducer(initialScreenState, { type: "openGuide", rubricId: null })).toEqual({
       name: "info",
       rubricId: null,
+      openedFrom: "home",
     });
   });
 
@@ -71,6 +88,7 @@ describe("screenReducer", () => {
     expect(screenReducer(info, { type: "setGuideRubric", rubricId: "assists" })).toEqual({
       name: "info",
       rubricId: "assists",
+      openedFrom: "home",
     });
   });
 
@@ -121,7 +139,7 @@ describe("screenReducer", () => {
       name: "play",
       paused: false,
       analysisReturnReview: null,
-      learnArticleId: null,
+      lessonReturn: null,
     });
   });
 
@@ -138,7 +156,7 @@ describe("screenReducer", () => {
       name: "play",
       paused: false,
       analysisReturnReview: current,
-      learnArticleId: null,
+      lessonReturn: null,
     });
   });
 
@@ -170,25 +188,64 @@ describe("screenReducer", () => {
     });
   });
 
-  it("restores the lesson article, and a plain game restores a null article", () => {
-    const lesson = screenReducer(initialScreenState, {
-      type: "startLesson",
-      game: gameFixture(),
-      assists: DEFAULT_ASSISTS,
-      articleId: "naked_single",
-    });
+  it("returns from a lesson to its article, and rejects it from a plain game", () => {
+    const learn = screenReducer(initialScreenState, { type: "openLearn" });
+    const lesson = screenReducer(learn, startLesson());
     expect(screenReducer(lesson, { type: "backFromLesson" })).toEqual({
       name: "learn",
       articleId: "naked_single",
+      openedFrom: { name: "home" },
     });
     const playing = screenReducer(initialScreenState, {
       type: "startPlay",
       game: gameFixture(),
       assists: DEFAULT_ASSISTS,
     });
-    expect(screenReducer(playing, { type: "backFromLesson" })).toEqual({
-      name: "learn",
-      articleId: null,
+    expect(() => screenReducer(playing, { type: "backFromLesson" })).toThrow(
+      "backFromLesson is illegal on play",
+    );
+  });
+
+  it("returns from a Guide page to Settings when Settings opened it", () => {
+    const guide = screenReducer({ name: "settings" }, { type: "openGuide", rubricId: "assists" });
+    expect(screenReducer(guide, { type: "backFromGuide" })).toEqual({ name: "settings" });
+  });
+
+  it("returns from a Guide page to the contents, and from the contents to Home", () => {
+    const contents = screenReducer(initialScreenState, { type: "openGuide", rubricId: null });
+    const page = screenReducer(contents, { type: "setGuideRubric", rubricId: "difficulty" });
+    const backToContents = screenReducer(page, { type: "backFromGuide" });
+    expect(backToContents).toEqual(contents);
+    expect(screenReducer(backToContents, { type: "backFromGuide" })).toEqual({ name: "home" });
+  });
+
+  it("returns from Learning through a lesson to the Guide page that opened it", () => {
+    const contents = screenReducer(initialScreenState, { type: "openGuide", rubricId: null });
+    const difficulty = screenReducer(contents, { type: "setGuideRubric", rubricId: "difficulty" });
+    const learn = screenReducer(difficulty, { type: "openLearn" });
+    const article = screenReducer(learn, { type: "setLearnArticle", articleId: "naked_single" });
+    const lesson = screenReducer(article, startLesson());
+    const anotherPuzzle = screenReducer(lesson, startLesson());
+    const afterLesson = screenReducer(anotherPuzzle, { type: "backFromLesson" });
+    expect(afterLesson).toEqual(article);
+    const list = screenReducer(afterLesson, { type: "setLearnArticle", articleId: null });
+    expect(screenReducer(list, { type: "backFromLearn" })).toEqual(difficulty);
+  });
+
+  it("returns from Learning opened on Home to Home, and only from the list", () => {
+    const learn = screenReducer(initialScreenState, { type: "openLearn" });
+    expect(screenReducer(learn, { type: "backFromLearn" })).toEqual({ name: "home" });
+    const article = screenReducer(learn, { type: "setLearnArticle", articleId: "naked_single" });
+    expect(() => screenReducer(article, { type: "backFromLearn" })).toThrow(
+      "backFromLearn is illegal on learn",
+    );
+  });
+
+  it("returns a lesson started after Learning was left to a Learning opened on Home", () => {
+    const lesson = screenReducer(initialScreenState, startLesson());
+    expect(lesson).toMatchObject({
+      name: "play",
+      lessonReturn: { name: "learn", articleId: "naked_single", openedFrom: { name: "home" } },
     });
   });
 
