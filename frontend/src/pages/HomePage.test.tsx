@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { Dispatch } from "react";
+import { useState, type Dispatch } from "react";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -30,10 +30,16 @@ type HarnessProps = {
   playLockedByOther: boolean;
   dispatch: Dispatch<ScreenAction>;
   acquireLock?: () => Promise<boolean>;
+  refreshForeignPlayLock?: () => Promise<void>;
 };
 
 // The real Home session with the play lock and the screen reducer faked.
-function HomeWithSession({ playLockedByOther, dispatch, acquireLock }: HarnessProps) {
+function HomeWithSession({
+  playLockedByOther,
+  dispatch,
+  acquireLock,
+  refreshForeignPlayLock,
+}: HarnessProps) {
   const homeGames = useHomeGames();
   const home = usePlaySessionHome({
     homeGames,
@@ -44,6 +50,7 @@ function HomeWithSession({ playLockedByOther, dispatch, acquireLock }: HarnessPr
     playLockedByOther,
     playLockIsHeld: acquireLock ?? (async () => !playLockedByOther),
     releasePlayLock: async () => undefined,
+    refreshForeignPlayLock: refreshForeignPlayLock ?? (async () => undefined),
     playWithFriends: async () => undefined,
   });
   return (
@@ -56,6 +63,18 @@ function HomeWithSession({ playLockedByOther, dispatch, acquireLock }: HarnessPr
       onOpenSettings={() => undefined}
       onOpenLearn={() => undefined}
       onOpenGuide={() => undefined}
+    />
+  );
+}
+
+// Another device takes the game between this device's lock and its create call.
+function HomeLosingTheGameOnCreate({ dispatch }: { dispatch: Dispatch<ScreenAction> }) {
+  const [locked, setLocked] = useState(false);
+  return (
+    <HomeWithSession
+      playLockedByOther={locked}
+      dispatch={dispatch}
+      refreshForeignPlayLock={async () => setLocked(true)}
     />
   );
 }
@@ -176,6 +195,41 @@ describe("HomePage", () => {
 
     await act(async () => creation.resolve(gameFixture({ difficulty: "medium" })));
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "startPlay" }));
+    await flushArrowSync();
+  });
+
+  it("takes the window's error away with the window when another device closes it", async () => {
+    installFakeBackButton();
+    vi.mocked(createGame).mockRejectedValue(apiErrorFromStatus(503, "pool_empty", NO_PUZZLES));
+    const dispatch = vi.fn();
+    const view = renderWithQueryClient(
+      <HomeWithSession playLockedByOther={false} dispatch={dispatch} />,
+    );
+    await openNewGame();
+    fireEvent.click(screen.getByRole("button", { name: "Start game" }));
+    expect(await screen.findByText(NO_PUZZLES)).toBeInTheDocument();
+
+    view.rerender(<HomeWithSession playLockedByOther dispatch={dispatch} />);
+
+    expect(screen.queryByRole("dialog", { name: "New game" })).not.toBeInTheDocument();
+    expect(screen.queryByText(NO_PUZZLES)).not.toBeInTheDocument();
+    await flushArrowSync();
+  });
+
+  it("closes the window at once when the game is taken during the create call", async () => {
+    installFakeBackButton();
+    vi.mocked(createGame).mockRejectedValue(
+      apiErrorFromStatus(409, "play_locked", "Another device is playing on this account."),
+    );
+    renderWithQueryClient(<HomeLosingTheGameOnCreate dispatch={vi.fn()} />);
+
+    await openNewGame();
+    fireEvent.click(screen.getByRole("button", { name: "Start game" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "New game" })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Another device is playing");
     await flushArrowSync();
   });
 });

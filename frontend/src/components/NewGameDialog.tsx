@@ -1,3 +1,5 @@
+import { useEffect, useEffectEvent } from "react";
+
 import type { Difficulty, Game } from "@/api/types";
 import { DifficultyLinks } from "@/components/DifficultyLinks";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -19,6 +21,9 @@ type NewGameDialogProps = {
 // While a game is being set up the window cannot be closed, so it never starts behind Home.
 export function NewGameDialog(props: NewGameDialogProps) {
   const { starting, resumableGame } = props;
+  // The window's error goes with the window, whatever closes it.
+  const clearError = useEffectEvent(() => props.onClearError());
+  useEffect(() => () => clearError(), []);
   const closeUnlessStarting = () => {
     if (!starting) {
       props.onClose();

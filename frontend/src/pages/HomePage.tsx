@@ -54,7 +54,7 @@ export function HomePage({
   const { playLocked } = home;
   const playActionsDisabled = home.loading || home.starting || playLocked;
   const learning = useLearningMenu();
-  const newGame = useNewGameDialog({ playLocked, onClose: home.clearActionError });
+  const newGame = useNewGameDialog({ playLocked, onOpen: home.clearActionError });
 
   return (
     <div className="gazette-home gazette-home-watermark">

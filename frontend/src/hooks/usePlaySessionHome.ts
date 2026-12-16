@@ -16,6 +16,7 @@ type UsePlaySessionHomeArgs = {
   playLockedByOther: boolean;
   playLockIsHeld: () => Promise<boolean>;
   releasePlayLock: () => Promise<void>;
+  refreshForeignPlayLock: () => Promise<void>;
   playWithFriends: () => Promise<void>;
 };
 
@@ -28,6 +29,7 @@ export function usePlaySessionHome({
   playLockedByOther,
   playLockIsHeld,
   releasePlayLock,
+  refreshForeignPlayLock,
   playWithFriends,
 }: UsePlaySessionHomeArgs): PlaySessionHome {
   const { resumableGame, startNewGame } = homeGames;
@@ -43,6 +45,8 @@ export function usePlaySessionHome({
       const started = await startNewGame(difficulty);
       if (!started) {
         await releasePlayLock();
+        // Another device may have taken the game between the lock and the create call.
+        await refreshForeignPlayLock();
         return;
       }
       dispatch({ type: "startPlay", game: started, assists: { ...assists } });
@@ -50,7 +54,16 @@ export function usePlaySessionHome({
     } finally {
       setStarting(false);
     }
-  }, [assists, difficulty, dispatch, loadStats, playLockIsHeld, releasePlayLock, startNewGame]);
+  }, [
+    assists,
+    difficulty,
+    dispatch,
+    loadStats,
+    playLockIsHeld,
+    refreshForeignPlayLock,
+    releasePlayLock,
+    startNewGame,
+  ]);
 
   const handleContinue = useCallback(async () => {
     if (!resumableGame) {

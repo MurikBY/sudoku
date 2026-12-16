@@ -88,6 +88,7 @@ export function usePlaySession({
     playLockedByOther: lockGate.playLockedByOther,
     playLockIsHeld,
     releasePlayLock,
+    refreshForeignPlayLock: lockGate.refreshForeignPlayLock,
     playWithFriends: party.handlePlayWithFriends,
   });
 
