@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 
-import { act, render } from "@testing-library/react";
+import { useLayoutEffect, useReducer, type Dispatch } from "react";
+import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { screenReducer, type ScreenAction } from "@/hooks/screenState";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { flushArrowSync, installFakeBackButton } from "@/test/fakeTelegramBackButton";
 
@@ -13,6 +15,41 @@ function Screen({ onBack }: { onBack: () => void }) {
 
 function Dialog({ open, onBack }: { open: boolean; onBack: () => void }) {
   useTelegramBack(open ? onBack : null);
+  return null;
+}
+
+function GuidePageScreen({ dispatch }: { dispatch: Dispatch<ScreenAction> }) {
+  useTelegramBack(() => dispatch({ type: "backFromGuide" }));
+  return <p>guide page</p>;
+}
+
+function SettingsScreen({ dispatch }: { dispatch: Dispatch<ScreenAction> }) {
+  useTelegramBack(() => dispatch({ type: "leave", to: "home" }));
+  return <p>settings</p>;
+}
+
+// A Guide page opened from Settings: back leads to Settings, then Home.
+function GuideFromSettings() {
+  const [current, dispatch] = useReducer(
+    screenReducer,
+    screenReducer({ name: "settings" }, { type: "openGuide", rubricId: "assists" }),
+  );
+  if (current.name === "info") {
+    return <GuidePageScreen dispatch={dispatch} />;
+  }
+  if (current.name === "settings") {
+    return <SettingsScreen dispatch={dispatch} />;
+  }
+  return <p>{current.name}</p>;
+}
+
+// Taps the arrow inside a commit, after the dialog above it changed and before passive effects.
+function TapDuringCommit({ tap, onTap }: { tap: boolean; onTap: () => void }) {
+  useLayoutEffect(() => {
+    if (tap) {
+      onTap();
+    }
+  }, [onTap, tap]);
   return null;
 }
 
@@ -107,5 +144,44 @@ describe("useTelegramBack", () => {
     await flushArrowSync();
 
     expect(arrow.button.hide).toHaveBeenCalledOnce();
+  });
+
+  it("lets each of two quick taps leave the screen the previous one opened", async () => {
+    const arrow = installFakeBackButton();
+    render(<GuideFromSettings />);
+
+    act(() => {
+      arrow.tap();
+      arrow.tap();
+    });
+
+    expect(screen.getByText("home")).toBeInTheDocument();
+    await flushArrowSync();
+  });
+
+  it("drops a closed dialog's handler in the same commit that closes it", async () => {
+    const arrow = installFakeBackButton();
+    const screenBack = vi.fn();
+    const dialogBack = vi.fn();
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const view = render(
+      <>
+        <Screen onBack={screenBack} />
+        <Dialog open onBack={dialogBack} />
+        <TapDuringCommit tap={false} onTap={arrow.tap} />
+      </>,
+    );
+    view.rerender(
+      <>
+        <Screen onBack={screenBack} />
+        <Dialog open={false} onBack={dialogBack} />
+        <TapDuringCommit tap onTap={arrow.tap} />
+      </>,
+    );
+    consoleError.mockRestore();
+
+    expect(screenBack).toHaveBeenCalledOnce();
+    expect(dialogBack).not.toHaveBeenCalled();
+    await flushArrowSync();
   });
 });
