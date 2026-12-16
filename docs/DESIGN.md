@@ -62,6 +62,7 @@ Font sizes come from the `--type-*` tokens in `tokens.css`, one per role:
 - Difficulty and appearance choices are uppercase and bold, tracked `0.1em`; the chosen one is red and underlined.
 - An input is at least `1rem`: iOS zooms the page when a smaller field takes focus.
 - Outside the scale: the board, the number pad, the Rating rows, the coach card text, the newspaper backdrop, the Guide setting names and the `Appearance` label (`0.875rem`), and the Home menu and `Continue last game`, which follow the screen height.
+- Not moved onto the scale yet: the error lines in Stats and Games, the back link of party results, the Games pager, the language menu, the lesson confirmation, and `Solved!` after an analysis or a lesson.
 
 ## Radius
 

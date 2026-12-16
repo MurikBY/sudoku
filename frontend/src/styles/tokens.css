@@ -108,7 +108,7 @@ html.dark {
   --keyboard-inset: 0px;
 }
 
-/* The type scale, by role. The board, the number pad, the Rating rows and the newspaper backdrop keep their own sizes. */
+/* The type scale, by role. docs/DESIGN.md lists the texts that keep their own sizes. */
 :root {
   --type-display: clamp(2.1rem, 10vw, 2.5rem);
   --type-title: clamp(1.25rem, 6.6vw, 1.6rem);
