@@ -4,6 +4,7 @@ import { abandonGame, createLessonGame } from "@/api/games";
 import type { Game } from "@/api/types";
 import type { PlaySessionLesson } from "@/hooks/playSessionTypes";
 import type { ScreenAction } from "@/hooks/screenState";
+import type { RunScreenExit } from "@/hooks/useScreenExitGuard";
 import { formatApiErrorMessage } from "@/lib/api/apiError";
 import { bestEffort } from "@/lib/api/bestEffort";
 import { assistsFromPayload } from "@/lib/play/preferencesSync";
@@ -14,6 +15,7 @@ type UseLessonSessionArgs = {
   acquirePlayLock: () => Promise<boolean>;
   releasePlayLock: () => Promise<void>;
   activeGameRef: RefObject<Game | null>;
+  runScreenExit: RunScreenExit;
 };
 
 export function useLessonSession({
@@ -21,6 +23,7 @@ export function useLessonSession({
   acquirePlayLock,
   releasePlayLock,
   activeGameRef,
+  runScreenExit,
 }: UseLessonSessionArgs): PlaySessionLesson {
   const [lessonStartBusy, setLessonStartBusy] = useState(false);
   const [lessonStartError, setLessonStartError] = useState<string | null>(null);
@@ -60,8 +63,8 @@ export function useLessonSession({
   );
 
   const handleBackFromLesson = useCallback(() => {
-    const game = activeGameRef.current;
-    void (async () => {
+    runScreenExit(async () => {
+      const game = activeGameRef.current;
       if (game?.is_lesson && game.status === "in_progress") {
         await bestEffort("abandon when leaving a lesson", () =>
           abandonGame(game.id, game.elapsed_seconds),
@@ -70,8 +73,8 @@ export function useLessonSession({
       await releasePlayLock();
       setLessonStartError(null);
       dispatch({ type: "backFromLesson" });
-    })();
-  }, [activeGameRef, dispatch, releasePlayLock]);
+    });
+  }, [activeGameRef, dispatch, releasePlayLock, runScreenExit]);
 
   return {
     start: (technique, variant, excludePositionId) => {

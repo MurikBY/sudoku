@@ -8,6 +8,7 @@ import { setCellNotes } from "@/api/games";
 import type { Game, PartyAssists } from "@/api/types";
 import type { BoardAction } from "@/hooks/boardState";
 import { useNotes } from "@/hooks/useNotes";
+import { deferred } from "@/test/fixtures";
 
 vi.mock("@/api/games", () => ({
   setCellNotes: vi.fn(),
@@ -59,14 +60,6 @@ function playingGame(patch: Partial<Game> = {}): Game {
     completion: null,
     ...patch,
   };
-}
-
-function deferred() {
-  let resolveGate: () => void = () => {};
-  const promise = new Promise<void>((resolve) => {
-    resolveGate = resolve;
-  });
-  return { promise, resolve: () => resolveGate() };
 }
 
 function createBoardQueue() {

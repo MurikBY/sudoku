@@ -1,83 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import type { Game, GameReview, PartyAssists } from "@/api/types";
 import { DEFAULT_ASSISTS } from "@/lib/play/gameSettings";
 import { initialScreenState, screenReducer, type ScreenState } from "@/hooks/screenState";
-
-const PARTY_ASSISTS: PartyAssists = {
-  pencil: false,
-  highlight_peers: false,
-  highlight_same_digit: false,
-  mistake_feedback: false,
-  dim_completed_digits: false,
-  unit_complete_animation: false,
-  auto_clear_notes: false,
-  sticky_digit: false,
-};
-
-function game(): Game {
-  return {
-    id: "game",
-    difficulty: "easy",
-    status: "in_progress",
-    puzzle: "",
-    current_grid: "",
-    mistakes_count: 0,
-    hints_count: 0,
-    pencil_count: 0,
-    notes: {},
-    elapsed_seconds: 0,
-    started_at: "",
-    completed_at: null,
-    party_id: null,
-    assists: PARTY_ASSISTS,
-    share_code: "",
-    is_analysis: false,
-    analysis_source_game_id: null,
-    is_lesson: false,
-    lesson_technique: null,
-    lesson_position_id: null,
-    lesson_role: null,
-    lesson_has_practice: null,
-    lesson_objective_met: null,
-    lesson_step: null,
-    lesson_notes_issue: null,
-    conflict_indices: [],
-    wrong_digit_indices: [],
-    undo_count: 0,
-    completion: null,
-  };
-}
-
-function review(partyId: string | null): GameReview {
-  return {
-    id: "review",
-    share_code: "",
-    difficulty: "easy",
-    status: "completed",
-    puzzle: "",
-    solution: "",
-    started_at: "",
-    completed_at: null,
-    elapsed_seconds: 0,
-    mistakes_count: 0,
-    hints_count: 0,
-    pencil_count: 0,
-    party_id: partyId,
-    is_party: partyId !== null,
-    display_name: "",
-    assists: PARTY_ASSISTS,
-    events: [],
-    replay_available: false,
-    play_from_here_available: false,
-  };
-}
+import { gameFixture, gameReviewFixture } from "@/test/fixtures";
 
 describe("screenReducer", () => {
   it("leaves to home or rating from any screen", () => {
     const playing = screenReducer(initialScreenState, {
       type: "startPlay",
-      game: game(),
+      game: gameFixture(),
       assists: DEFAULT_ASSISTS,
     });
     expect(screenReducer(playing, { type: "leave", to: "home" })).toEqual({ name: "home" });
@@ -144,7 +75,7 @@ describe("screenReducer", () => {
   });
 
   it("opens a review", () => {
-    const opened = review("party-1");
+    const opened = gameReviewFixture("party-1");
     expect(screenReducer(initialScreenState, { type: "openReview", review: opened })).toEqual({
       name: "review",
       review: opened,
@@ -154,7 +85,7 @@ describe("screenReducer", () => {
   it("returns from a review to that party, or to the games list when it has none", () => {
     const withParty = screenReducer(initialScreenState, {
       type: "openReview",
-      review: review("party-1"),
+      review: gameReviewFixture("party-1"),
     });
     expect(screenReducer(withParty, { type: "backFromReview" })).toEqual({
       name: "stats",
@@ -167,7 +98,7 @@ describe("screenReducer", () => {
     });
     const withoutParty = screenReducer(staleParty, {
       type: "openReview",
-      review: review(null),
+      review: gameReviewFixture(null),
     });
     expect(screenReducer(withoutParty, { type: "backFromReview" })).toEqual({
       name: "stats",
@@ -180,11 +111,11 @@ describe("screenReducer", () => {
     const started = screenReducer(
       screenReducer(initialScreenState, {
         type: "startLesson",
-        game: game(),
+        game: gameFixture(),
         assists: DEFAULT_ASSISTS,
         articleId: "naked_single",
       }),
-      { type: "startPlay", game: game(), assists: DEFAULT_ASSISTS },
+      { type: "startPlay", game: gameFixture(), assists: DEFAULT_ASSISTS },
     );
     expect(started).toMatchObject({
       name: "play",
@@ -195,11 +126,11 @@ describe("screenReducer", () => {
   });
 
   it("starts analysis from the current review", () => {
-    const current = review("party-1");
+    const current = gameReviewFixture("party-1");
     expect(
       screenReducer(initialScreenState, {
         type: "startAnalysis",
-        game: game(),
+        game: gameFixture(),
         assists: DEFAULT_ASSISTS,
         review: current,
       }),
@@ -212,10 +143,10 @@ describe("screenReducer", () => {
   });
 
   it("finishes analysis at the return review, or the games list when there is none", () => {
-    const current = review("party-1");
+    const current = gameReviewFixture("party-1");
     const analyzing = screenReducer(initialScreenState, {
       type: "startAnalysis",
-      game: game(),
+      game: gameFixture(),
       assists: DEFAULT_ASSISTS,
       review: current,
     });
@@ -229,7 +160,7 @@ describe("screenReducer", () => {
     });
     const playing = screenReducer(afterParty, {
       type: "startPlay",
-      game: game(),
+      game: gameFixture(),
       assists: DEFAULT_ASSISTS,
     });
     expect(screenReducer(playing, { type: "finishAnalysis" })).toEqual({
@@ -242,7 +173,7 @@ describe("screenReducer", () => {
   it("restores the lesson article, and a plain game restores a null article", () => {
     const lesson = screenReducer(initialScreenState, {
       type: "startLesson",
-      game: game(),
+      game: gameFixture(),
       assists: DEFAULT_ASSISTS,
       articleId: "naked_single",
     });
@@ -252,7 +183,7 @@ describe("screenReducer", () => {
     });
     const playing = screenReducer(initialScreenState, {
       type: "startPlay",
-      game: game(),
+      game: gameFixture(),
       assists: DEFAULT_ASSISTS,
     });
     expect(screenReducer(playing, { type: "backFromLesson" })).toEqual({
@@ -264,13 +195,13 @@ describe("screenReducer", () => {
   it("sets the paused flag on the same play payload", () => {
     const playing = screenReducer(initialScreenState, {
       type: "startPlay",
-      game: game(),
+      game: gameFixture(),
       assists: DEFAULT_ASSISTS,
     });
     expect(screenReducer(playing, { type: "setPaused", paused: true })).toMatchObject({
       name: "play",
       paused: true,
-      game: playing.name === "play" ? playing.game : game(),
+      game: playing.name === "play" ? playing.game : gameFixture(),
     });
   });
 

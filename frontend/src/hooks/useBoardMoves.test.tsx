@@ -10,6 +10,7 @@ import type { BoardAction } from "@/hooks/boardState";
 import { useBoardMoves } from "@/hooks/useBoardMoves";
 import { ApiError } from "@/lib/api/apiError";
 import { queryRetryDelayMs } from "@/lib/api/queryLoadStatus";
+import { deferred } from "@/test/fixtures";
 
 vi.mock("@/api/games", () => ({
   completeGame: vi.fn(),
@@ -77,14 +78,6 @@ function completedGame(): Game {
 
 function solvedMove(): MoveCellResponse {
   return { ...playingGame({ current_grid: FULL_GRID, elapsed_seconds: 8 }), is_mistake: false };
-}
-
-function deferred() {
-  let resolveGate: () => void = () => {};
-  const promise = new Promise<void>((resolve) => {
-    resolveGate = resolve;
-  });
-  return { promise, resolve: () => resolveGate() };
 }
 
 function createBoardQueue() {

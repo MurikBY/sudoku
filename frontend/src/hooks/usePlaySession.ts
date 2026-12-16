@@ -13,6 +13,7 @@ import { usePlayPresence } from "@/hooks/usePlayPresence";
 import { usePlaySessionHome } from "@/hooks/usePlaySessionHome";
 import { usePlaySessionLobby } from "@/hooks/usePlaySessionLobby";
 import { usePlaySessionNavigation } from "@/hooks/usePlaySessionNavigation";
+import { useScreenExitGuard } from "@/hooks/useScreenExitGuard";
 import { useTelegramDeepLink } from "@/hooks/useTelegramDeepLink";
 import type { GameAssists } from "@/lib/play/gameSettings";
 
@@ -38,14 +39,9 @@ export function usePlaySession({
   const { refreshResumable, setError: setHomeError } = homeGames;
   const lockGate = usePlayLockGate({ onError: setHomeError });
   const { releasePlayLock, playLockIsHeld } = lockGate;
-  const navigation = usePlaySessionNavigation({
-    screen,
-    dispatch,
-    activeGameRef,
-    releasePlayLock,
-    refreshResumable,
-    loadStats,
-  });
+  const runScreenExit = useScreenExitGuard(screen.name);
+  const exitDeps = { dispatch, activeGameRef, releasePlayLock, runScreenExit };
+  const navigation = usePlaySessionNavigation({ ...exitDeps, screen, refreshResumable, loadStats });
 
   const party = usePlaySessionLobby({
     difficulty,
@@ -74,19 +70,8 @@ export function usePlaySession({
     onLockConflict: lockGate.reportLockConflict,
   });
 
-  const analysis = useAnalysisSession({
-    screen,
-    dispatch,
-    ensurePlayLock: playLockIsHeld,
-    releasePlayLock,
-    activeGameRef,
-  });
-  const lesson = useLessonSession({
-    dispatch,
-    acquirePlayLock: lockGate.acquirePlayLock,
-    releasePlayLock,
-    activeGameRef,
-  });
+  const analysis = useAnalysisSession({ ...exitDeps, screen, ensurePlayLock: playLockIsHeld });
+  const lesson = useLessonSession({ ...exitDeps, acquirePlayLock: lockGate.acquirePlayLock });
   useTelegramDeepLink({
     dispatch,
     openPartyResults: navigation.openPartyResults,

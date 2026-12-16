@@ -4,6 +4,7 @@ import { abandonGame } from "@/api/games";
 import type { Game, GameReview, StatsPeriod } from "@/api/types";
 import type { PlaySessionLeave, PlaySessionReview } from "@/hooks/playSessionTypes";
 import type { ScreenAction, ScreenState } from "@/hooks/screenState";
+import type { RunScreenExit } from "@/hooks/useScreenExitGuard";
 import { bestEffort } from "@/lib/api/bestEffort";
 import type { GameAssists } from "@/lib/play/gameSettings";
 
@@ -14,6 +15,7 @@ type UsePlaySessionNavigationArgs = {
   releasePlayLock: () => Promise<void>;
   refreshResumable: () => Promise<unknown>;
   loadStats: (period?: StatsPeriod) => void;
+  runScreenExit: RunScreenExit;
 };
 
 function abandonsOnLeave(game: Game | null): game is Game {
@@ -27,6 +29,7 @@ export function usePlaySessionNavigation({
   releasePlayLock,
   refreshResumable,
   loadStats,
+  runScreenExit,
 }: UsePlaySessionNavigationArgs) {
   const startPartyGame = useCallback(
     ({ game, assists }: { game: Game; assists: GameAssists }) => {
@@ -48,8 +51,8 @@ export function usePlaySessionNavigation({
 
   const leavePlayTo = useCallback(
     (nextScreen: "home" | "rating") => {
-      const game = activeGameRef.current;
-      void (async () => {
+      runScreenExit(async () => {
+        const game = activeGameRef.current;
         if (abandonsOnLeave(game)) {
           await bestEffort("abandon when leaving analysis or a lesson", () =>
             abandonGame(game.id, game.elapsed_seconds),
@@ -58,9 +61,9 @@ export function usePlaySessionNavigation({
         await releasePlayLock();
         dispatch({ type: "leave", to: nextScreen });
         void refreshResumable();
-      })();
+      });
     },
-    [activeGameRef, dispatch, refreshResumable, releasePlayLock],
+    [activeGameRef, dispatch, refreshResumable, releasePlayLock, runScreenExit],
   );
 
   const goHome = useCallback(() => {

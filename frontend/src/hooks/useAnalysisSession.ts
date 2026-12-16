@@ -4,6 +4,7 @@ import { abandonGame, createAnalysisGame } from "@/api/games";
 import type { Game } from "@/api/types";
 import type { PlaySessionAnalysis } from "@/hooks/playSessionTypes";
 import type { ScreenAction, ScreenState } from "@/hooks/screenState";
+import type { RunScreenExit } from "@/hooks/useScreenExitGuard";
 import { formatApiErrorMessage } from "@/lib/api/apiError";
 import { bestEffort } from "@/lib/api/bestEffort";
 import { assistsFromPayload } from "@/lib/play/preferencesSync";
@@ -14,6 +15,7 @@ type UseAnalysisSessionArgs = {
   ensurePlayLock: () => Promise<boolean>;
   releasePlayLock: () => Promise<void>;
   activeGameRef: RefObject<Game | null>;
+  runScreenExit: RunScreenExit;
 };
 
 export function useAnalysisSession({
@@ -22,6 +24,7 @@ export function useAnalysisSession({
   ensurePlayLock,
   releasePlayLock,
   activeGameRef,
+  runScreenExit,
 }: UseAnalysisSessionArgs): PlaySessionAnalysis {
   const [playFromHereBusy, setPlayFromHereBusy] = useState(false);
   const [playFromHereError, setPlayFromHereError] = useState<string | null>(null);
@@ -59,13 +62,15 @@ export function useAnalysisSession({
   );
 
   const handleAnalysisComplete = useCallback(() => {
-    void releasePlayLock();
-    dispatch({ type: "finishAnalysis" });
-  }, [dispatch, releasePlayLock]);
+    runScreenExit(async () => {
+      void releasePlayLock();
+      dispatch({ type: "finishAnalysis" });
+    });
+  }, [dispatch, releasePlayLock, runScreenExit]);
 
   const handleBackFromAnalysis = useCallback(() => {
-    const game = activeGameRef.current;
-    void (async () => {
+    runScreenExit(async () => {
+      const game = activeGameRef.current;
       if (game?.is_analysis && game.status === "in_progress") {
         await bestEffort("abandon when leaving analysis", () =>
           abandonGame(game.id, game.elapsed_seconds),
@@ -73,8 +78,8 @@ export function useAnalysisSession({
       }
       await releasePlayLock();
       dispatch({ type: "finishAnalysis" });
-    })();
-  }, [activeGameRef, dispatch, releasePlayLock]);
+    });
+  }, [activeGameRef, dispatch, releasePlayLock, runScreenExit]);
 
   return {
     playFromHere: (shareCode, eventIndex) => {
