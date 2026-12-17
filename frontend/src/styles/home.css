@@ -320,7 +320,7 @@
     minmax(0, 1fr)
     auto
     auto
-    minmax(0, 0.5fr)
+    minmax(0, 0.4fr)
     auto
     minmax(0, 1fr);
   justify-items: center;
@@ -333,6 +333,7 @@
 .gazette-home-watermark .home-masthead-title {
   font-size: var(--type-display);
   letter-spacing: -0.035em;
+  color: var(--primary);
 }
 
 .gazette-home-watermark .gazette-home-kicker {
@@ -400,7 +401,7 @@
 .home-index-row {
   display: flex;
   width: 100%;
-  height: clamp(2.75rem, 7.9vh, 3.6rem);
+  height: clamp(2.7rem, 7.6vh, 3.45rem);
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
@@ -426,7 +427,7 @@
   flex: 0 1 auto;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.4rem, 3.9vh, 1.75rem);
+  font-size: clamp(1.35rem, 3.75vh, 1.675rem);
   letter-spacing: -0.02em;
   line-height: 1;
   white-space: nowrap;
