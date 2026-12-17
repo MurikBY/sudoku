@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchPreferences, savePreferences } from "@/api/users";
 import type { Difficulty } from "@/api/types";
+import type { Language } from "@/lib/i18n/language";
 import {
   ASSIST_ROWS,
   loadGameSettings,
@@ -21,6 +22,7 @@ const SYNC_DEBOUNCE_MS = 400;
 
 export function useGameSettings() {
   const [settings, setSettings] = useState<GameSettings>(() => loadGameSettings());
+  const [language, setLanguage] = useState<Language>("en");
   const [hydrated, setHydrated] = useState(false);
   const skipNextRemoteSyncRef = useRef(true);
 
@@ -35,8 +37,9 @@ export function useGameSettings() {
           return;
         }
         const remoteSettings = settingsFromPreferences(remotePreferences);
+        setLanguage(remotePreferences.language);
         if (isDefaultSettings(remoteSettings) && !isDefaultSettings(localSettings)) {
-          await savePreferences(settingsToPreferences(localSettings));
+          await savePreferences(settingsToPreferences(localSettings, remotePreferences.language));
           if (cancelled) {
             return;
           }
@@ -76,12 +79,12 @@ export function useGameSettings() {
       return undefined;
     }
     const timeoutId = window.setTimeout(() => {
-      void savePreferences(settingsToPreferences(settings)).catch(() => {
+      void savePreferences(settingsToPreferences(settings, language)).catch(() => {
         // cache stays local; next change retries
       });
     }, SYNC_DEBOUNCE_MS);
     return () => window.clearTimeout(timeoutId);
-  }, [hydrated, settings]);
+  }, [hydrated, settings, language]);
 
   const setDifficulty = useCallback((difficulty: Difficulty) => {
     setSettings((current) => ({ ...current, difficulty }));

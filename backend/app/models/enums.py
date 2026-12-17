@@ -14,3 +14,10 @@ class PartyStatus(enum.StrEnum):
     waiting = "waiting"
     started = "started"
     cancelled = "cancelled"
+
+
+# ISO 639-1 codes: Belarusian is be and Ukrainian is uk, not the country codes by and ua.
+class Language(enum.StrEnum):
+    en = "en"
+    be = "be"
+    uk = "uk"

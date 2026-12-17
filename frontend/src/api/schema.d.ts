@@ -1070,6 +1070,11 @@ export interface components {
             /** Code */
             code: string;
         };
+        /**
+         * Language
+         * @enum {string}
+         */
+        Language: "en" | "be" | "uk";
         /** LessonProgressResponse */
         LessonProgressResponse: {
             /** Items */
@@ -1582,12 +1587,14 @@ export interface components {
             assists: components["schemas"]["GameAssistsPayload"];
             custom_assists: components["schemas"]["GameAssistsPayload"];
             difficulty: components["schemas"]["Difficulty"];
+            language: components["schemas"]["Language"];
         };
         /** UserPreferencesUpdateRequest */
         UserPreferencesUpdateRequest: {
             assists: components["schemas"]["GameAssistsPayload"];
             custom_assists: components["schemas"]["GameAssistsPayload"];
             difficulty: components["schemas"]["Difficulty"];
+            language: components["schemas"]["Language"];
         };
         /** UserStatsResponse */
         UserStatsResponse: {

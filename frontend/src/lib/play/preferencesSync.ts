@@ -1,4 +1,5 @@
 import type { Difficulty } from "@/api/types";
+import type { Language } from "@/lib/i18n/language";
 import type { GameAssists, GameSettings } from "@/lib/play/gameSettings";
 import { DEFAULT_ASSISTS, DEFAULT_GAME_SETTINGS } from "@/lib/play/gameSettings";
 
@@ -17,6 +18,7 @@ export type UserPreferences = {
   difficulty: Difficulty;
   assists: AssistsPayload;
   custom_assists: AssistsPayload;
+  language: Language;
 };
 
 export function assistsToPayload(assists: GameAssists): AssistsPayload {
@@ -44,12 +46,13 @@ export function assistsFromPayload(payload: AssistsPayload): GameAssists {
   };
 }
 
-export function settingsToPreferences(settings: GameSettings): UserPreferences {
+export function settingsToPreferences(settings: GameSettings, language: Language): UserPreferences {
   const assistsPayload = assistsToPayload(settings.assists);
   return {
     difficulty: settings.difficulty,
     assists: assistsPayload,
     custom_assists: assistsPayload,
+    language,
   };
 }
 

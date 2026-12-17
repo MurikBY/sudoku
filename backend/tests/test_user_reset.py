@@ -124,6 +124,7 @@ async def test_reset_play_data_clears_games_rating_party_keeps_prefs(
         "difficulty": "hard",
         "assists": FULL_ASSISTS,
         "custom_assists": FULL_ASSISTS,
+        "language": "uk",
     }
     put_prefs = await async_client.put(
         "/api/users/me/preferences",

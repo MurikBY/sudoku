@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import Difficulty
+from app.models.enums import Difficulty, Language
 from app.models.user import User
 from app.schemas.preferences import (
     GameAssistsPayload,
@@ -23,6 +23,7 @@ DEFAULT_PREFERENCES = UserPreferencesResponse(
     difficulty=Difficulty.medium,
     assists=DEFAULT_ASSISTS,
     custom_assists=DEFAULT_ASSISTS,
+    language=Language.en,
 )
 
 
@@ -42,6 +43,7 @@ async def update_user_preferences(
         difficulty=body.difficulty,
         assists=body.assists,
         custom_assists=body.custom_assists,
+        language=body.language,
     )
     user.preferences = preferences.model_dump(mode="json")
     await session.commit()

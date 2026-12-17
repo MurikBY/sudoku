@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
-from app.models.enums import Difficulty
+from app.models.enums import Difficulty, Language
 from app.schemas.strict_request import StrictRequest
 
 
@@ -21,9 +21,11 @@ class UserPreferencesResponse(BaseModel):
     difficulty: Difficulty
     assists: GameAssistsPayload
     custom_assists: GameAssistsPayload
+    language: Language
 
 
 class UserPreferencesUpdateRequest(StrictRequest):
     difficulty: Difficulty
     assists: GameAssistsPayload
     custom_assists: GameAssistsPayload
+    language: Language

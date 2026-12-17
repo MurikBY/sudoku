@@ -1,5 +1,9 @@
 import pytest
 from httpx import AsyncClient
+from pydantic import ValidationError
+
+from app.models.user import User
+from app.services.preferences_service import DEFAULT_PREFERENCES, preferences_from_user
 
 DEFAULT_ASSISTS = {
     "pencil": True,
@@ -35,6 +39,7 @@ async def test_get_preferences_returns_defaults(
     assert body["difficulty"] == "medium"
     assert body["assists"] == DEFAULT_ASSISTS
     assert body["custom_assists"] == DEFAULT_ASSISTS
+    assert body["language"] == "en"
 
 
 @pytest.mark.asyncio
@@ -46,6 +51,7 @@ async def test_put_preferences_persists(
         "difficulty": "hard",
         "assists": FULL_ASSISTS,
         "custom_assists": DEFAULT_ASSISTS,
+        "language": "be",
     }
     put_response = await async_client.put(
         "/api/users/me/preferences",
@@ -71,10 +77,43 @@ async def test_put_preferences_rejects_invalid_payload(
             "difficulty": "hard",
             "assists": {"pencil": True},
             "custom_assists": DEFAULT_ASSISTS,
+            "language": "en",
         },
         headers=auth_headers,
     )
     assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "language_field",
+    [{"language": "by"}, {"language": "ua"}, {"language": "ru"}, {"language": None}, {}],
+    ids=["by", "ua", "ru", "null", "missing"],
+)
+async def test_put_preferences_rejects_a_language_outside_en_be_uk(
+    async_client: AsyncClient,
+    auth_headers: dict[str, str],
+    language_field: dict[str, str | None],
+):
+    response = await async_client.put(
+        "/api/users/me/preferences",
+        json={
+            "difficulty": "hard",
+            "assists": DEFAULT_ASSISTS,
+            "custom_assists": DEFAULT_ASSISTS,
+            **language_field,
+        },
+        headers=auth_headers,
+    )
+    assert response.status_code == 422
+
+
+def test_stored_preferences_without_language_are_a_read_error():
+    stored = DEFAULT_PREFERENCES.model_dump(mode="json")
+    del stored["language"]
+
+    with pytest.raises(ValidationError, match="language"):
+        preferences_from_user(User(id=1, preferences=stored))
 
 
 @pytest.mark.asyncio

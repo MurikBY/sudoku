@@ -1387,6 +1387,15 @@
         "title": "JoinPartyRequest",
         "type": "object"
       },
+      "Language": {
+        "enum": [
+          "en",
+          "be",
+          "uk"
+        ],
+        "title": "Language",
+        "type": "string"
+      },
       "LessonProgressResponse": {
         "properties": {
           "items": {
@@ -2974,12 +2983,16 @@
           },
           "difficulty": {
             "$ref": "#/components/schemas/Difficulty"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
           }
         },
         "required": [
           "difficulty",
           "assists",
-          "custom_assists"
+          "custom_assists",
+          "language"
         ],
         "title": "UserPreferencesResponse",
         "type": "object"
@@ -2995,12 +3008,16 @@
           },
           "difficulty": {
             "$ref": "#/components/schemas/Difficulty"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
           }
         },
         "required": [
           "difficulty",
           "assists",
-          "custom_assists"
+          "custom_assists",
+          "language"
         ],
         "title": "UserPreferencesUpdateRequest",
         "type": "object"
