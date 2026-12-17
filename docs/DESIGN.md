@@ -93,6 +93,10 @@ Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx
 - My Stats puts its `Stats · Games` tabs where the title goes. A party name is the header's second row.
 - Guide and Learning put the language menu on the right: the flag and a down arrow, which open the list of languages.
 
+## Mixing colors
+
+Mix a color with `transparent`, `white`, or another near-neutral color in `srgb`. Chrome, which the Android Telegram app uses, treats a near-neutral color such as `--background` as having no hue when it mixes in `oklch`, then paints the result with hue 0, a pink: the dialog backdrop and the Home watermark glow turned pink that way. `oklch` stays for a mix of two saturated colors.
+
 ## Class names
 
 The stylesheets use `.gazette-*` together with the older prefixes `.home-*`, `.sudoku-*`, `.party-*`, and `.guide-preview-*`.

@@ -36,7 +36,7 @@ export function CompletionCard({
   const ratingMove = ratingMoveCopy(difficultyLabel, completion);
 
   return (
-    <article className="completion-card completion-card-enter space-y-5 border border-[color-mix(in_oklch,var(--rule)_40%,transparent)] px-5 py-6 text-center">
+    <article className="completion-card completion-card-enter space-y-5 border border-[color-mix(in_srgb,var(--rule)_40%,transparent)] px-5 py-6 text-center">
       <button type="button" className="completion-card-close" aria-label="Close" onClick={onClose}>
         <X className="size-4" strokeWidth={1.75} />
       </button>

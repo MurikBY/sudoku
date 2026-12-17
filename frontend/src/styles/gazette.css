@@ -117,13 +117,13 @@
   letter-spacing: 0.05em;
   text-align: center;
   text-transform: uppercase;
-  color: color-mix(in oklch, var(--ink) 70%, transparent);
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
 
 .np-hairline {
   margin: 0 0 0.35rem;
   border: 0;
-  border-top: 1px solid color-mix(in oklch, var(--rule) 50%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--rule) 50%, transparent);
 }
 
 .np-strap {
@@ -155,7 +155,7 @@
 
 .np-column {
   padding-right: 0.4rem;
-  border-right: 1px solid color-mix(in oklch, var(--rule) 32%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--rule) 32%, transparent);
   font-size: 0.44rem;
   line-height: 1.4;
   text-align: justify;
@@ -222,7 +222,7 @@
   display: flex;
   justify-content: space-between;
   gap: 0.35rem;
-  border-bottom: 1px dotted color-mix(in oklch, var(--rule) 30%, transparent);
+  border-bottom: 1px dotted color-mix(in srgb, var(--rule) 30%, transparent);
 }
 
 .np-italic {
@@ -233,17 +233,17 @@
   position: relative;
   margin-inline: auto;
   max-width: 24rem;
-  background: color-mix(in oklch, var(--card) 90%, transparent);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
   padding: 0.65rem 0.35rem 0.75rem;
   box-shadow: none;
   border: 0;
-  border-top: 1px solid color-mix(in oklch, var(--rule) 28%, transparent);
-  border-bottom: 1px solid color-mix(in oklch, var(--rule) 28%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--rule) 28%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 28%, transparent);
 }
 
 .page-plate {
   position: relative;
-  background: color-mix(in oklch, var(--background) 88%, transparent);
+  background: color-mix(in srgb, var(--background) 88%, transparent);
   padding: 0.35rem 0.25rem 0.75rem;
 }
 

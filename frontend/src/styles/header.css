@@ -87,6 +87,6 @@
 .gazette-header-rule {
   height: 3px;
   box-sizing: border-box;
-  border-top: 1px solid color-mix(in oklch, var(--rule) 45%, transparent);
-  border-bottom: 1px solid color-mix(in oklch, var(--rule) 45%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
 }

@@ -66,7 +66,7 @@ export function Layout({
             <div className="absolute right-3 top-1/2 z-10 -translate-y-1/2">{headerRight}</div>
           )}
         </div>
-        <div className="absolute inset-x-4 bottom-0 h-px bg-[color-mix(in_oklch,var(--rule)_35%,transparent)]" />
+        <div className="absolute inset-x-4 bottom-0 h-px bg-[color-mix(in_srgb,var(--rule)_35%,transparent)]" />
       </header>
 
       <main
@@ -85,7 +85,7 @@ export function Layout({
 
       {footer && (
         <div
-          className="fixed bottom-0 left-1/2 z-30 w-full max-w-lg -translate-x-1/2 border-t border-[color-mix(in_oklch,var(--rule)_40%,transparent)] bg-[var(--background)] px-4 pt-3"
+          className="fixed bottom-0 left-1/2 z-30 w-full max-w-lg -translate-x-1/2 border-t border-[color-mix(in_srgb,var(--rule)_40%,transparent)] bg-[var(--background)] px-4 pt-3"
           style={{ paddingBottom: "max(0.75rem, var(--safe-bottom))" }}
         >
           {footer}

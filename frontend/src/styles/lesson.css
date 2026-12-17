@@ -15,13 +15,13 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: color-mix(in oklch, var(--background) 62%, transparent);
+  background: color-mix(in srgb, var(--background) 62%, transparent);
 }
 
 .lesson-brief-card {
   width: min(100%, 22rem);
   padding: 1.15rem 1.1rem 1.05rem;
-  border: 1px solid color-mix(in oklch, var(--rule) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rule) 28%, transparent);
   background: var(--card);
   text-align: center;
 }
