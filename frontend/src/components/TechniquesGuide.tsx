@@ -5,7 +5,7 @@ import { fetchTaughtLessonSnapshot } from "@/api/games";
 import type { TaughtLessonSnapshot } from "@/api/types";
 import { TechniqueLessonBoard } from "@/components/TechniqueLessonBoard";
 import { formatApiErrorMessage } from "@/lib/api/apiError";
-import type { InfoGuideLang } from "@/content/infoGuideCopy";
+import type { Language } from "@/lib/i18n/language";
 import { renderTechniqueNameLinks } from "@/content/renderTechniqueNameLinks";
 import {
   techniqueArticle,
@@ -16,7 +16,7 @@ import {
 } from "@/content/techniquesGuideCopy";
 
 type TechniquesGuideProps = {
-  lang: InfoGuideLang;
+  lang: Language;
   articleId: TechniqueArticleId | null;
   progressByTechnique: Record<TechniqueArticleId, TechniqueProgressCounts> | null;
   onOpenArticle: (articleId: TechniqueArticleId) => void;
@@ -92,7 +92,7 @@ function TechniqueArticle({
   practiceBusy,
   practiceError,
 }: {
-  lang: InfoGuideLang;
+  lang: Language;
   article: TechniqueArticleCopy;
   onOpenLinkedArticle: (articleId: TechniqueArticleId) => void;
   onPracticeThis: (technique: TechniqueArticleId) => void;

@@ -1,5 +1,5 @@
 import type { CoachHint, CoachHouse, CoachTechnique } from "@/lib/play/coachHint";
-import type { InfoGuideLang } from "@/content/infoGuideCopy";
+import type { Language } from "@/lib/i18n/language";
 import { rowCol } from "@/lib/play/sudokuGrid";
 
 type LineKind = "row" | "column";
@@ -369,13 +369,13 @@ const BY: CoachHintStrings = {
   },
 };
 
-const COPY_BY_LANG: Record<InfoGuideLang, CoachHintStrings> = {
+const COPY_BY_LANG: Record<Language, CoachHintStrings> = {
   en: EN,
-  ua: UA,
-  by: BY,
+  uk: UA,
+  be: BY,
 };
 
-export function coachHintChrome(lang: InfoGuideLang): {
+export function coachHintChrome(lang: Language): {
   showMore: string;
   closeAriaLabel: string;
 } {
@@ -383,7 +383,7 @@ export function coachHintChrome(lang: InfoGuideLang): {
   return { showMore: copy.showMore, closeAriaLabel: copy.closeAriaLabel };
 }
 
-export function coachHintText(hint: CoachHint, level: 1 | 2 | 3, lang: InfoGuideLang): string {
+export function coachHintText(hint: CoachHint, level: 1 | 2 | 3, lang: Language): string {
   return dropTrailingPeriodIfSingleSentence(coachHintCopy(hint, level, COPY_BY_LANG[lang]));
 }
 

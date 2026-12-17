@@ -6,10 +6,10 @@ import { PlayErrorNotice } from "@/components/PlayErrorNotice";
 import { PlayMasthead } from "@/components/PlayMasthead";
 import { usePlayPageState } from "@/hooks/usePlayPageState";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
+import { useUiText } from "@/hooks/useUiText";
 import type { Game } from "@/api/types";
 import type { GameAssists } from "@/lib/play/gameSettings";
 import type { PlayMode } from "@/lib/play/playMode";
-import { loadInfoGuideLang } from "@/content/infoGuideCopy";
 
 type PlayPageProps = {
   initialGame: Game;
@@ -117,6 +117,7 @@ type PlayBoardStageProps = {
 
 function PlayBoardStage({ play, assists, isPaused, mode }: PlayBoardStageProps) {
   const { board, session, lessonCards } = play;
+  const { language } = useUiText();
   const technique = board.game.lesson_technique ?? null;
   return (
     <div className="gazette-play-board" onPointerDown={session.handleBoardBackgroundPointerDown}>
@@ -137,7 +138,7 @@ function PlayBoardStage({ play, assists, isPaused, mode }: PlayBoardStageProps) 
         isPlaying={play.isPlaying}
         selectedIndex={board.selectedIndex}
         mode={mode}
-        lang={loadInfoGuideLang()}
+        lang={language}
         flashes={play.flashes}
       />
     </div>

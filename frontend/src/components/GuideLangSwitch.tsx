@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
-import { INFO_GUIDE_LANGS, type InfoGuideLang } from "@/content/infoGuideCopy";
+import { LANGUAGE_BADGE, LANGUAGES, type Language } from "@/lib/i18n/language";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { cn } from "@/lib/classNames";
 
@@ -35,11 +35,11 @@ function FlagBy({ className }: { className?: string }) {
   );
 }
 
-function LangFlag({ lang, className }: { lang: InfoGuideLang; className?: string }) {
-  if (lang === "ua") {
+function LangFlag({ lang, className }: { lang: Language; className?: string }) {
+  if (lang === "uk") {
     return <FlagUa className={className} />;
   }
-  if (lang === "by") {
+  if (lang === "be") {
     return <FlagBy className={className} />;
   }
   return <FlagUk className={className} />;
@@ -49,8 +49,8 @@ export function GuideLangSwitch({
   lang,
   onLangChange,
 }: {
-  lang: InfoGuideLang;
-  onLangChange: (lang: InfoGuideLang) => void;
+  lang: Language;
+  onLangChange: (lang: Language) => void;
 }) {
   const [open, setOpen] = useState(false);
   useTelegramBack(open ? () => setOpen(false) : null);
@@ -60,7 +60,7 @@ export function GuideLangSwitch({
       <button
         type="button"
         className="gazette-header-action gazette-lang-menu-button"
-        aria-label={`Guide language: ${langLabel(lang)}`}
+        aria-label={`Guide language: ${LANGUAGE_BADGE[lang]}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
@@ -82,17 +82,9 @@ export function GuideLangSwitch({
   );
 }
 
-function langLabel(lang: InfoGuideLang): string {
-  const option = INFO_GUIDE_LANGS.find((item) => item.code === lang);
-  if (option === undefined) {
-    throw new Error(`unknown guide language: ${lang}`);
-  }
-  return option.label;
-}
-
 type LangMenuListProps = {
-  lang: InfoGuideLang;
-  onChoose: (lang: InfoGuideLang) => void;
+  lang: Language;
+  onChoose: (lang: Language) => void;
   onDismiss: () => void;
 };
 
@@ -107,20 +99,20 @@ function LangMenuList({ lang, onChoose, onDismiss }: LangMenuListProps) {
         onClick={onDismiss}
       />
       <ul className="gazette-lang-menu-list" role="menu" aria-label="Guide language">
-        {INFO_GUIDE_LANGS.map((option) => (
-          <li key={option.code} role="none">
+        {LANGUAGES.map((option) => (
+          <li key={option} role="none">
             <button
               type="button"
               role="menuitemradio"
-              aria-checked={option.code === lang}
+              aria-checked={option === lang}
               className={cn(
                 "gazette-lang-menu-item",
-                option.code === lang && "gazette-lang-menu-item-active",
+                option === lang && "gazette-lang-menu-item-active",
               )}
-              onClick={() => onChoose(option.code)}
+              onClick={() => onChoose(option)}
             >
-              <LangFlag lang={option.code} className="gazette-guide-flag" />
-              <span>{option.label}</span>
+              <LangFlag lang={option} className="gazette-guide-flag" />
+              <span>{LANGUAGE_BADGE[option]}</span>
             </button>
           </li>
         ))}

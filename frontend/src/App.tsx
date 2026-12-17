@@ -1,6 +1,7 @@
 import { Suspense, useCallback, useReducer } from "react";
 
 import { ActiveScreen } from "@/AppScreens";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import { Layout } from "@/components/Layout";
 import { useGameSettings } from "@/hooks/useGameSettings";
 import { usePlaySession } from "@/hooks/usePlaySession";
@@ -50,8 +51,10 @@ function TelegramApp() {
   }, [loadStats]);
 
   return (
-    <Suspense fallback={<SecondaryScreenFallback onBack={session.leave.home} />}>
-      <ActiveScreen screen={screen} app={{ dispatch, settings, stats, session, openStats }} />
-    </Suspense>
+    <LanguageProvider language={settings.language} setLanguage={settings.setLanguage}>
+      <Suspense fallback={<SecondaryScreenFallback onBack={session.leave.home} />}>
+        <ActiveScreen screen={screen} app={{ dispatch, settings, stats, session, openStats }} />
+      </Suspense>
+    </LanguageProvider>
   );
 }

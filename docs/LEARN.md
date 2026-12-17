@@ -1,6 +1,6 @@
 # Learn
 
-Learn is the technique curriculum inside the Mini App. The sections, the articles, and practice are written in the same language as the Guide: English, Ukrainian, or Belarusian (`sudoku.infoGuide.lang` is `en`, `ua`, or `by`). The names of the solving techniques stay English.
+Learn is the technique curriculum inside the Mini App. The sections, the articles, and practice are written in the language the player picks in Settings: English, Belarusian, or Ukrainian (`language` in `users.preferences` is `en`, `be`, or `uk`). The names of the solving techniques stay English.
 
 ## Index
 

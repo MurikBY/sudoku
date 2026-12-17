@@ -1,4 +1,4 @@
-export type InfoGuideLang = "en" | "ua" | "by";
+import type { Language } from "@/lib/i18n/language";
 
 export type GuideRubricId = "difficulty" | "assists" | "friends" | "questions";
 
@@ -58,33 +58,6 @@ export type InfoGuideCopy = {
   };
 };
 
-export const INFO_GUIDE_LANGS: {
-  code: InfoGuideLang;
-  label: string;
-}[] = [
-  { code: "en", label: "EN" },
-  { code: "by", label: "BY" },
-  { code: "ua", label: "UA" },
-];
-
-const STORAGE_KEY = "sudoku.infoGuide.lang";
-
-export function loadInfoGuideLang(): InfoGuideLang {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw === "en" || raw === "ua" || raw === "by") {
-      return raw;
-    }
-  } catch {
-    // localStorage may be unavailable
-  }
-  return "en";
-}
-
-export function saveInfoGuideLang(lang: InfoGuideLang): void {
-  localStorage.setItem(STORAGE_KEY, lang);
-}
-
 const ASSIST_LABELS = {
   highlightPeers: "Highlight row / column / box",
   highlightSameDigit: "Highlight same digit",
@@ -95,7 +68,7 @@ const ASSIST_LABELS = {
   stickyDigit: "Long-press to lock digit",
 } as const;
 
-const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
+const COPY_BY_LANG: Record<Language, InfoGuideCopy> = {
   en: {
     title: "Guide",
     tocIntro: "Pick a topic below to open its guide page.",
@@ -228,7 +201,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
       ],
     },
   },
-  ua: {
+  uk: {
     title: "Довідка",
     tocIntro: "Оберіть тему нижче, щоб відкрити її сторінку.",
     toc: [
@@ -359,7 +332,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
       ],
     },
   },
-  by: {
+  be: {
     title: "Даведка",
     tocIntro: "Абярыце тэму ніжэй, каб адкрыць яе старонку.",
     toc: [
@@ -492,6 +465,6 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
   },
 };
 
-export function infoGuideCopy(lang: InfoGuideLang): InfoGuideCopy {
+export function infoGuideCopy(lang: Language): InfoGuideCopy {
   return COPY_BY_LANG[lang];
 }

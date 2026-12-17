@@ -37,7 +37,7 @@ describe("GuideLangSwitch", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guide language: EN" }));
     fireEvent.click(screen.getByRole("menuitemradio", { name: "UA" }));
 
-    expect(onLangChange).toHaveBeenCalledWith("ua");
+    expect(onLangChange).toHaveBeenCalledWith("uk");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     await flushArrowSync();
   });

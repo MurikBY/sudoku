@@ -34,6 +34,7 @@ function renderPartyLink(onGoHome: () => void, onPartyDetailClosed: () => void) 
       onPartyDetailClosed={onPartyDetailClosed}
       onOpenReview={vi.fn()}
     />,
+    "en",
   );
 }
 

@@ -1,10 +1,10 @@
 import { TriangleAlert, X } from "lucide-react";
 
 import { coachHintChrome } from "@/content/coachHintCopy";
-import type { InfoGuideLang } from "@/content/infoGuideCopy";
+import type { Language } from "@/lib/i18n/language";
 
 type CoachHintCardProps = {
-  lang: InfoGuideLang;
+  lang: Language;
   text: string;
   warn: boolean;
   canStrengthen: boolean;

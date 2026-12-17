@@ -129,6 +129,7 @@ describe("HomePage", () => {
         />
         <PartyLobbyModal lobby={{ open: false } as PlaySessionLobby} />
       </>,
+      "en",
     );
     await flushArrowSync();
 
@@ -139,7 +140,7 @@ describe("HomePage", () => {
     installFakeBackButton();
     vi.mocked(createGame).mockRejectedValue(apiErrorFromStatus(503, "pool_empty", NO_PUZZLES));
     const dispatch = vi.fn();
-    renderWithQueryClient(<HomeWithSession playLockedByOther={false} dispatch={dispatch} />);
+    renderWithQueryClient(<HomeWithSession playLockedByOther={false} dispatch={dispatch} />, "en");
 
     const dialog = await openNewGame();
     fireEvent.click(screen.getByRole("button", { name: "Start game" }));
@@ -155,6 +156,7 @@ describe("HomePage", () => {
     const dispatch = vi.fn();
     const view = renderWithQueryClient(
       <HomeWithSession playLockedByOther={false} dispatch={dispatch} />,
+      "en",
     );
     await openNewGame();
 
@@ -179,6 +181,7 @@ describe("HomePage", () => {
         dispatch={dispatch}
         acquireLock={() => lock.promise}
       />,
+      "en",
     );
 
     const dialog = await openNewGame();
@@ -204,6 +207,7 @@ describe("HomePage", () => {
     const dispatch = vi.fn();
     const view = renderWithQueryClient(
       <HomeWithSession playLockedByOther={false} dispatch={dispatch} />,
+      "en",
     );
     await openNewGame();
     fireEvent.click(screen.getByRole("button", { name: "Start game" }));
@@ -221,7 +225,7 @@ describe("HomePage", () => {
     vi.mocked(createGame).mockRejectedValue(
       apiErrorFromStatus(409, "play_locked", "Another device is playing on this account."),
     );
-    renderWithQueryClient(<HomeLosingTheGameOnCreate dispatch={vi.fn()} />);
+    renderWithQueryClient(<HomeLosingTheGameOnCreate dispatch={vi.fn()} />, "en");
 
     await openNewGame();
     fireEvent.click(screen.getByRole("button", { name: "Start game" }));

@@ -9,6 +9,7 @@ import { initTelegramBackButton } from "@/lib/telegram/backButton";
 import { ensureFreshBuild } from "@/lib/telegram/ensureFreshBuild";
 import { isTelegramWebApp } from "@/lib/telegram/isTelegramWebApp";
 import { applyStoredAppearance } from "@/lib/appearance/appearance";
+import { firstFrameLanguage } from "@/lib/i18n/languageCache";
 import { disableTelegramVerticalSwipes } from "@/lib/telegram/disableTelegramVerticalSwipes";
 import { lockPortraitOrientation } from "@/lib/telegram/lockPortraitOrientation";
 import { syncAppViewportHeight } from "@/lib/telegram/syncAppViewportHeight";
@@ -49,6 +50,7 @@ function mountRoot(tree: ReactNode) {
 
 void ensureFreshBuild()
   .then(() => {
+    document.documentElement.lang = firstFrameLanguage();
     mountRoot(
       <AppErrorBoundary>
         <App />

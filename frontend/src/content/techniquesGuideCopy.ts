@@ -1,4 +1,4 @@
-import type { InfoGuideLang } from "@/content/infoGuideCopy";
+import { LANGUAGES, type Language } from "@/lib/i18n/language";
 
 export type TechniqueArticleId =
   | "pencil"
@@ -64,7 +64,7 @@ export const TECHNIQUE_EN_NAMES: readonly { id: TechniqueArticleId; name: string
   { id: "x_wing", name: "X-Wing" },
 ];
 
-const COPY_BY_LANG: Record<InfoGuideLang, TechniquesGuideCopy> = {
+const COPY_BY_LANG: Record<Language, TechniquesGuideCopy> = {
   en: {
     indexIntro:
       "Choose a technique to see how it works on a real grid. We invite you to learn the theory and examples, then practice on special puzzles where the next move is the technique you are studying.",
@@ -247,7 +247,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, TechniquesGuideCopy> = {
       },
     ],
   },
-  ua: {
+  uk: {
     indexIntro:
       "Оберіть техніку, щоб побачити, як вона працює на сітці. Ми пропонуємо вивчити теорію та приклади застосування, а потім потренуватися на спеціальних пазлах, де наступний хід – це техніка, яку ви вивчаєте.",
     practiceThis: "Practice this",
@@ -432,7 +432,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, TechniquesGuideCopy> = {
       },
     ],
   },
-  by: {
+  be: {
     indexIntro:
       "Абярыце тэхніку, каб убачыць, як яна працуе на сетцы. Мы прапануем вывучыць тэорыю і прыклады выкарыстання, а потым патрэніравацца на спецыяльных пазлах, дзе наступны ход – гэта тэхніка, якую вы вывучаеце.",
     practiceThis: "Practice this",
@@ -619,7 +619,7 @@ const COPY_BY_LANG: Record<InfoGuideLang, TechniquesGuideCopy> = {
   },
 };
 
-for (const lang of ["en", "ua", "by"] as const) {
+for (const lang of LANGUAGES) {
   const articleIds = COPY_BY_LANG[lang].articles.map((article) => article.id);
   if (
     articleIds.length !== TECHNIQUE_ARTICLE_ORDER.length ||
@@ -635,7 +635,7 @@ for (const lang of ["en", "ua", "by"] as const) {
 }
 
 export function lessonStartBrief(
-  lang: InfoGuideLang,
+  lang: Language,
   articleId: TechniqueArticleId,
 ): { title: string; body: string; gotIt: string } {
   const copy = techniquesGuideCopy(lang);
@@ -647,12 +647,12 @@ export function lessonStartBrief(
   };
 }
 
-export function techniquesGuideCopy(lang: InfoGuideLang): TechniquesGuideCopy {
+export function techniquesGuideCopy(lang: Language): TechniquesGuideCopy {
   return COPY_BY_LANG[lang];
 }
 
 export function techniqueArticle(
-  lang: InfoGuideLang,
+  lang: Language,
   articleId: TechniqueArticleId,
 ): TechniqueArticleCopy {
   const article = COPY_BY_LANG[lang].articles.find((item) => item.id === articleId);

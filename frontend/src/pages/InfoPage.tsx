@@ -1,17 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { GuideRubric } from "@/components/InfoGuideRubrics";
 import { GuideLangSwitch } from "@/components/GuideLangSwitch";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
-import {
-  infoGuideCopy,
-  loadInfoGuideLang,
-  saveInfoGuideLang,
-  type GuideRubricId,
-  type InfoGuideCopy,
-  type InfoGuideLang,
-} from "@/content/infoGuideCopy";
+import { useUiText } from "@/hooks/useUiText";
+import { infoGuideCopy, type GuideRubricId, type InfoGuideCopy } from "@/content/infoGuideCopy";
 import { cn } from "@/lib/classNames";
 
 type InfoPageProps = {
@@ -22,21 +16,17 @@ type InfoPageProps = {
 };
 
 export function InfoPage({ onBack, rubricId, onRubricIdChange, onOpenLearn }: InfoPageProps) {
-  const [lang, setLang] = useState<InfoGuideLang>(() => loadInfoGuideLang());
+  const { language, setLanguage } = useUiText();
   const [assistIndex, setAssistIndex] = useState(0);
   const [paneKey, setPaneKey] = useState(0);
-  const assistResetKey = `${rubricId ?? "index"}:${lang}`;
+  const assistResetKey = `${rubricId ?? "index"}:${language}`;
   const [assistResetSeen, setAssistResetSeen] = useState(assistResetKey);
   if (assistResetKey !== assistResetSeen) {
     setAssistResetSeen(assistResetKey);
     setAssistIndex(0);
   }
   const visibleAssistIndex = assistResetKey === assistResetSeen ? assistIndex : 0;
-  const copy = infoGuideCopy(lang);
-
-  useEffect(() => {
-    saveInfoGuideLang(lang);
-  }, [lang]);
+  const copy = infoGuideCopy(language);
 
   function showRubric(id: GuideRubricId | null) {
     onRubricIdChange(id);
@@ -58,7 +48,7 @@ export function InfoPage({ onBack, rubricId, onRubricIdChange, onOpenLearn }: In
     <div className="gazette-home">
       <ScreenHeader
         title={activeToc === undefined ? copy.title : activeToc.title}
-        right={<GuideLangSwitch lang={lang} onLangChange={setLang} />}
+        right={<GuideLangSwitch lang={language} onLangChange={setLanguage} />}
       />
 
       <div

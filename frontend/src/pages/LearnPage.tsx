@@ -1,12 +1,10 @@
-import { useEffect, useState } from "react";
-
 import { GuideLangSwitch } from "@/components/GuideLangSwitch";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { TechniquesGuide } from "@/components/TechniquesGuide";
 import { useLearnNavigation } from "@/hooks/useLearnNavigation";
 import { useLearnProgress } from "@/hooks/useLearnProgress";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
-import { loadInfoGuideLang, saveInfoGuideLang, type InfoGuideLang } from "@/content/infoGuideCopy";
+import { useUiText } from "@/hooks/useUiText";
 import { techniqueArticle, type TechniqueArticleId } from "@/content/techniquesGuideCopy";
 
 type LearnPageProps = {
@@ -26,22 +24,18 @@ export function LearnPage({
   practiceBusy,
   practiceError,
 }: LearnPageProps) {
-  const [lang, setLang] = useState<InfoGuideLang>(() => loadInfoGuideLang());
+  const { language, setLanguage } = useUiText();
   const navigation = useLearnNavigation({ articleId, onArticleIdChange });
   const { progressError, progressByTechnique } = useLearnProgress(articleId);
   useTelegramBack(articleId === null ? onBackFromList : navigation.goBack);
 
-  useEffect(() => {
-    saveInfoGuideLang(lang);
-  }, [lang]);
-
-  const article = articleId === null ? null : techniqueArticle(lang, articleId);
+  const article = articleId === null ? null : techniqueArticle(language, articleId);
 
   return (
     <div className="gazette-home">
       <ScreenHeader
         title={article === null ? "Learning" : article.name}
-        right={<GuideLangSwitch lang={lang} onLangChange={setLang} />}
+        right={<GuideLangSwitch lang={language} onLangChange={setLanguage} />}
       />
       <div
         className={
@@ -59,7 +53,7 @@ export function LearnPage({
             )}
             {(articleId !== null || progressByTechnique !== null) && (
               <TechniquesGuide
-                lang={lang}
+                lang={language}
                 articleId={articleId}
                 progressByTechnique={progressByTechnique}
                 onOpenArticle={navigation.openArticle}

@@ -11,7 +11,7 @@ import {
 } from "@/components/PlayBoardSlots";
 import type { GameAssists } from "@/lib/play/gameSettings";
 import type { PlayMode } from "@/lib/play/playMode";
-import type { InfoGuideLang } from "@/content/infoGuideCopy";
+import type { Language } from "@/lib/i18n/language";
 
 type PlayBoardProps = {
   game: Game;
@@ -22,7 +22,7 @@ type PlayBoardProps = {
   isPlaying: boolean;
   selectedIndex: number | null;
   mode: PlayMode;
-  lang: InfoGuideLang;
+  lang: Language;
   flashes: BoardFlashes;
 };
 

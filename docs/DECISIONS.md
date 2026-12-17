@@ -114,6 +114,20 @@ Migration `018` creates `rating_counter_archive` and seeds one row per difficult
 
 **Rejected: fullscreen mode.** It changes the layout of every screen, with content under the status bar and Telegram's overlay controls, and it does not handle the back gesture by itself. It is a change of its own, not part of this one.
 
+## Interface language
+
+**Decision.** The whole Mini App and the bot's messages to players come in English, Belarusian, or Ukrainian, one language per player, picked in Settings. It is `language` in `users.preferences`: `en`, `be`, or `uk`, ISO 639-1 codes, while the screen shows the badges EN, BY, and UA. Everyone starts in English. The Mini App keeps a copy in `localStorage` (`sudoku.language`) only to draw the first frame before `GET /api/users/me/preferences` answers; the server's answer wins. A language picked earlier with the Guide flag (`sudoku.infoGuide.lang`) moves to the server once, and only over the server's English. The texts are our own dictionaries in `frontend/src/content/uiText/`: `en.ts` defines the keys, and the type checker makes `be.ts` and `uk.ts` have each one. A template is a whole sentence with named places, and `fillTemplate` throws when a place has no value or a value has no place.
+
+**Why.** The bot writes to players outside the Mini App, so it must read the language from the server. A copy on the device alone, as the Guide flag kept it, would leave the bot in English and start every new device in English.
+
+**Trade-off.** The server cannot tell English left as the default from English picked on purpose, so a Guide language on an old device replaces an English choice made on another device. A new language is a new dictionary file, the bot's texts, and calendar tables. During a deploy, a client that is still old sends `PUT` without `language` and gets 422 until it reloads.
+
+**Rejected: Telegram's `language_code`.** It is the language of the player's Telegram, often none of the three, and it would choose for the player. Everyone starts in English until they pick.
+
+**Rejected: an i18n library (i18next, react-intl).** A dependency for what three tables and one template function do. Plural forms are not needed: the texts are written without counted nouns.
+
+**Rejected: `Intl` for day and month names.** Belarusian locale data in the iOS WebKit that Telegram uses is not verified. Tables of our own give the same result everywhere and are tested.
+
 ## What would change at 100,000 users
 
 `games` is indexed on `user_id`, `party_id`, `share_code`, `is_analysis`, `is_lesson`, and `analysis_source_game_id`. `party_members` is indexed on `user_id` and `game_id` beside its `(party_id, user_id)` key. There is no index on `difficulty` or `status`. A partial index for the rating reads must use the `IS FALSE` form of `SCORED_GAME` in its predicate: PostgreSQL 16 does not match `NOT is_analysis` to the queries.

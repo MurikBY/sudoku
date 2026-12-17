@@ -12,7 +12,7 @@ import {
   coachOutlineCells,
 } from "@/content/coachHintCopy";
 import type { GameAssists } from "@/lib/play/gameSettings";
-import type { InfoGuideLang } from "@/content/infoGuideCopy";
+import type { Language } from "@/lib/i18n/language";
 
 const GRID_HOUSE_CONFLICT_INDICES: ReadonlySet<number> = new Set();
 
@@ -92,7 +92,7 @@ type PlayBoardPadProps = {
   assists: GameAssists;
   session: PlayBoardSession;
   isPlaying: boolean;
-  lang: InfoGuideLang;
+  lang: Language;
   onPointerDown: BoardPointerDown;
 };
 

@@ -1,4 +1,4 @@
-import { loadInfoGuideLang } from "@/content/infoGuideCopy";
+import { useUiText } from "@/hooks/useUiText";
 import { lessonArticleId } from "@/lib/play/lessonArticleId";
 import type { PlayMode } from "@/lib/play/playMode";
 import { lessonStartBrief, techniqueArticle } from "@/content/techniquesGuideCopy";
@@ -10,10 +10,11 @@ function LessonBriefCard({
   technique: string | null;
   onDismiss: () => void;
 }) {
+  const { language } = useUiText();
   if (technique === null) {
     throw new Error("lesson game missing lesson_technique");
   }
-  const brief = lessonStartBrief(loadInfoGuideLang(), lessonArticleId(technique));
+  const brief = lessonStartBrief(language, lessonArticleId(technique));
   return (
     <div
       className="lesson-brief-overlay"

@@ -17,6 +17,7 @@ Backend layers: `api/` (routers, HTTP only) → `services/` (business logic) →
 
 - Write short, single-purpose functions; extract reusable logic into helpers. Split files by responsibility: state apart from rendering, one feature per file. Lint enforces the length: ruff `max-statements` 25, and ESLint `max-lines-per-function` 80 without blank lines and comments. Tests and applied migrations are exempt.
 - No silent fallbacks when reading data. Missing or invalid values raise.
+- Interface text comes from the dictionaries in `frontend/src/content/uiText/`: `en.ts` defines the keys, and `be.ts` and `uk.ts` have each one. Components read it with `useUiText()`; `lib/` modules return a `UiTextKey` or take the language as an argument. A template is a whole sentence with named `{places}`, never glued from pieces.
 - Config comes from environment variables and is validated at startup in `app/config.py`. Secrets live in `.env` only; `.env.example` is committed.
 - Every schema change is an Alembic migration. Never edit an applied migration. `tests/test_schema_matches_models.py` fails when the migrated schema and the models disagree.
 - Tests create their own database engine; never use the process-global engine in tests.
