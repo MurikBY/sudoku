@@ -260,7 +260,7 @@
   color: var(--muted-foreground);
 }
 
-.gazette-assists-appearance {
+.gazette-assists-choice {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -268,11 +268,11 @@
   width: 100%;
 }
 
-.gazette-assists-appearance .home-difficulty-row {
+.gazette-assists-choice .home-difficulty-row {
   margin-top: 0;
 }
 
-.gazette-assists-appearance-kicker {
+.gazette-assists-choice-kicker {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 0.875rem;
@@ -280,6 +280,19 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted-foreground);
+}
+
+.gazette-language-choice {
+  display: inline-flex;
+  align-items: center;
+}
+
+.gazette-language-flag {
+  width: 1.25rem;
+  height: 0.8125rem;
+  flex: 0 0 auto;
+  margin-right: 0.3125rem;
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--rule) 45%, transparent);
 }
 
 .home-difficulty-row {

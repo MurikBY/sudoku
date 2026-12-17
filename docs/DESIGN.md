@@ -55,14 +55,14 @@ Font sizes come from the `--type-*` tokens in `tokens.css`, one per role:
 | `--type-heading` | `1.25rem` | Guide topics, the lesson card title |
 | `--type-lead` | `1rem` | List rows, inputs, uppercase section headings, the main Game Review button |
 | `--type-body` | `0.9rem` | Body text |
-| `--type-small` | `0.8125rem` | Secondary text, uppercase text buttons, difficulty and appearance choices |
+| `--type-small` | `0.8125rem` | Secondary text, uppercase text buttons, difficulty, language, and appearance choices |
 | `--type-label` | `0.75rem` | Uppercase labels, the smallest text |
 
 - Section headings in Guide and Rating are uppercase, bold, `--type-lead`, tracked `0.12em`.
-- Difficulty and appearance choices are uppercase and bold, tracked `0.1em`; the chosen one is red and underlined.
+- Difficulty, language, and appearance choices are uppercase and bold, tracked `0.1em`; the chosen one is red and underlined.
 - An input is at least `1rem`: iOS zooms the page when a smaller field takes focus.
-- Outside the scale: the board, the number pad, the Rating rows, the coach card text, the newspaper backdrop, the Guide setting names and the `Appearance` label (`0.875rem`), the Learning technique rows (`1.0625rem`), and the Home menu and `Continue last game`, which follow the screen height.
-- Not moved onto the scale yet: the error lines in Stats and Games, the back link of party results, the Games pager, the language menu, the lesson confirmation, and `Solved!` after an analysis or a lesson.
+- Outside the scale: the board, the number pad, the Rating rows, the coach card text, the newspaper backdrop, the Guide setting names and the `Language` and `Appearance` labels (`0.875rem`), the Learning technique rows (`1.0625rem`), and the Home menu and `Continue last game`, which follow the screen height.
+- Not moved onto the scale yet: the error lines in Stats and Games, the back link of party results, the Games pager, the lesson confirmation, and `Solved!` after an analysis or a lesson.
 
 ## Radius
 
@@ -91,7 +91,14 @@ Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx
 - A side action is `.gazette-header-action`: uppercase, `--type-body`, semibold, muted, at least 44×44px.
 - A game has no big title: its level is `.gazette-header-label`, set like a side action but in ink, on the left. In a party game `Lobby` takes the left, so the level sits in the middle. A lesson and an analysis keep a title.
 - My Stats puts its `Stats · Games` tabs where the title goes. A party name is the header's second row.
-- Guide and Learning put the language menu on the right: the flag and a down arrow, which open the list of languages.
+- Guide and Learning have no side action: the language is picked in Settings.
+
+## Settings
+
+Settings is one centered column: `Language`, `Appearance`, the intro, the assist toggles, the link to the Guide, and the credit.
+
+- `Language` and `Appearance` are uppercase labels over a row of choices set like the difficulty choices: `EN • BY • UA` and `light • auto • dark`. The chosen one is `aria-pressed`.
+- Each language choice starts with its flag, `1.25rem` by `0.8125rem` with a hairline edge. Its `aria-label` names the language in its own words, such as `Language: Беларуская`.
 
 ## Mixing colors
 

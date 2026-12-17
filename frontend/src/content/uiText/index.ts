@@ -13,3 +13,8 @@ const UI_TEXT: Record<Language, Record<UiTextKey, string>> = {
 export function uiText(language: Language, key: UiTextKey, params: TemplateParams = {}): string {
   return fillTemplate(UI_TEXT[language][key], params);
 }
+
+// renderTemplate needs the template itself, with its places still open.
+export function uiTemplate(language: Language, key: UiTextKey): string {
+  return UI_TEXT[language][key];
+}

@@ -1,4 +1,5 @@
 import type { Difficulty } from "@/api/types";
+import type { UiTextKey } from "@/content/uiText/en";
 
 export type GameAssists = {
   highlightPeers: boolean;
@@ -32,14 +33,16 @@ export const DEFAULT_GAME_SETTINGS: GameSettings = {
   assists: { ...DEFAULT_ASSISTS },
 };
 
-export const ASSIST_ROWS: { key: AssistKey; label: string }[] = [
-  { key: "highlightPeers", label: "Highlight row / column / box" },
-  { key: "highlightSameDigit", label: "Highlight same digit" },
-  { key: "mistakeFeedback", label: "Highlight mistakes" },
-  { key: "dimCompletedDigits", label: "Dim completed digits" },
-  { key: "unitCompleteAnimation", label: "Flash completed r/c/b" },
-  { key: "autoClearNotes", label: "Auto-clear notes" },
-  { key: "stickyDigit", label: "Long-press to lock digit" },
+export type AssistRow = { key: AssistKey; labelKey: UiTextKey };
+
+export const ASSIST_ROWS: AssistRow[] = [
+  { key: "highlightPeers", labelKey: "assist.peers" },
+  { key: "highlightSameDigit", labelKey: "assist.same" },
+  { key: "mistakeFeedback", labelKey: "assist.mistakes" },
+  { key: "dimCompletedDigits", labelKey: "assist.dim" },
+  { key: "unitCompleteAnimation", labelKey: "assist.flash" },
+  { key: "autoClearNotes", labelKey: "assist.autoclear" },
+  { key: "stickyDigit", labelKey: "assist.sticky" },
 ];
 
 const STORAGE_KEY = "sudoku.gameSettings.v3";

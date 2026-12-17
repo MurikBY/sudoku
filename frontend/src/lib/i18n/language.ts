@@ -12,3 +12,10 @@ export const LANGUAGE_BADGE: Record<Language, string> = {
 export function isLanguage(value: unknown): value is Language {
   return value === "en" || value === "be" || value === "uk";
 }
+
+// Each language is named in its own words, whatever the interface language is.
+export const LANGUAGE_NATIVE_NAME: Record<Language, string> = {
+  en: "English",
+  be: "Беларуская",
+  uk: "Українська",
+};

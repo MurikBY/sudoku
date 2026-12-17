@@ -1,11 +1,13 @@
 import { AppearancePicker, AssistToggleList, AssistsFooter } from "@/components/AssistsSections";
+import { LanguagePicker } from "@/components/LanguagePicker";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
-import type { AssistKey, GameAssists } from "@/lib/play/gameSettings";
+import { useUiText } from "@/hooks/useUiText";
+import type { AssistKey, AssistRow, GameAssists } from "@/lib/play/gameSettings";
 
 type AssistsPageProps = {
   assists: GameAssists;
-  assistRows: { key: AssistKey; label: string }[];
+  assistRows: AssistRow[];
   onAssistToggle: (key: AssistKey) => void;
   onOpenGuideAssists: () => void;
   onGoHome: () => void;
@@ -18,18 +20,17 @@ export function AssistsPage({
   onOpenGuideAssists,
   onGoHome,
 }: AssistsPageProps) {
+  const { t } = useUiText();
   useTelegramBack(onGoHome);
   return (
     <div className="gazette-home">
-      <ScreenHeader title="Settings" />
+      <ScreenHeader title={t("settings.title")} />
 
       <div className="gazette-stats-ledger gazette-guide-ledger gazette-guide-ledger-toc gazette-assists-page">
         <section className="gazette-home-module gazette-home-module-settings">
+          <LanguagePicker />
           <AppearancePicker />
-          <p className="gazette-assists-intro">
-            These options change how the board helps you while you solve – turn each one on or off
-            to match how you like to play.
-          </p>
+          <p className="gazette-assists-intro">{t("settings.intro")}</p>
           <AssistToggleList
             assists={assists}
             assistRows={assistRows}

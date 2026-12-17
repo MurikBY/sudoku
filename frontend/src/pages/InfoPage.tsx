@@ -1,7 +1,6 @@
 import { useState } from "react";
 
 import { GuideRubric } from "@/components/InfoGuideRubrics";
-import { GuideLangSwitch } from "@/components/GuideLangSwitch";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { useUiText } from "@/hooks/useUiText";
@@ -16,7 +15,7 @@ type InfoPageProps = {
 };
 
 export function InfoPage({ onBack, rubricId, onRubricIdChange, onOpenLearn }: InfoPageProps) {
-  const { language, setLanguage } = useUiText();
+  const { language } = useUiText();
   const [assistIndex, setAssistIndex] = useState(0);
   const [paneKey, setPaneKey] = useState(0);
   const assistResetKey = `${rubricId ?? "index"}:${language}`;
@@ -46,10 +45,7 @@ export function InfoPage({ onBack, rubricId, onRubricIdChange, onOpenLearn }: In
 
   return (
     <div className="gazette-home">
-      <ScreenHeader
-        title={activeToc === undefined ? copy.title : activeToc.title}
-        right={<GuideLangSwitch lang={language} onLangChange={setLanguage} />}
-      />
+      <ScreenHeader title={activeToc === undefined ? copy.title : activeToc.title} />
 
       <div
         className={cn(

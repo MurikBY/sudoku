@@ -1,4 +1,3 @@
-import { GuideLangSwitch } from "@/components/GuideLangSwitch";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { TechniquesGuide } from "@/components/TechniquesGuide";
 import { useLearnNavigation } from "@/hooks/useLearnNavigation";
@@ -24,7 +23,7 @@ export function LearnPage({
   practiceBusy,
   practiceError,
 }: LearnPageProps) {
-  const { language, setLanguage } = useUiText();
+  const { language, t } = useUiText();
   const navigation = useLearnNavigation({ articleId, onArticleIdChange });
   const { progressError, progressByTechnique } = useLearnProgress(articleId);
   useTelegramBack(articleId === null ? onBackFromList : navigation.goBack);
@@ -33,10 +32,7 @@ export function LearnPage({
 
   return (
     <div className="gazette-home">
-      <ScreenHeader
-        title={article === null ? "Learning" : article.name}
-        right={<GuideLangSwitch lang={language} onLangChange={setLanguage} />}
-      />
+      <ScreenHeader title={article === null ? t("learn.title") : article.name} />
       <div
         className={
           articleId === null
