@@ -160,7 +160,7 @@ function HostLobby({ party, members, busy, onDifficultyChange, onStart }: HostLo
       <MemberList members={members} />
       <button
         type="button"
-        className="home-play-button party-lobby-cta"
+        className="home-play-button party-lobby-cta party-lobby-start"
         disabled={busy || !canStart}
         onClick={onStart}
       >

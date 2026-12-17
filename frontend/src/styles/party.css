@@ -4,7 +4,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.4rem;
-  margin-top: 0.65rem;
+  margin-top: 1rem;
 }
 
 .party-lobby-actions-row {
@@ -15,6 +15,10 @@
 
 .party-lobby-cta {
   font-size: var(--type-cta);
+}
+
+.party-lobby-start {
+  margin-top: 0.6rem;
 }
 
 .party-lobby-secondary {
