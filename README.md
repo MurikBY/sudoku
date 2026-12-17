@@ -15,7 +15,7 @@ A game can be opened as a review. The review replays every move on the board. Pl
 More than a thousand games were played in the first month.
 
 <p align="center">
-  <img src="docs/media/coach-step.gif" alt="Coach hint on a dark board" width="280">
+  <img src="docs/media/coach-step.gif" alt="Coach hint on a light board" width="280">
 </p>
 
 <p align="center">
