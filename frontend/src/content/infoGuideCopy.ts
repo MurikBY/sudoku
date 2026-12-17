@@ -1,6 +1,6 @@
 export type InfoGuideLang = "en" | "ua" | "by";
 
-export type GuideRubricId = "difficulty" | "assists" | "friends" | "other";
+export type GuideRubricId = "difficulty" | "assists" | "friends" | "questions";
 
 export type GuideAssistPreviewId =
   | "highlightPeers"
@@ -53,8 +53,7 @@ export type InfoGuideCopy = {
   friends: {
     sections: GuideSection[];
   };
-  other: {
-    paragraphs: string[];
+  questions: {
     items: GuideFaqItem[];
   };
 };
@@ -117,9 +116,9 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
         lead: "Create or join a lobby, share one puzzle, then compare times and finishes afterward",
       },
       {
-        id: "other",
-        title: "Other",
-        lead: "Settings, continue versus a new game, Game Review export, what counts in stats, and a few edge cases",
+        id: "questions",
+        title: "Questions",
+        lead: "Continue versus a new game, what counts in stats, Board for AI Help, and a second phone",
       },
     ],
     difficulty: {
@@ -205,14 +204,22 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
         },
       ],
     },
-    other: {
-      paragraphs: [
-        "Solo games use the difficulty you pick in the New Game window. Games with friends use the difficulty the host picks in the lobby. Settings apply to both.",
-        "Continue last game restores only your most recent unfinished puzzle. Starting a new game abandons the previous unfinished one.",
-        "Mistakes and hints are always counted for results and statistics, even when Highlight mistakes is off.",
-        "In Game Review, Copy / Download Board for AI Help exports the step on screen: digits and pencil notes, not the solution. Copy puts the JSON on the clipboard. Download sends the same file to this Telegram bot chat so you can forward it.",
-      ],
+    questions: {
       items: [
+        {
+          question: "What does Continue last game restore?",
+          answer:
+            "Only your most recent unfinished puzzle. Starting a new game abandons the previous unfinished one.",
+        },
+        {
+          question: "Do mistakes count when Highlight mistakes is off?",
+          answer: "Yes. Mistakes and hints always count for results and statistics.",
+        },
+        {
+          question: "What does Board for AI Help export?",
+          answer:
+            "The step on screen in Game Review: digits and pencil notes, not the solution. Copy puts the JSON on the clipboard. Download sends the same file to this Telegram bot chat so you can forward it.",
+        },
         {
           question: "Why can’t I start on another phone?",
           answer:
@@ -241,9 +248,9 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
         lead: "Створіть або зайдіть у лобі, грайте один пазл, потім порівняйте час і фініші",
       },
       {
-        id: "other",
-        title: "Інше",
-        lead: "Settings, continue проти нової гри, експорт з Game Review, що йде в статистику, та крайні випадки",
+        id: "questions",
+        title: "Питання",
+        lead: "Continue проти нової гри, що йде в статистику, Board for AI Help і другий телефон",
       },
     ],
     difficulty: {
@@ -328,14 +335,22 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
         },
       ],
     },
-    other: {
-      paragraphs: [
-        "Соло гра використовує складність, яку ви обираєте у вікні New Game. Гра з друзями – складність, яку хост обирає в лобі. Settings діють і там, і там.",
-        "Continue last game відновлює лише останню незавершену гру. Нова гра завершує попередню незавершену як abandoned.",
-        "Помилки й підказки завжди враховуються в результатах і статистиці, навіть якщо Highlight mistakes вимкнено.",
-        "У Game Review рядок Copy / Download Board for AI Help експортує поточний крок: цифри й позначки олівцем, без розв’язку. Copy копіює JSON. Download надсилає той самий файл у чат цього Telegram-бота, щоб його можна було переслати.",
-      ],
+    questions: {
       items: [
+        {
+          question: "Що відновлює Continue last game?",
+          answer:
+            "Лише останню незавершену гру. Нова гра завершує попередню незавершену як abandoned.",
+        },
+        {
+          question: "Чи рахуються помилки, якщо Highlight mistakes вимкнено?",
+          answer: "Так. Помилки й підказки завжди враховуються в результатах і статистиці.",
+        },
+        {
+          question: "Що експортує Board for AI Help?",
+          answer:
+            "Поточний крок у Game Review: цифри й позначки олівцем, без розв’язку. Copy копіює JSON. Download надсилає той самий файл у чат цього Telegram-бота, щоб його можна було переслати.",
+        },
         {
           question: "Чому не можу почати на іншому телефоні?",
           answer:
@@ -364,9 +379,9 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
         lead: "Стварыце або зайдзіце ў лобі, гуляйце адзін пазл, потым параўнайце час і фінішы",
       },
       {
-        id: "other",
-        title: "Іншае",
-        lead: "Settings, continue супраць новай гульні, экспарт з Game Review, што ідзе ў статыстыку, і крайнія выпадкі",
+        id: "questions",
+        title: "Пытанні",
+        lead: "Continue супраць новай гульні, што ідзе ў статыстыку, Board for AI Help і другі тэлефон",
       },
     ],
     difficulty: {
@@ -451,14 +466,22 @@ const COPY_BY_LANG: Record<InfoGuideLang, InfoGuideCopy> = {
         },
       ],
     },
-    other: {
-      paragraphs: [
-        "Сола гульня выкарыстоўвае складанасць, якую вы абіраеце ў акне New Game. Гульня з сябрамі – складанасць, якую хост абірае ў лобі. Settings дзейнічаюць і там, і там.",
-        "Continue last game аднаўляе толькі апошнюю незавершаную гульню. Новая гульня завяршае папярэднюю незавершаную як abandoned.",
-        "Памылкі і падказкі заўсёды ўлічваюцца ў выніках і статыстыцы, нават калі Highlight mistakes выключаны.",
-        "У Game Review радок Copy / Download Board for AI Help экспартуе бягучы крок: лічбы і пазнакі алоўкам, без развязку. Copy капіюе JSON. Download дасылае той самы файл у чат гэтага Telegram-бота, каб яго можна было пераслаць.",
-      ],
+    questions: {
       items: [
+        {
+          question: "Што аднаўляе Continue last game?",
+          answer:
+            "Толькі апошнюю незавершаную гульню. Новая гульня завяршае папярэднюю незавершаную як abandoned.",
+        },
+        {
+          question: "Ці лічацца памылкі, калі Highlight mistakes выключаны?",
+          answer: "Так. Памылкі і падказкі заўсёды ўлічваюцца ў выніках і статыстыцы.",
+        },
+        {
+          question: "Што экспартуе Board for AI Help?",
+          answer:
+            "Бягучы крок у Game Review: лічбы і пазнакі алоўкам, без развязку. Copy капіюе JSON. Download дасылае той самы файл у чат гэтага Telegram-бота, каб яго можна было пераслаць.",
+        },
         {
           question: "Чаму не магу пачаць на іншым тэлефоне?",
           answer:

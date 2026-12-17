@@ -30,7 +30,7 @@ export function GuideRubric({
           />
         )}
         {rubricId === "friends" && <FriendsRubric copy={copy} />}
-        {rubricId === "other" && <OtherRubric copy={copy} />}
+        {rubricId === "questions" && <QuestionsRubric copy={copy} />}
       </div>
     </div>
   );
@@ -120,16 +120,11 @@ function FriendsRubric({ copy }: { copy: InfoGuideCopy }) {
   );
 }
 
-function OtherRubric({ copy }: { copy: InfoGuideCopy }) {
+function QuestionsRubric({ copy }: { copy: InfoGuideCopy }) {
   return (
     <div className="gazette-guide-rubric-body gazette-guide-rubric-fill">
-      {copy.other.paragraphs.map((paragraph) => (
-        <p key={paragraph} className="gazette-guide-paragraph">
-          {renderGuideMarkedText(paragraph)}
-        </p>
-      ))}
       <ul className="gazette-guide-faq">
-        {copy.other.items.map((item) => (
+        {copy.questions.items.map((item) => (
           <li key={item.question} className="gazette-guide-faq-item">
             <h3 className="gazette-guide-faq-q">{item.question}</h3>
             <p className="gazette-guide-paragraph gazette-guide-faq-a">
