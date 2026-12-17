@@ -124,7 +124,7 @@ export function AssistsFooter({ onOpenGuideAssists }: { onOpenGuideAssists: () =
         className="gazette-home-assists-hint gazette-home-assists-hint-btn"
         onClick={onOpenGuideAssists}
       >
-        What these settings mean – see Guide
+        What these settings mean – <span className="gazette-home-assists-hint-link">see Guide</span>
       </button>
       <div className="gazette-home-settings-rule" aria-hidden="true" />
       <p className="gazette-assists-credit">
