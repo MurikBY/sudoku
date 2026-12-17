@@ -89,6 +89,7 @@ Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx
 
 - The title is `--type-title` and never wraps or truncates. The side columns are `1fr`, so a side action wider than its half of the free space moves the title over instead of covering it.
 - A side action is `.gazette-header-action`: uppercase, `--type-body`, semibold, muted, at least 44×44px.
+- A game has no big title: its level is `.gazette-header-label`, set like a side action but in ink, on the left. In a party game `Lobby` takes the left, so the level sits in the middle. A lesson and an analysis keep a title.
 - My Stats puts its `Stats · Games` tabs where the title goes. A party name is the header's second row.
 - Guide and Learning put the language menu on the right: the flag and a down arrow, which open the list of languages.
 

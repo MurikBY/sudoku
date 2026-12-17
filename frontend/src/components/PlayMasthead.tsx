@@ -16,37 +16,36 @@ type PlayMastheadProps = {
   onTogglePause: () => void;
 };
 
-function playTitle(mode: PlayMode, difficulty: Difficulty, lessonTechnique: string | null): string {
-  if (mode.kind === "lesson") {
-    return lessonHudTitle(lessonTechnique);
-  }
-  if (mode.kind === "analysis") {
-    return "Analysis mode";
-  }
-  return DIFFICULTY_LABEL[difficulty];
-}
-
 // Lobby and Pause belong to a game in progress; a lesson, an analysis, or a finished game has none.
 export function PlayMasthead(props: PlayMastheadProps) {
-  const gameInProgress = props.mode.kind === "solo" && props.isPlaying;
+  if (props.mode.kind === "lesson") {
+    return <ScreenHeader title={lessonHudTitle(props.lessonTechnique)} />;
+  }
+  if (props.mode.kind === "analysis") {
+    return <ScreenHeader title="Analysis mode" />;
+  }
+  return <GameMasthead {...props} />;
+}
+
+// The level is a small label: on the left, or in the middle while Lobby takes the left.
+function GameMasthead(props: PlayMastheadProps) {
+  const level = <h1 className="gazette-header-label">{DIFFICULTY_LABEL[props.difficulty]}</h1>;
+  const lobby = props.isPlaying && props.isPartyGame && (
+    <button
+      type="button"
+      className="gazette-header-action"
+      aria-expanded={props.lobbyOpen}
+      onClick={props.onToggleLobby}
+    >
+      Lobby
+    </button>
+  );
   return (
     <ScreenHeader
-      title={playTitle(props.mode, props.difficulty, props.lessonTechnique)}
-      left={
-        gameInProgress &&
-        props.isPartyGame && (
-          <button
-            type="button"
-            className="gazette-header-action"
-            aria-expanded={props.lobbyOpen}
-            onClick={props.onToggleLobby}
-          >
-            Lobby
-          </button>
-        )
-      }
+      title={lobby ? level : undefined}
+      left={lobby || level}
       right={
-        gameInProgress && (
+        props.isPlaying && (
           <button type="button" className="gazette-header-action" onClick={props.onTogglePause}>
             {props.isPaused ? "Resume" : "Pause"}
           </button>
