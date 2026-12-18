@@ -1,15 +1,23 @@
 // @vitest-environment jsdom
 
-import { screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { fetchGameReview } from "@/api/games";
 import type { CompletionRecap, Game } from "@/api/types";
+import type { FinishSession } from "@/components/FinishActions";
 import { FinishScreen } from "@/components/FinishScreen";
+import { useTelegramBack } from "@/hooks/useTelegramBack";
+import { apiErrorFromStatus } from "@/lib/api/apiError";
 import type { Language } from "@/lib/i18n/language";
+import { installFakeBackButton } from "@/test/fakeTelegramBackButton";
 import { FakeResizeObserver } from "@/test/fakeResizeObserver";
-import { gameFixture } from "@/test/fixtures";
+import { deferred, gameFixture, gameReviewFixture } from "@/test/fixtures";
 import { renderWithQueryClient } from "@/test/renderWithQueryClient";
+
+vi.mock("@/api/games", () => ({ fetchGameReview: vi.fn() }));
 
 function recap(patch: Partial<CompletionRecap>): CompletionRecap {
   return {
@@ -23,23 +31,50 @@ function recap(patch: Partial<CompletionRecap>): CompletionRecap {
   };
 }
 
-type Handlers = { onOpenRating: () => void; onOpenPartyResults: (() => void) | null };
+function idleSession(home: Partial<FinishSession["home"]> = {}): FinishSession {
+  return {
+    home: {
+      starting: false,
+      actionError: null,
+      clearActionError: vi.fn(),
+      startNewWithDifficulty: vi.fn(),
+      ...home,
+    },
+    openReview: vi.fn(),
+  };
+}
+
+type FinishOptions = {
+  session?: FinishSession;
+  onOpenRating?: () => void;
+  onOpenPartyResults?: (() => void) | null;
+};
+
+// PlayPage holds the back arrow under the finish screen and sends it Home.
+function UnderPlayPageBack({ onHome, children }: { onHome: () => void; children: ReactNode }) {
+  useTelegramBack(onHome);
+  return children;
+}
+
+function finishScreen(game: Game, completion: CompletionRecap, options: FinishOptions) {
+  return (
+    <FinishScreen
+      game={game}
+      recap={completion}
+      session={options.session ?? idleSession()}
+      onOpenRating={options.onOpenRating ?? vi.fn()}
+      onOpenPartyResults={options.onOpenPartyResults ?? null}
+    />
+  );
+}
 
 function renderFinish(
   game: Game,
   completion: CompletionRecap,
   language: Language,
-  handlers?: Handlers,
+  options: FinishOptions = {},
 ) {
-  return renderWithQueryClient(
-    <FinishScreen
-      game={game}
-      recap={completion}
-      onOpenRating={handlers?.onOpenRating ?? vi.fn()}
-      onOpenPartyResults={handlers === undefined ? null : handlers.onOpenPartyResults}
-    />,
-    language,
-  );
+  return renderWithQueryClient(finishScreen(game, completion, options), language);
 }
 
 const CLEAN_MEDIUM = gameFixture({
@@ -50,6 +85,8 @@ const CLEAN_MEDIUM = gameFixture({
 });
 
 beforeEach(() => {
+  vi.mocked(fetchGameReview).mockReset();
+  installFakeBackButton();
   FakeResizeObserver.instances = [];
   vi.stubGlobal("ResizeObserver", FakeResizeObserver);
   document.documentElement.style.fontSize = "16px";
@@ -68,6 +105,8 @@ describe("FinishScreen result", () => {
     expect(container.querySelector(".gazette-finish-counters")).toHaveTextContent(
       "памылкі 0· падказкі 0· пазнакі 38",
     );
+    expect(screen.getByRole("button", { name: "Наступны пазл" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Разбор" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Рэйтынг" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Вынікі партыі" })).not.toBeInTheDocument();
     expect(screen.queryByText("Дапамога на дошцы")).not.toBeInTheDocument();
@@ -176,10 +215,139 @@ describe("FinishScreen links", () => {
     const handlers = { onOpenRating: vi.fn(), onOpenPartyResults: vi.fn() };
     renderFinish(CLEAN_MEDIUM, recap({}), "en", handlers);
 
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Next puzzle",
+      "Party results",
+      "Review",
+      "Rating",
+    ]);
+
     await userEvent.click(screen.getByRole("button", { name: "Party results" }));
     await userEvent.click(screen.getByRole("button", { name: "Rating" }));
 
     expect(handlers.onOpenPartyResults).toHaveBeenCalledOnce();
     expect(handlers.onOpenRating).toHaveBeenCalledOnce();
+  });
+});
+
+const HARD_PARTY = gameFixture({
+  ...CLEAN_MEDIUM,
+  id: "hard-party",
+  difficulty: "hard",
+  party_id: "p1",
+});
+
+function linkButtons() {
+  return ["Party results", "Review", "Rating"].map((name) => screen.getByRole("button", { name }));
+}
+
+describe("FinishScreen Next puzzle", () => {
+  it("starts a game of this game's level", async () => {
+    const session = idleSession();
+    renderFinish(HARD_PARTY, recap({}), "en", { session, onOpenPartyResults: vi.fn() });
+
+    await userEvent.click(screen.getByRole("button", { name: "Next puzzle" }));
+
+    expect(session.home.startNewWithDifficulty).toHaveBeenCalledExactlyOnceWith("hard");
+  });
+
+  it("locks the screen while the game is set up, and back does not go Home", () => {
+    const back = installFakeBackButton();
+    const onHome = vi.fn();
+    const onOpenPartyResults = vi.fn();
+    // The screen appears idle; the start begins later, as after a tap on Next puzzle.
+    const screenWith = (session: FinishSession) => (
+      <UnderPlayPageBack onHome={onHome}>
+        {finishScreen(HARD_PARTY, recap({}), { session, onOpenPartyResults })}
+      </UnderPlayPageBack>
+    );
+    const { rerender } = renderWithQueryClient(screenWith(idleSession()), "be");
+    rerender(screenWith(idleSession({ starting: true })));
+
+    expect(screen.getByRole("button", { name: "Ідзе набор…" })).toBeDisabled();
+    for (const name of ["Вынікі партыі", "Разбор", "Рэйтынг"]) {
+      expect(screen.getByRole("button", { name })).toBeDisabled();
+    }
+    act(() => back.tap());
+    expect(onHome).not.toHaveBeenCalled();
+
+    rerender(screenWith(idleSession()));
+    act(() => back.tap());
+    expect(onHome).toHaveBeenCalledOnce();
+  });
+
+  it("shows a failed start above the button, frees the button, and drops the error with the screen", () => {
+    const session = idleSession();
+    const { rerender, unmount, container } = renderFinish(CLEAN_MEDIUM, recap({}), "en", {
+      session,
+    });
+    // An error left from earlier is dropped when the screen appears.
+    expect(session.home.clearActionError).toHaveBeenCalledOnce();
+
+    const failed = { ...session, home: { ...session.home, actionError: "err.pool" as const } };
+    rerender(finishScreen(CLEAN_MEDIUM, recap({}), { session: failed }));
+
+    const banner = screen.getByText(
+      "No puzzles are ready for this difficulty. Try again in a couple of minutes.",
+    );
+    const next = screen.getByRole("button", { name: "Next puzzle" });
+    expect(next).toBeEnabled();
+    expect(banner.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelectorAll(".gazette-finish-error")).toHaveLength(1);
+
+    unmount();
+    expect(session.home.clearActionError).toHaveBeenCalledTimes(2);
+  });
+
+  it("clears the start error after five seconds, as the New Game window does", () => {
+    vi.useFakeTimers();
+    try {
+      const session = idleSession({ actionError: "err.offline" });
+      renderFinish(CLEAN_MEDIUM, recap({}), "en", { session });
+      expect(screen.getByText("No connection.")).toBeInTheDocument();
+
+      act(() => vi.advanceTimersByTime(5000));
+      expect(session.home.clearActionError).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("FinishScreen Review", () => {
+  it("loads this game's review and leaves for it", async () => {
+    const review = gameReviewFixture("p1");
+    vi.mocked(fetchGameReview).mockResolvedValue(review);
+    const session = idleSession();
+    renderFinish(HARD_PARTY, recap({}), "en", { session, onOpenPartyResults: vi.fn() });
+
+    await userEvent.click(screen.getByRole("button", { name: "Review" }));
+
+    expect(fetchGameReview).toHaveBeenCalledExactlyOnceWith("hard-party");
+    expect(session.openReview).toHaveBeenCalledExactlyOnceWith(review);
+  });
+
+  it("locks the screen while the review loads, keeping the link's text", async () => {
+    const loading = deferred<ReturnType<typeof gameReviewFixture>>();
+    vi.mocked(fetchGameReview).mockReturnValue(loading.promise);
+    renderFinish(HARD_PARTY, recap({}), "en", { onOpenPartyResults: vi.fn() });
+
+    await userEvent.click(screen.getByRole("button", { name: "Review" }));
+
+    expect(screen.getByRole("button", { name: "Next puzzle" })).toBeDisabled();
+    linkButtons().forEach((link) => expect(link).toBeDisabled());
+    await act(async () => loading.resolve(gameReviewFixture("p1")));
+  });
+
+  it("stays on the screen with the reason when the review does not load", async () => {
+    vi.mocked(fetchGameReview).mockRejectedValue(apiErrorFromStatus(404));
+    const session = idleSession();
+    renderFinish(CLEAN_MEDIUM, recap({}), "en", { session });
+
+    await userEvent.click(screen.getByRole("button", { name: "Review" }));
+
+    expect(await screen.findByText("That item no longer exists.")).toBeInTheDocument();
+    expect(session.openReview).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Next puzzle" })).toBeEnabled();
   });
 });

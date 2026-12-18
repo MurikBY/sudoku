@@ -1,6 +1,7 @@
 import { PlayLessonCards } from "@/components/LessonPlayCards";
 import { PartyLobbyProgressPanel } from "@/components/PartyLobbyProgressPanel";
 import { PlayBoard } from "@/components/PlayBoard";
+import type { FinishSession } from "@/components/FinishActions";
 import { PlayCompletion } from "@/components/PlayCompletion";
 import { PlayErrorNotice } from "@/components/PlayErrorNotice";
 import { PlayMasthead } from "@/components/PlayMasthead";
@@ -22,6 +23,7 @@ type PlayPageProps = {
   onStatsRefresh?: () => void;
   onOpenRating: () => void;
   onOpenPartyResults: (partyId: string) => void;
+  finishSession: FinishSession;
   mode: PlayMode;
 };
 
@@ -46,6 +48,7 @@ export function PlayPage({
   onStatsRefresh,
   onOpenRating,
   onOpenPartyResults,
+  finishSession,
   mode,
 }: PlayPageProps) {
   const { t } = useUiText();
@@ -102,6 +105,7 @@ export function PlayPage({
         showFinish={play.showFinish}
         showAnalysisSolved={play.showAnalysisSolved}
         lessonKeepSolving={play.lessonCards.keepSolving}
+        finishSession={finishSession}
         onOpenRating={onOpenRating}
         onOpenPartyResults={onOpenPartyResults}
       />

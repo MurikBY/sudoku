@@ -14,6 +14,7 @@ export type PlaySessionHome = {
   clearError: () => void;
   clearActionError: () => void;
   startNew: () => void;
+  startNewWithDifficulty: (difficulty: Difficulty) => void;
   continueGame: () => void;
   playWithFriends: () => void;
   refreshResumable: () => Promise<Game | null>;
@@ -69,6 +70,7 @@ export type PlaySessionLesson = {
 export type PlaySessionLeave = {
   home: () => void;
   rating: () => void;
+  review: (review: GameReview) => void;
 };
 
 export type PlaySession = {

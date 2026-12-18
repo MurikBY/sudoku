@@ -53,7 +53,11 @@ function HomeWithSession({
     assists: DEFAULT_ASSISTS,
     loadStats: () => undefined,
     playLockedByOther,
-    playLockIsHeld: acquireLock ?? (async () => !playLockedByOther),
+    ensurePlayLock: async () => {
+      const acquired = acquireLock === undefined ? !playLockedByOther : await acquireLock();
+      return acquired ? "acquired" : "conflict";
+    },
+    reportLockConflict: () => undefined,
     releasePlayLock: async () => undefined,
     refreshForeignPlayLock: refreshForeignPlayLock ?? (async () => undefined),
     playWithFriends: async () => undefined,
@@ -103,6 +107,7 @@ function idleHome(): PlaySessionHome {
     clearError: vi.fn(),
     clearActionError: vi.fn(),
     startNew: vi.fn(),
+    startNewWithDifficulty: vi.fn(),
     continueGame: vi.fn(),
     playWithFriends: vi.fn(),
     refreshResumable: vi.fn(),

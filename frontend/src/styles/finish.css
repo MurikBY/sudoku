@@ -106,6 +106,18 @@
   color: var(--muted-foreground);
 }
 
+/* The actions: the error of the last tap, Next puzzle, then the links. */
+.gazette-finish-error {
+  margin-bottom: 0.75rem;
+  text-align: left;
+}
+
+.gazette-finish-next {
+  min-height: 44px;
+  margin-bottom: 0.75rem;
+  font-size: var(--type-cta);
+}
+
 /* Rows that break only after a dot: counters and links. */
 .gazette-finish-row-item {
   white-space: nowrap;

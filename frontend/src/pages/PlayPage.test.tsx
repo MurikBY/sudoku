@@ -33,6 +33,15 @@ function renderPlayPage(game: Game, mode: PlayMode) {
       onLeaveToHome={vi.fn()}
       onOpenRating={vi.fn()}
       onOpenPartyResults={vi.fn()}
+      finishSession={{
+        home: {
+          starting: false,
+          actionError: null,
+          clearActionError: vi.fn(),
+          startNewWithDifficulty: vi.fn(),
+        },
+        openReview: vi.fn(),
+      }}
       mode={mode}
     />,
     "en",

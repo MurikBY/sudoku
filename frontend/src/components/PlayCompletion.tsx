@@ -1,4 +1,5 @@
 import type { CompletionRecap, Game } from "@/api/types";
+import type { FinishSession } from "@/components/FinishActions";
 import { FinishScreen } from "@/components/FinishScreen";
 import type { PlayMode } from "@/lib/play/playMode";
 import { useUiText } from "@/hooks/useUiText";
@@ -10,6 +11,7 @@ type PlayCompletionProps = {
   showFinish: boolean;
   showAnalysisSolved: boolean;
   lessonKeepSolving: boolean;
+  finishSession: FinishSession;
   onOpenRating: () => void;
   onOpenPartyResults: (partyId: string) => void;
 };
@@ -38,6 +40,7 @@ export function PlayCompletion({
   showFinish,
   showAnalysisSolved,
   lessonKeepSolving,
+  finishSession,
   onOpenRating,
   onOpenPartyResults,
 }: PlayCompletionProps) {
@@ -77,6 +80,7 @@ export function PlayCompletion({
         <FinishScreen
           game={game}
           recap={requireCompletionRecap(game.completion ?? null)}
+          session={finishSession}
           onOpenRating={onOpenRating}
           onOpenPartyResults={partyResultsOpener(game.party_id ?? null, onOpenPartyResults)}
         />

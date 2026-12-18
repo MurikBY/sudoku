@@ -3,11 +3,28 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { createGame, fetchResumableGame } from "@/api/games";
 import type { Difficulty, Game } from "@/api/types";
-import { apiErrorMessageKey, isPlayLockedError, isRetryableApiError } from "@/lib/api/apiError";
+import {
+  ApiError,
+  apiErrorMessageKey,
+  isPlayLockedError,
+  isRetryableApiError,
+} from "@/lib/api/apiError";
 import { queryInFlight, queryLoadError, queryLoadReconnecting } from "@/lib/api/queryLoadStatus";
 import type { UiTextKey } from "@/content/uiText/en";
 
 const RESUMABLE_GAME_QUERY_KEY = ["resumable-game"] as const;
+
+// locked: another device holds the play lock, so the create call was refused.
+export type StartGameResult =
+  { status: "started"; game: Game } | { status: "locked" } | { status: "failed" };
+
+// A create call is not repeated by itself, so a lost connection does not promise a retry.
+function startErrorKey(error: unknown): UiTextKey {
+  if (error instanceof ApiError && error.kind === "network") {
+    return "err.offline";
+  }
+  return apiErrorMessageKey(error);
+}
 
 export function useHomeGames() {
   const queryClient = useQueryClient();
@@ -33,19 +50,19 @@ export function useHomeGames() {
   }, [refetch]);
 
   const startNewGame = useCallback(
-    async (difficulty: Difficulty) => {
+    async (difficulty: Difficulty): Promise<StartGameResult> => {
       setActionError(null);
       dismissQueryError();
       try {
         const game = await createGame(difficulty);
         queryClient.setQueryData<Game | null>(RESUMABLE_GAME_QUERY_KEY, null);
-        return game;
+        return { status: "started", game };
       } catch (createError) {
         if (isPlayLockedError(createError)) {
-          return null;
+          return { status: "locked" };
         }
-        setActionError(apiErrorMessageKey(createError));
-        return null;
+        setActionError(startErrorKey(createError));
+        return { status: "failed" };
       }
     },
     [dismissQueryError, queryClient],

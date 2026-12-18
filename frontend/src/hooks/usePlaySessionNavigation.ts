@@ -81,6 +81,17 @@ export function usePlaySessionNavigation({
     [dispatch],
   );
 
+  // From the finish screen: the game is over, so the lock goes before Review opens.
+  const leaveToReview = useCallback(
+    (review: GameReview) => {
+      runScreenExit(async () => {
+        await releasePlayLock();
+        openReview(review);
+      });
+    },
+    [openReview, releasePlayLock, runScreenExit],
+  );
+
   const backFromReview = useCallback(() => {
     const partyId = screen.name === "review" ? screen.review.party_id : null;
     if (partyId) {
@@ -95,6 +106,6 @@ export function usePlaySessionNavigation({
     open: openReview,
     openParty: openPartyResults,
   };
-  const leave: PlaySessionLeave = { home: goHome, rating: openRating };
+  const leave: PlaySessionLeave = { home: goHome, rating: openRating, review: leaveToReview };
   return { startPartyGame, openPartyResults, review, leave };
 }

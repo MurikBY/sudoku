@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import type { CompletionRecap, Game } from "@/api/types";
+import { FinishActions, type FinishSession } from "@/components/FinishActions";
 import { FinishDotRow } from "@/components/FinishDotRow";
 import { FinishTimeScale } from "@/components/FinishTimeScale";
 import { useUiText, type UiTextTranslate } from "@/hooks/useUiText";
@@ -19,6 +20,7 @@ const TIME_FULL_SIZE_CHARS = 5;
 type FinishScreenProps = {
   game: Game;
   recap: CompletionRecap;
+  session: FinishSession;
   onOpenRating: () => void;
   onOpenPartyResults: (() => void) | null;
 };
@@ -125,32 +127,14 @@ function FinishCounters({ game }: { game: Game }) {
   );
 }
 
-function FinishLinks({
+// Solo and party games end here: the result, the comparison, the counters, then where to go.
+export function FinishScreen({
+  game,
+  recap,
+  session,
   onOpenRating,
   onOpenPartyResults,
-}: Omit<FinishScreenProps, "game" | "recap">) {
-  const { t } = useUiText();
-  const links: [string, () => void][] = [];
-  if (onOpenPartyResults !== null) {
-    links.push([t("done.party"), onOpenPartyResults]);
-  }
-  links.push([t("done.rating"), onOpenRating]);
-  return (
-    <section className="gazette-finish-group">
-      <FinishDotRow
-        className="gazette-finish-links"
-        items={links.map(([label, onClick]) => (
-          <button type="button" className="gazette-finish-link" onClick={onClick}>
-            {label}
-          </button>
-        ))}
-      />
-    </section>
-  );
-}
-
-// Solo and party games end here: the result, the comparison, the counters, then where to go.
-export function FinishScreen({ game, recap, onOpenRating, onOpenPartyResults }: FinishScreenProps) {
+}: FinishScreenProps) {
   const comparison = finishComparison(game, recap);
   return (
     <div className="gazette-play-complete">
@@ -158,7 +142,12 @@ export function FinishScreen({ game, recap, onOpenRating, onOpenPartyResults }: 
         <FinishResult game={game} recap={recap} />
         {comparison !== null && <FinishComparisonGroup comparison={comparison} />}
         <FinishCounters game={game} />
-        <FinishLinks onOpenRating={onOpenRating} onOpenPartyResults={onOpenPartyResults} />
+        <FinishActions
+          game={game}
+          session={session}
+          onOpenRating={onOpenRating}
+          onOpenPartyResults={onOpenPartyResults}
+        />
       </div>
     </div>
   );
