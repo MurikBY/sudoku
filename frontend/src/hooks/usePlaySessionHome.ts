@@ -5,6 +5,8 @@ import type { PlaySessionHome } from "@/hooks/playSessionTypes";
 import type { ScreenAction } from "@/hooks/screenState";
 import type { useHomeGames } from "@/hooks/useHomeGames";
 import type { PlayLockAttempt } from "@/hooks/usePlayLock";
+import type { ErrorMessageKey } from "@/hooks/usePlayLockGate";
+import { oneShotErrorMessageKey } from "@/lib/api/apiError";
 import type { GameAssists } from "@/lib/play/gameSettings";
 import { assistsFromPayload } from "@/lib/play/preferencesSync";
 
@@ -15,7 +17,8 @@ type UsePlaySessionHomeArgs = {
   assists: GameAssists;
   loadStats: (period?: StatsPeriod) => void;
   playLockedByOther: boolean;
-  ensurePlayLock: () => Promise<PlayLockAttempt>;
+  // A failed check puts its message into the Home action error, named by messageKey.
+  ensurePlayLock: (messageKey?: ErrorMessageKey) => Promise<PlayLockAttempt>;
   // The current screen decides what a lock held by another device means: Play goes Home.
   reportLockConflict: () => void;
   releasePlayLock: () => Promise<void>;
@@ -37,20 +40,20 @@ function useStartGame({
   releasePlayLock,
   refreshForeignPlayLock,
 }: UseStartGameArgs) {
-  const { startNewGame, setError } = homeGames;
+  const { startNewGame } = homeGames;
   const [starting, setStarting] = useState(false);
 
   const startGame = useCallback(
     async (level: Difficulty) => {
       setStarting(true);
       try {
-        const lock = await ensurePlayLock();
+        // The lock check and the create call name their failures the same way.
+        const lock = await ensurePlayLock(oneShotErrorMessageKey);
         if (lock === "conflict") {
           reportLockConflict();
           return;
         }
         if (lock === "failed") {
-          setError("err.offline");
           return;
         }
         const started = await startNewGame(level);
@@ -77,7 +80,6 @@ function useStartGame({
       refreshForeignPlayLock,
       releasePlayLock,
       reportLockConflict,
-      setError,
       startNewGame,
     ],
   );

@@ -3,12 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { createGame, fetchResumableGame } from "@/api/games";
 import type { Difficulty, Game } from "@/api/types";
-import {
-  ApiError,
-  apiErrorMessageKey,
-  isPlayLockedError,
-  isRetryableApiError,
-} from "@/lib/api/apiError";
+import { isPlayLockedError, isRetryableApiError, oneShotErrorMessageKey } from "@/lib/api/apiError";
 import { queryInFlight, queryLoadError, queryLoadReconnecting } from "@/lib/api/queryLoadStatus";
 import type { UiTextKey } from "@/content/uiText/en";
 
@@ -17,14 +12,6 @@ const RESUMABLE_GAME_QUERY_KEY = ["resumable-game"] as const;
 // locked: another device holds the play lock, so the create call was refused.
 export type StartGameResult =
   { status: "started"; game: Game } | { status: "locked" } | { status: "failed" };
-
-// A create call is not repeated by itself, so a lost connection does not promise a retry.
-function startErrorKey(error: unknown): UiTextKey {
-  if (error instanceof ApiError && error.kind === "network") {
-    return "err.offline";
-  }
-  return apiErrorMessageKey(error);
-}
 
 export function useHomeGames() {
   const queryClient = useQueryClient();
@@ -61,7 +48,7 @@ export function useHomeGames() {
         if (isPlayLockedError(createError)) {
           return { status: "locked" };
         }
-        setActionError(startErrorKey(createError));
+        setActionError(oneShotErrorMessageKey(createError));
         return { status: "failed" };
       }
     },

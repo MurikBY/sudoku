@@ -6,6 +6,7 @@ import {
   apiErrorFromStatus,
   apiErrorMessageKey,
   isRetryableApiError,
+  oneShotErrorMessageKey,
   type ApiErrorKind,
 } from "@/lib/api/apiError";
 
@@ -81,5 +82,18 @@ describe("apiErrorMessageKey", () => {
   it("reads any other failure as unknown", () => {
     expect(apiErrorMessageKey(new Error("boom"))).toBe("err.generic");
     expect(apiErrorMessageKey("boom")).toBe("err.generic");
+  });
+});
+
+describe("oneShotErrorMessageKey", () => {
+  it("says no connection without a retry for a lost connection", () => {
+    expect(oneShotErrorMessageKey(new ApiError("network", null))).toBe("err.offline");
+    expect(oneShotErrorMessageKey(new TypeError("Failed to fetch"))).toBe("err.offline");
+  });
+
+  it("names every other failure as apiErrorMessageKey does", () => {
+    expect(oneShotErrorMessageKey(new ApiError("server", 500))).toBe("err.server");
+    expect(oneShotErrorMessageKey(new ApiError("timeout", null))).toBe("err.timeout");
+    expect(oneShotErrorMessageKey(apiErrorFromStatus(503, "pool_empty"))).toBe("err.pool");
   });
 });

@@ -105,6 +105,17 @@ export function apiErrorMessageKey(error: unknown): UiTextKey {
   return messageKeyForApiError("unknown", null);
 }
 
+// A request sent once per tap, such as the start of a game, is not repeated by itself, so a lost
+// connection does not promise a retry. Every other failure is named as by apiErrorMessageKey.
+export function oneShotErrorMessageKey(error: unknown): UiTextKey {
+  const lostConnection =
+    (error instanceof ApiError && error.kind === "network") || error instanceof TypeError;
+  if (lostConnection) {
+    return "err.offline";
+  }
+  return apiErrorMessageKey(error);
+}
+
 export function isRetryableApiError(error: unknown): boolean {
   if (error instanceof ApiError) {
     return error.kind === "network" || error.kind === "timeout" || error.kind === "server";

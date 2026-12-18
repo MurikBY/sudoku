@@ -6,6 +6,8 @@ import { apiErrorMessageKey } from "@/lib/api/apiError";
 import { bestEffort } from "@/lib/api/bestEffort";
 import type { UiTextKey } from "@/content/uiText/en";
 
+export type ErrorMessageKey = (error: unknown) => UiTextKey;
+
 // Returns what to do about a lost lock, or null to stay on the current screen.
 export type LockConflictHandler = () => (() => void) | null;
 
@@ -45,20 +47,24 @@ export function usePlayLockGate({ onError }: UsePlayLockGateArgs) {
     return acquired;
   }, [acquire]);
 
-  const ensurePlayLock = useCallback(async (): Promise<PlayLockAttempt> => {
-    try {
-      const acquired = await acquirePlayLock();
-      if (!acquired) {
-        setPlayLockedByOther(true);
-        return "conflict";
+  // messageKey names a failed check; the start of a game passes oneShotErrorMessageKey.
+  const ensurePlayLock = useCallback(
+    async (messageKey: ErrorMessageKey = apiErrorMessageKey): Promise<PlayLockAttempt> => {
+      try {
+        const acquired = await acquirePlayLock();
+        if (!acquired) {
+          setPlayLockedByOther(true);
+          return "conflict";
+        }
+        setPlayLockedByOther(false);
+        return "acquired";
+      } catch (error) {
+        onError(messageKey(error));
+        return "failed";
       }
-      setPlayLockedByOther(false);
-      return "acquired";
-    } catch (error) {
-      onError(apiErrorMessageKey(error));
-      return "failed";
-    }
-  }, [acquirePlayLock, onError]);
+    },
+    [acquirePlayLock, onError],
+  );
 
   const playLockIsHeld = useCallback(async () => {
     return (await ensurePlayLock()) === "acquired";

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { usePlayLock } from "@/hooks/usePlayLock";
 import { usePlayLockGate } from "@/hooks/usePlayLockGate";
+import { ApiError, oneShotErrorMessageKey } from "@/lib/api/apiError";
 
 vi.mock("@/hooks/usePlayLock", () => ({ usePlayLock: vi.fn() }));
 vi.mock("@/api/playLock", () => ({ fetchPlayLockStatus: vi.fn() }));
@@ -63,6 +64,19 @@ describe("usePlayLockGate", () => {
 
     expect(attempt).toBe("conflict");
     expect(result.current.playLockedByOther).toBe(true);
+  });
+
+  it("names a failed acquire by the given message key, by default as a retrying lock", async () => {
+    acquire.mockRejectedValue(new ApiError("network", null));
+    const onError = vi.fn();
+    const { result } = renderGate(onError);
+
+    await act(async () => {
+      await result.current.ensurePlayLock();
+      await result.current.ensurePlayLock(oneShotErrorMessageKey);
+    });
+
+    expect(onError.mock.calls).toEqual([["err.offlineRetry"], ["err.offline"]]);
   });
 
   it("reports a failed acquire as an error", async () => {

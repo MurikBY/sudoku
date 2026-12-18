@@ -9,12 +9,16 @@ import { createGame, fetchResumableGame } from "@/api/games";
 import type { Game } from "@/api/types";
 import { useHomeGames } from "@/hooks/useHomeGames";
 import type { PlayLockAttempt } from "@/hooks/usePlayLock";
+import { usePlayLock } from "@/hooks/usePlayLock";
+import { usePlayLockGate } from "@/hooks/usePlayLockGate";
 import { usePlaySessionHome } from "@/hooks/usePlaySessionHome";
 import { ApiError, apiErrorFromStatus } from "@/lib/api/apiError";
 import { DEFAULT_ASSISTS } from "@/lib/play/gameSettings";
 import { deferred, gameFixture } from "@/test/fixtures";
 
 vi.mock("@/api/games", () => ({ createGame: vi.fn(), fetchResumableGame: vi.fn() }));
+vi.mock("@/hooks/usePlayLock", () => ({ usePlayLock: vi.fn() }));
+vi.mock("@/api/playLock", () => ({ fetchPlayLockStatus: vi.fn() }));
 
 function queryWrapper() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -47,6 +51,35 @@ function renderHomeSession(lock: PlayLockAttempt = "acquired") {
     { wrapper: queryWrapper() },
   );
   return { ...hook, dispatch, lockGate };
+}
+
+// The Home session with the real lock gate, as usePlaySession wires it; only the lock request
+// itself is faked, and it fails with the given error.
+function renderWithFailingLock(lockError: unknown) {
+  vi.mocked(usePlayLock).mockReturnValue({
+    acquire: vi.fn(async () => Promise.reject(lockError)),
+    release: vi.fn(async () => undefined),
+  });
+  return renderHook(
+    () => {
+      const homeGames = useHomeGames();
+      const lockGate = usePlayLockGate({ onError: homeGames.setError });
+      return usePlaySessionHome({
+        homeGames,
+        dispatch: vi.fn(),
+        difficulty: "easy",
+        assists: DEFAULT_ASSISTS,
+        loadStats: vi.fn(),
+        playLockedByOther: lockGate.playLockedByOther,
+        playWithFriends: async () => undefined,
+        ensurePlayLock: lockGate.ensurePlayLock,
+        reportLockConflict: lockGate.reportLockConflict,
+        releasePlayLock: lockGate.releasePlayLock,
+        refreshForeignPlayLock: lockGate.refreshForeignPlayLock,
+      });
+    },
+    { wrapper: queryWrapper() },
+  );
 }
 
 async function startHard(result: { current: ReturnType<typeof usePlaySessionHome> }) {
@@ -126,13 +159,19 @@ describe("usePlaySessionHome start with a level", () => {
     expect(createGame).not.toHaveBeenCalled();
   });
 
-  it("says no connection when the lock check fails, without a create call", async () => {
-    const { result, lockGate } = renderHomeSession("failed");
+  it.each([
+    [new ApiError("network", null), "err.offline"],
+    [apiErrorFromStatus(500), "err.server"],
+  ])(
+    "names a failed lock check, %s, as a failed create would, without a create call",
+    async (error, key) => {
+      const { result } = renderWithFailingLock(error);
 
-    await startHard(result);
+      await startHard(result);
 
-    expect(result.current.actionError).toBe("err.offline");
-    expect(lockGate.reportLockConflict).not.toHaveBeenCalled();
-    expect(createGame).not.toHaveBeenCalled();
-  });
+      expect(result.current.actionError).toBe(key);
+      expect(result.current.starting).toBe(false);
+      expect(createGame).not.toHaveBeenCalled();
+    },
+  );
 });
