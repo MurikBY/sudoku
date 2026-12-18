@@ -45,6 +45,14 @@ export const ASSIST_ROWS: AssistRow[] = [
   { key: "stickyDigit", labelKey: "assist.sticky" },
 ];
 
+export function assistLabelKey(key: AssistKey): UiTextKey {
+  const row = ASSIST_ROWS.find((item) => item.key === key);
+  if (!row) {
+    throw new Error(`unknown assist key: ${key}`);
+  }
+  return row.labelKey;
+}
+
 const STORAGE_KEY = "sudoku.gameSettings.v3";
 
 export function toggleAssist(assists: GameAssists, key: AssistKey): GameAssists {

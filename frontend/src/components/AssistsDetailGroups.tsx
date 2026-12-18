@@ -1,7 +1,7 @@
 import type { UiTextKey } from "@/content/uiText/en";
 import { useUiText } from "@/hooks/useUiText";
 import type { GameAssists, AssistKey } from "@/lib/play/gameSettings";
-import { ASSIST_ROWS } from "@/lib/play/gameSettings";
+import { assistLabelKey } from "@/lib/play/gameSettings";
 
 const ASSIST_DETAIL_GROUPS: {
   titleKey: UiTextKey;
@@ -20,14 +20,6 @@ const ASSIST_DETAIL_GROUPS: {
     ],
   },
 ];
-
-function assistLabelKey(key: AssistKey): UiTextKey {
-  const row = ASSIST_ROWS.find((item) => item.key === key);
-  if (!row) {
-    throw new Error(`unknown assist key: ${key}`);
-  }
-  return row.labelKey;
-}
 
 export function AssistsDetailGroups({ assists }: { assists: GameAssists }) {
   const { t } = useUiText();

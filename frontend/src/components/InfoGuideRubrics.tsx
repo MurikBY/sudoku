@@ -1,7 +1,10 @@
 import { GuideAssistPreview } from "@/components/GuideAssistPreview";
 import { type GuideRubricId, type InfoGuideCopy } from "@/content/infoGuideCopy";
 import { renderGuideMarkedText } from "@/content/renderGuideMarkedText";
+import { useUiText } from "@/hooks/useUiText";
 import { cn } from "@/lib/classNames";
+import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
+import { assistLabelKey } from "@/lib/play/gameSettings";
 
 type GuideRubricProps = {
   copy: InfoGuideCopy;
@@ -37,12 +40,13 @@ export function GuideRubric({
 }
 
 function DifficultyRubric({ copy, onOpenLearn }: { copy: InfoGuideCopy; onOpenLearn: () => void }) {
+  const { t } = useUiText();
   return (
     <div className="gazette-guide-rubric-body gazette-guide-rubric-fill">
       <div className="gazette-guide-levels">
         {copy.difficulty.levels.map((level) => (
           <article key={level.level} className="gazette-guide-level">
-            <h3 className="gazette-guide-level-name">{level.level}</h3>
+            <h3 className="gazette-guide-level-name">{t(DIFFICULTY_LABEL_KEY[level.level])}</h3>
             <p className="gazette-guide-level-tech">{level.techniques}</p>
           </article>
         ))}
@@ -61,6 +65,7 @@ type AssistsRubricProps = {
 };
 
 function AssistsRubric({ copy, assistIndex, onAssistIndexChange }: AssistsRubricProps) {
+  const { t } = useUiText();
   const activeAssist = copy.assists.items[assistIndex];
   if (activeAssist === undefined) {
     throw new Error(`missing guide assist at index ${assistIndex}`);
@@ -72,7 +77,7 @@ function AssistsRubric({ copy, assistIndex, onAssistIndexChange }: AssistsRubric
         {copy.assists.items.map((item, itemIndex) => (
           <AssistNameTab
             key={item.previewId}
-            label={item.label}
+            label={t(assistLabelKey(item.previewId))}
             isActive={itemIndex === assistIndex}
             onSelect={() => onAssistIndexChange(itemIndex)}
           />
@@ -80,7 +85,9 @@ function AssistsRubric({ copy, assistIndex, onAssistIndexChange }: AssistsRubric
       </div>
       <div className="gazette-guide-assist-detail">
         <GuideAssistPreview previewId={activeAssist.previewId} />
-        <p className="gazette-guide-assist-detail-label">{activeAssist.label}</p>
+        <p className="gazette-guide-assist-detail-label">
+          {t(assistLabelKey(activeAssist.previewId))}
+        </p>
         <p className="gazette-guide-paragraph">{renderGuideMarkedText(activeAssist.description)}</p>
       </div>
     </div>

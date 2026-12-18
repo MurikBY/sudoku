@@ -235,13 +235,13 @@ const UA: CoachHintStrings = {
   closeAriaLabel: "Закрити",
   techniqueName: TECHNIQUE_NAMES,
   mistakeL1: "Є помилка.",
-  mistakeL2: "Подивись на позначені клітинки.",
+  mistakeL2: "Подивіться на позначені клітинки.",
   notesEmptyL1: "Порожні клітинки ще потребують позначок олівцем.",
   notesProblemL1: "У позначках олівцем є проблема.",
-  lookAtMarkedCell: "Подивись на позначену клітинку.",
-  lookAtMarkedCells: "Подивись на позначені клітинки.",
-  lookForTechnique: (name) => `Шукай ${name}.`,
-  lookInHouse: (house, houseIndex) => `Шукай у ${uaHouseLocative(house)} ${houseIndex + 1}.`,
+  lookAtMarkedCell: "Подивіться на позначену клітинку.",
+  lookAtMarkedCells: "Подивіться на позначені клітинки.",
+  lookForTechnique: (name) => `Шукайте ${name}.`,
+  lookInHouse: (house, houseIndex) => `Шукайте у ${uaHouseLocative(house)} ${houseIndex + 1}.`,
   notesIllegal: (digit, house) => `${digit} уже стоїть у цьому ${uaHouseLocative(house)}.`,
   notesEmptyCell: "Цій клітинці потрібні позначки олівцем.",
   notesEmptyNeeds: (joined) => `Цій клітинці потрібні ${joined}.`,
@@ -264,7 +264,7 @@ const UA: CoachHintStrings = {
   nakedPairL3: (slashed, house) =>
     `Ці дві клітинки – naked pair ${slashed}. Ці цифри не можуть лишатися кандидатами в інших клітинках цього ${uaHouseGenitive(house)}.`,
   hiddenPairL3: (slashed, joined) =>
-    `Ці дві клітинки – hidden pair ${slashed}. Прибери всіх кандидатів, крім ${joined}, із цих двох клітинок.`,
+    `Ці дві клітинки – hidden pair ${slashed}. Приберіть усіх кандидатів, крім ${joined}, із цих двох клітинок.`,
   pointingPairL3: (digitLabel, house, n) =>
     `У цьому квадраті ${digitLabel} може стояти лише у ${uaHouseLocative(house)} ${n}, тож ${uaDigitAccusative(digitLabel)} можна прибрати з решти ${uaHouseGenitive(house)} ${n}.`,
   boxLineL3: (house, digitLabel) =>
@@ -324,13 +324,13 @@ const BY: CoachHintStrings = {
   closeAriaLabel: "Закрыць",
   techniqueName: TECHNIQUE_NAMES,
   mistakeL1: "Ёсць памылка.",
-  mistakeL2: "Паглядзі на пазначаныя клеткі.",
+  mistakeL2: "Паглядзіце на пазначаныя клеткі.",
   notesEmptyL1: "Пустыя клеткі яшчэ патрабуюць пазнак алоўкам.",
   notesProblemL1: "У пазнаках алоўкам ёсць праблема.",
-  lookAtMarkedCell: "Паглядзі на пазначаную клетку.",
-  lookAtMarkedCells: "Паглядзі на пазначаныя клеткі.",
-  lookForTechnique: (name) => `Шукай ${name}.`,
-  lookInHouse: (house, houseIndex) => `Шукай у ${byHouseLocative(house)} ${houseIndex + 1}.`,
+  lookAtMarkedCell: "Паглядзіце на пазначаную клетку.",
+  lookAtMarkedCells: "Паглядзіце на пазначаныя клеткі.",
+  lookForTechnique: (name) => `Шукайце ${name}.`,
+  lookInHouse: (house, houseIndex) => `Шукайце ў ${byHouseLocative(house)} ${houseIndex + 1}.`,
   notesIllegal: (digit, house) => `${digit} ужо стаіць у гэтым ${byHouseLocative(house)}.`,
   notesEmptyCell: "Гэтай клетцы патрэбныя пазнакі алоўкам.",
   notesEmptyNeeds: (joined) => `Гэтай клетцы патрэбныя ${joined}.`,
@@ -353,7 +353,7 @@ const BY: CoachHintStrings = {
   nakedPairL3: (slashed, house) =>
     `Гэтыя дзве клеткі – naked pair ${slashed}. Гэтыя лічбы не могуць заставацца кандыдатамі ў іншых клетках гэтага ${byHouseGenitive(house)}.`,
   hiddenPairL3: (slashed, joined) =>
-    `Гэтыя дзве клеткі – hidden pair ${slashed}. Прыбяры ўсіх кандыдатаў, акрамя ${joined}, з гэтых дзвюх клетак.`,
+    `Гэтыя дзве клеткі – hidden pair ${slashed}. Прыбярыце ўсіх кандыдатаў, акрамя ${joined}, з гэтых дзвюх клетак.`,
   pointingPairL3: (digitLabel, house, n) =>
     `У гэтым квадраце ${digitLabel} можа стаяць толькі ў ${byHouseLocative(house)} ${n}, таму ${byDigitAccusative(digitLabel)} можна прыбраць з астатку ${byHouseGenitive(house)} ${n}.`,
   boxLineL3: (house, digitLabel) =>

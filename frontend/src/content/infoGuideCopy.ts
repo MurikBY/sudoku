@@ -1,3 +1,4 @@
+import type { Difficulty } from "@/api/types";
 import type { Language } from "@/lib/i18n/language";
 
 export type GuideRubricId = "difficulty" | "assists" | "friends" | "questions";
@@ -17,14 +18,15 @@ type GuideTocItem = {
   lead: string;
 };
 
+// The level is named by the dictionary, so the Guide says what the New Game window says.
 type GuideDifficultyLevel = {
-  level: "Easy" | "Medium" | "Hard";
+  level: Difficulty;
   techniques: string;
 };
 
+// The assist is named by the dictionary, as Settings names it.
 type GuideAssistItem = {
   previewId: GuideAssistPreviewId;
-  label: string;
   description: string;
 };
 
@@ -58,16 +60,6 @@ export type InfoGuideCopy = {
   };
 };
 
-const ASSIST_LABELS = {
-  highlightPeers: "Highlight row / column / box",
-  highlightSameDigit: "Highlight same digit",
-  mistakeFeedback: "Highlight mistakes",
-  dimCompletedDigits: "Dim completed digits",
-  unitCompleteAnimation: "Flash completed r/c/b",
-  autoClearNotes: "Auto-clear notes",
-  stickyDigit: "Long-press to lock digit",
-} as const;
-
 const COPY_BY_LANG: Record<Language, InfoGuideCopy> = {
   en: {
     title: "Guide",
@@ -98,17 +90,17 @@ const COPY_BY_LANG: Record<Language, InfoGuideCopy> = {
       techniquesLink: "Learn each move.",
       levels: [
         {
-          level: "Easy",
+          level: "easy",
           techniques:
             "Naked and hidden singles only. You scan a row, column, or box and the next digit is forced: one candidate left in a cell, or a digit with only one possible cell in that unit. The path never needs pairs or wings.",
         },
         {
-          level: "Medium",
+          level: "medium",
           techniques:
             "Singles are not enough. The path uses naked/hidden pairs, pointing pairs, and box/line reduction. Candidates interact across units: a locked pair clears extras, a digit confined to one line inside a box leaves the rest of that line.",
         },
         {
-          level: "Hard",
+          level: "hard",
           techniques:
             "The path needs X-Wing, Swordfish, XY-Wing, or XYZ-Wing – and more than one such move, over a longer solve. A single advanced pattern that then collapses to singles is not Hard.",
         },
@@ -120,42 +112,35 @@ const COPY_BY_LANG: Record<Language, InfoGuideCopy> = {
       items: [
         {
           previewId: "highlightPeers",
-          label: ASSIST_LABELS.highlightPeers,
           description: "Shades the peers of the selected cell to help you scan constraints.",
         },
         {
           previewId: "highlightSameDigit",
-          label: ASSIST_LABELS.highlightSameDigit,
           description:
             "Highlights every cell that already shows the same digit as the selection. Cells with that digit in pencil notes are highlighted too, but more faintly.",
         },
         {
           previewId: "mistakeFeedback",
-          label: ASSIST_LABELS.mistakeFeedback,
           description:
             "Marks wrong digits, shows the mistakes counter, and gives a short error flash and vibration when available.\n\nWhile this setting is on, any correctly entered digit is locked: you cannot change it or clear it.",
         },
         {
           previewId: "dimCompletedDigits",
-          label: ASSIST_LABELS.dimCompletedDigits,
           description:
             "Greys out and blocks a number on the pad once all nine correct copies are on the board.",
         },
         {
           previewId: "unitCompleteAnimation",
-          label: ASSIST_LABELS.unitCompleteAnimation,
           description:
             "Briefly flashes a row, column, or box when you finish filling it correctly.",
         },
         {
           previewId: "autoClearNotes",
-          label: ASSIST_LABELS.autoClearNotes,
           description:
             "When you place a digit, removes that digit from pencil notes in the same row, column, and box.\n\nIf the move is a mistake, peer notes are left alone.",
         },
         {
           previewId: "stickyDigit",
-          label: ASSIST_LABELS.stickyDigit,
           description:
             "Long-press a digit on the number pad to lock it. Then tap empty cells to place that digit instantly.\n\nIn Pencil mode you can also drag across empty cells to add that note; tap a cell to remove it.\n\nTap any other pad digit to unlock, or long-press another digit to lock that one instead.",
         },
@@ -208,7 +193,7 @@ const COPY_BY_LANG: Record<Language, InfoGuideCopy> = {
       {
         id: "difficulty",
         title: "Складність",
-        lead: "Що означають Easy, Medium і Hard: техніки, і скільки цієї роботи в шляху розв’язання",
+        lead: "Що означають «Легка», «Середня» і «Важка»: техніки, і скільки цієї роботи в шляху розв’язання",
       },
       {
         id: "assists",
@@ -223,72 +208,65 @@ const COPY_BY_LANG: Record<Language, InfoGuideCopy> = {
       {
         id: "questions",
         title: "Питання",
-        lead: "Continue проти нової гри, що йде в статистику, Board for AI Help і другий телефон",
+        lead: "«Продовжити гру» проти нової гри, що йде в статистику, дошка для ШІ і другий телефон",
       },
     ],
     difficulty: {
-      techniquesLink: "Розберіть кожен прийом у Learning.",
+      techniquesLink: "Розберіть кожен прийом у «Навчанні».",
       levels: [
         {
-          level: "Easy",
+          level: "easy",
           techniques:
             "Лише naked і hidden singles. Дивитеся на рядок, стовпець або квадрат – наступна цифра однозначна: у клітинці один кандидат, або цифра має лише одну можливу клітинку в цій одиниці. Шлях ніколи не потребує pairs чи wings.",
         },
         {
-          level: "Medium",
+          level: "medium",
           techniques:
             "Одних singles уже не вистачить. Шлях використовує naked/hidden pairs, pointing pairs і box/line reduction. Кандидати взаємодіють між одиницями: locked pair прибирає зайве, цифра, обмежена однією лінією в квадраті, зникає з решти цієї лінії.",
         },
         {
-          level: "Hard",
+          level: "hard",
           techniques:
-            "Шлях потребує X-Wing, Swordfish, XY-Wing або XYZ-Wing – і не одного такого ходу, а довшого розв’язання. Один складний прийом, після якого сітка сама добирається singles, – це ще не Hard.",
+            "Шлях потребує X-Wing, Swordfish, XY-Wing або XYZ-Wing – і не одного такого ходу, а довшого розв’язання. Один складний прийом, після якого сітка сама добирається singles, – це ще не складність «Важка».",
         },
       ],
     },
     assists: {
       intro:
-        "Обираються в Settings перед стартом. У спільній грі діють лише налаштування хоста. Натисніть назву, щоб побачити ефект.",
+        "Обираються в «Налаштуваннях» перед стартом. У спільній грі діють лише налаштування хоста. Натисніть назву, щоб побачити ефект.",
       items: [
         {
           previewId: "highlightPeers",
-          label: ASSIST_LABELS.highlightPeers,
           description: "Підсвічує рядок, стовпець і квадрат вибраної клітинки.",
         },
         {
           previewId: "highlightSameDigit",
-          label: ASSIST_LABELS.highlightSameDigit,
           description:
             "Підсвічує всі клітинки з такою ж цифрою, як у вибраній. Клітинки з цією цифрою в позначках олівцем теж підсвічуються, але слабше.",
         },
         {
           previewId: "mistakeFeedback",
-          label: ASSIST_LABELS.mistakeFeedback,
           description:
             "Показує помилкові цифри, лічильник помилок і коротке сповіщення з вібрацією, якщо вона доступна.\n\nПоки цей пункт увімкнено, будь-яка правильно вписана цифра зафіксована: її не можна змінити або стерти.",
         },
         {
           previewId: "dimCompletedDigits",
-          label: ASSIST_LABELS.dimCompletedDigits,
           description:
             "Затемнює і блокує цифру на панелі, коли вона вже правильно стоїть у всіх дев’яти клітинках.",
         },
         {
           previewId: "unitCompleteAnimation",
-          label: ASSIST_LABELS.unitCompleteAnimation,
           description: "Коротко спалахує рядок, стовпець або квадрат після правильного заповнення.",
         },
         {
           previewId: "autoClearNotes",
-          label: ASSIST_LABELS.autoClearNotes,
           description:
             "Після заповнення клітинки цифрою прибирає її з позначок олівцем у тому ж рядку, стовпці й квадраті.\n\nЯкщо хід визнано помилковим, позначки сусідів не чіпаються.",
         },
         {
           previewId: "stickyDigit",
-          label: ASSIST_LABELS.stickyDigit,
           description:
-            "Утримуйте цифру на панелі, щоб її зафіксувати. Далі натискайте порожні клітинки – цифра ставиться одразу.\n\nУ режимі Pencil можна також провести пальцем по порожніх клітинках, щоб додати позначку; зняти її можна лише тапом.\n\nКороткий тап по будь-якій іншій цифрі на панелі знімає фіксацію.",
+            "Утримуйте цифру на панелі, щоб її зафіксувати. Далі натискайте порожні клітинки – цифра ставиться одразу.\n\nУ режимі «Олівець» можна також провести пальцем по порожніх клітинках, щоб додати позначку; зняти її можна лише тапом.\n\nКороткий тап по будь-якій іншій цифрі на панелі знімає фіксацію.",
         },
       ],
     },
@@ -296,38 +274,38 @@ const COPY_BY_LANG: Record<Language, InfoGuideCopy> = {
       sections: [
         {
           title: "Хост і лобі",
-          body: "Оберіть, хто буде хостом. Хост відкриває лобі через Play with Friends / Create і надсилає запрошувальний код; усі інші заходять через Play with Friends / Join. Кількість гравців не обмежена.",
+          body: "Оберіть, хто буде хостом. Хост відкриває лобі через «Гра з друзями» / «Створити» і надсилає запрошувальний код; усі інші заходять через «Гра з друзями» / «Увійти». Кількість гравців не обмежена.",
         },
         {
           title: "Налаштування та старт",
-          body: "Спільна гра використовує складність, яку хост обирає в лобі, і Settings хоста. Коли хост стартує, усі отримують один і той самий пазл.",
+          body: "Спільна гра використовує складність, яку хост обирає в лобі, і налаштування хоста. Коли хост стартує, усі отримують один і той самий пазл.",
         },
         {
           title: "Гра та статистика",
-          body: "Під час гри кнопка Lobby у шапці показує коротку актуальну статистику кожного гравця. Після фінішу порівняльна статистика всього лобі доступна в Stats / Games.",
+          body: "Під час гри кнопка «Лобі» у шапці показує коротку актуальну статистику кожного гравця. Після фінішу порівняльна статистика всього лобі доступна в «Моя статистика» / «Ігри».",
         },
       ],
     },
     questions: {
       items: [
         {
-          question: "Що відновлює Continue last game?",
+          question: "Що відновлює «Продовжити гру»?",
           answer:
-            "Лише останню незавершену гру. Нова гра завершує попередню незавершену як abandoned.",
+            "Лише останню незавершену гру. Нова гра завершує попередню незавершену зі статусом «Покинута».",
         },
         {
-          question: "Чи рахуються помилки, якщо Highlight mistakes вимкнено?",
+          question: "Чи рахуються помилки, якщо «Показувати помилки» вимкнено?",
           answer: "Так. Помилки й підказки завжди враховуються в результатах і статистиці.",
         },
         {
-          question: "Що експортує Board for AI Help?",
+          question: "Що експортує «Дошка для ШІ»?",
           answer:
-            "Поточний крок у Game Review: цифри й позначки олівцем, без розв’язку. Copy копіює JSON. Download надсилає той самий файл у чат цього Telegram-бота, щоб його можна було переслати.",
+            "Поточний крок у «Розборі гри»: цифри й позначки олівцем, без розв’язку. «Скопіювати» копіює JSON. «Завантажити» надсилає той самий файл у чат цього Telegram-бота, щоб його можна було переслати.",
         },
         {
           question: "Чому не можу почати на іншому телефоні?",
           answer:
-            "Одночасно можна грати лише з одного пристрою. На іншому старт або continue блокуються, доки перший пристрій не вийде або не мине близько 30 секунд блокування.",
+            "Одночасно можна грати лише з одного пристрою. На іншому нова гра і «Продовжити гру» блокуються, доки перший пристрій не вийде або не мине близько 30 секунд блокування.",
         },
       ],
     },
@@ -339,7 +317,7 @@ const COPY_BY_LANG: Record<Language, InfoGuideCopy> = {
       {
         id: "difficulty",
         title: "Складанасць",
-        lead: "Што значаць Easy, Medium і Hard: тэхнікі, і колькі гэтай працы ў шляху развязвання",
+        lead: "Што значаць «Лёгкі», «Сярэдні» і «Цяжкі»: тэхнікі, і колькі гэтай працы ў шляху развязвання",
       },
       {
         id: "assists",
@@ -354,72 +332,65 @@ const COPY_BY_LANG: Record<Language, InfoGuideCopy> = {
       {
         id: "questions",
         title: "Пытанні",
-        lead: "Continue супраць новай гульні, што ідзе ў статыстыку, Board for AI Help і другі тэлефон",
+        lead: "«Працягнуць гульню» супраць новай гульні, што ідзе ў статыстыку, дошка для ШІ і другі тэлефон",
       },
     ],
     difficulty: {
-      techniquesLink: "Разбярыце кожны прыём у Learning.",
+      techniquesLink: "Разбярыце кожны прыём у «Навучанні».",
       levels: [
         {
-          level: "Easy",
+          level: "easy",
           techniques:
             "Толькі naked і hidden singles. Глядзіце на радок, слупок або квадрат – наступная лічба адназначная: у клетцы адзін кандыдат, або лічба мае толькі адну магчымую клетку ў гэтай адзінцы. Шлях ніколі не патрабуе pairs ці wings.",
         },
         {
-          level: "Medium",
+          level: "medium",
           techniques:
             "Адных singles ужо не хопіць. Шлях ужывае naked/hidden pairs, pointing pairs і box/line reduction. Кандыдаты ўзаемадзейнічаюць паміж адзінкамі: locked pair прыбірае лішняе, лічба, абмежаваная адной лініяй у квадраце, знікае з рэшты гэтай лініі.",
         },
         {
-          level: "Hard",
+          level: "hard",
           techniques:
-            "Шлях патрабуе X-Wing, Swordfish, XY-Wing або XYZ-Wing – і не аднаго такога ходу, а даўжэйшага развязвання. Адзін складаны прыём, пасля якога сетка сама дабіраецца singles, – гэта яшчэ не Hard.",
+            "Шлях патрабуе X-Wing, Swordfish, XY-Wing або XYZ-Wing – і не аднаго такога ходу, а даўжэйшага развязвання. Адзін складаны прыём, пасля якога сетка сама дабіраецца singles, – гэта яшчэ не ўзровень «Цяжкі».",
         },
       ],
     },
     assists: {
       intro:
-        "Абіраюцца ў Settings перад стартам. У супольнай гульні дзейнічаюць толькі налады хоста. Націсніце назву, каб убачыць эфект.",
+        "Абіраюцца ў «Наладах» перад стартам. У супольнай гульні дзейнічаюць толькі налады хоста. Націсніце назву, каб убачыць эфект.",
       items: [
         {
           previewId: "highlightPeers",
-          label: ASSIST_LABELS.highlightPeers,
           description: "Падсвечвае радок, слупок і квадрат выбранай клеткі.",
         },
         {
           previewId: "highlightSameDigit",
-          label: ASSIST_LABELS.highlightSameDigit,
           description:
             "Падсвечвае ўсе клеткі з такой самай лічбай, як у выбранай. Клеткі з гэтай лічбай у пазнаках алоўкам таксама падсвечваюцца, але слабей.",
         },
         {
           previewId: "mistakeFeedback",
-          label: ASSIST_LABELS.mistakeFeedback,
           description:
             "Паказвае памылковыя лічбы, лічыльнік памылак і кароткае апавяшчэнне з вібрацыяй, калі яна даступная.\n\nПакуль гэты пункт уключаны, любая правільна ўпісаная лічба зафіксаваная: яе нельга змяніць або сцерці.",
         },
         {
           previewId: "dimCompletedDigits",
-          label: ASSIST_LABELS.dimCompletedDigits,
           description:
             "Зацямняе і блакуе лічбу на панэлі, калі яна ўжо правільна стаіць ва ўсіх дзевяці клетках.",
         },
         {
           previewId: "unitCompleteAnimation",
-          label: ASSIST_LABELS.unitCompleteAnimation,
           description: "Каротка ўспыхвае радок, слупок або квадрат пасля правільнага запаўнення.",
         },
         {
           previewId: "autoClearNotes",
-          label: ASSIST_LABELS.autoClearNotes,
           description:
             "Пасля запаўнення клеткі лічбай прыбірае яе з пазнак алоўкам у тым жа радку, слупку і квадраце.\n\nКалі ход прызнаны памылковым, пазнакі суседзяў не чапаюцца.",
         },
         {
           previewId: "stickyDigit",
-          label: ASSIST_LABELS.stickyDigit,
           description:
-            "Утрымлівайце лічбу на панэлі, каб яе зафіксаваць. Далей націскайце пустыя клеткі – лічба ставіцца адразу.\n\nУ рэжыме Pencil можна таксама правесці пальцам па пустых клетках, каб дадаць пазнаку; зняць яе можна толькі тапам.\n\nКароткі тап па любой іншай лічбе на панэлі здымае фіксацыю.",
+            "Утрымлівайце лічбу на панэлі, каб яе зафіксаваць. Далей націскайце пустыя клеткі – лічба ставіцца адразу.\n\nУ рэжыме «Аловак» можна таксама правесці пальцам па пустых клетках, каб дадаць пазнаку; зняць яе можна толькі тапам.\n\nКароткі тап па любой іншай лічбе на панэлі здымае фіксацыю.",
         },
       ],
     },
@@ -427,38 +398,38 @@ const COPY_BY_LANG: Record<Language, InfoGuideCopy> = {
       sections: [
         {
           title: "Хост і лобі",
-          body: "Абярыце, хто будзе хостам. Хост адкрывае лобі праз Play with Friends / Create і дасылае запрашальны код; усе астатнія заходзяць праз Play with Friends / Join. Колькасць гульцоў не абмежаваная.",
+          body: "Абярыце, хто будзе хостам. Хост адкрывае лобі праз «Гульня з сябрамі» / «Стварыць» і дасылае запрашальны код; усе астатнія заходзяць праз «Гульня з сябрамі» / «Увайсці». Колькасць гульцоў не абмежаваная.",
         },
         {
           title: "Налады і старт",
-          body: "Супольная гульня выкарыстоўвае складанасць, якую хост абірае ў лобі, і Settings хоста. Калі хост стартуе, усе атрымліваюць адзін і той жа пазл.",
+          body: "Супольная гульня выкарыстоўвае складанасць, якую хост абірае ў лобі, і налады хоста. Калі хост стартуе, усе атрымліваюць адзін і той жа пазл.",
         },
         {
           title: "Гульня і статыстыка",
-          body: "Падчас гульні кнопка Lobby у шапцы паказвае кароткую актуальную статыстыку кожнага гульца. Пасля фінішу параўнальная статыстыка ўсяго лобі даступная ў Stats / Games.",
+          body: "Падчас гульні кнопка «Лобі» ў шапцы паказвае кароткую актуальную статыстыку кожнага гульца. Пасля фінішу параўнальная статыстыка ўсяго лобі даступная ў «Мая статыстыка» / «Гульні».",
         },
       ],
     },
     questions: {
       items: [
         {
-          question: "Што аднаўляе Continue last game?",
+          question: "Што аднаўляе «Працягнуць гульню»?",
           answer:
-            "Толькі апошнюю незавершаную гульню. Новая гульня завяршае папярэднюю незавершаную як abandoned.",
+            "Толькі апошнюю незавершаную гульню. Новая гульня завяршае папярэднюю незавершаную са статусам «Пакінута».",
         },
         {
-          question: "Ці лічацца памылкі, калі Highlight mistakes выключаны?",
+          question: "Ці лічацца памылкі, калі «Паказваць памылкі» выключана?",
           answer: "Так. Памылкі і падказкі заўсёды ўлічваюцца ў выніках і статыстыцы.",
         },
         {
-          question: "Што экспартуе Board for AI Help?",
+          question: "Што экспартуе «Дошка для ШІ»?",
           answer:
-            "Бягучы крок у Game Review: лічбы і пазнакі алоўкам, без развязку. Copy капіюе JSON. Download дасылае той самы файл у чат гэтага Telegram-бота, каб яго можна было пераслаць.",
+            "Бягучы крок у «Разборы гульні»: лічбы і пазнакі алоўкам, без развязку. «Скапіяваць» капіюе JSON. «Спампаваць» дасылае той самы файл у чат гэтага Telegram-бота, каб яго можна было пераслаць.",
         },
         {
           question: "Чаму не магу пачаць на іншым тэлефоне?",
           answer:
-            "Адначасова можна гуляць толькі з адной прылады. На іншай старт або continue блакуюцца, пакуль першая прылада не выйдзе або не міне каля 30 секунд блакавання.",
+            "Адначасова можна гуляць толькі з адной прылады. На іншай новая гульня і «Працягнуць гульню» блакуюцца, пакуль першая прылада не выйдзе або не міне каля 30 секунд блакавання.",
         },
       ],
     },
