@@ -29,11 +29,14 @@ const ENGLISH_INTERFACE_NAMES = [
   "Hard",
 ];
 
+// Level names in prose, written the way the English text writes them.
+const ENGLISH_LEVEL_WORDS = ["easy", "medium", "hard"];
+
 // The coach speaks to the player with the polite "вы".
 const FAMILIAR_COACH_FORMS = ["Паглядзі", "Шукай", "Прыбяры", "Подивись", "Прибери"];
 
-function wholeWord(word: string): RegExp {
-  return new RegExp(`(?<!\\p{L})${word.replace(/[/]/g, "\\/")}(?!\\p{L})`, "u");
+function wholeWord(word: string, flags = "u"): RegExp {
+  return new RegExp(`(?<!\\p{L})${word.replace(/[/]/g, "\\/")}(?!\\p{L})`, flags);
 }
 
 // Every string a copy object holds; a function is a template, filled with a technique name.
@@ -53,11 +56,22 @@ function collectStrings(value: unknown): string[] {
   return [];
 }
 
-function guideAndLearnText(language: Language): string {
+function guideAndLearnStrings(language: Language): string[] {
   return [
     ...collectStrings(infoGuideCopy(language)),
     ...collectStrings(techniquesGuideCopy(language)),
-  ].join("\n");
+  ];
+}
+
+function guideAndLearnText(language: Language): string {
+  return guideAndLearnStrings(language).join("\n");
+}
+
+// Guide's `level` fields hold Difficulty values, which are data and not prose.
+function guideAndLearnProse(language: Language): string {
+  return guideAndLearnStrings(language)
+    .filter((text) => !ENGLISH_LEVEL_WORDS.includes(text))
+    .join("\n");
 }
 
 function coachHint(patch: Partial<CoachHint>): CoachHint {
@@ -106,12 +120,24 @@ describe.each(["be", "uk"] as const)("%s Guide and Learn", (language) => {
   });
 });
 
+describe.each(["be", "uk"] as const)("%s Guide and Learn prose", (language) => {
+  it.each(ENGLISH_LEVEL_WORDS)("does not name the level %s in English, in any case", (word) => {
+    expect(guideAndLearnProse(language)).not.toMatch(wholeWord(word, "iu"));
+  });
+});
+
 describe("Guide and Learn copy", () => {
   it("names the controls by the dictionary in quotes", () => {
     expect(guideAndLearnText("be")).toContain("Абіраюцца ў «Наладах» перад стартам.");
     expect(guideAndLearnText("uk")).toContain("увімкніть «Олівець» унизу праворуч");
     expect(techniquesGuideCopy("be").practiceThis).toBe("Патрэніравацца");
     expect(techniquesGuideCopy("uk").practiceThis).toBe("Потренуватися");
+    expect(guideAndLearnText("be")).toContain(
+      "Без пазнак алоўкам на сярэдніх і цяжкіх пазлах рабіць няма чаго.",
+    );
+    expect(guideAndLearnText("uk")).toContain(
+      "Без позначок олівцем на середніх і важких пазлах робити нічого.",
+    );
   });
 });
 
