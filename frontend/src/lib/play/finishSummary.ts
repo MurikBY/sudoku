@@ -1,5 +1,6 @@
 import type { CompletionRecap, Game } from "@/api/types";
 import { formatElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
+import type { ScaleValues } from "@/lib/play/timeScale";
 
 type FinishedGame = Pick<Game, "elapsed_seconds" | "mistakes_count" | "hints_count">;
 
@@ -13,16 +14,10 @@ export type FinishStatus =
   | { tone: "rating"; key: "done.personalBest" }
   | { tone: "reason"; key: NotRatedKey };
 
-type FinishScaleTimes = {
-  thisGame: number;
-  yourAverage: number;
-  everyone: number;
-};
-
 type AveragePhrase = { key: "done.faster" | "done.slower"; params: { d: string } };
 
 export type FinishComparison =
-  | { kind: "scale"; times: FinishScaleTimes; phrase: AveragePhrase | null }
+  | { kind: "scale"; times: ScaleValues; phrase: AveragePhrase | null }
   | { kind: "line"; key: "done.firstClean" };
 
 // null: the status line stays empty, its height still taken.

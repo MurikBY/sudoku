@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GameToolbar } from "@/components/GameToolbar";
 import type { Language } from "@/lib/i18n/language";
+import { FakeResizeObserver } from "@/test/fakeResizeObserver";
 import { renderWithQueryClient } from "@/test/renderWithQueryClient";
 
 const CHAR_WIDTH_PX = 10;
@@ -17,32 +18,6 @@ function visibleTextLength(element: Element): number {
   const hidden = Array.from(element.querySelectorAll(".sr-only"));
   const hiddenLength = hidden.reduce((sum, node) => sum + (node.textContent ?? "").length, 0);
   return (element.textContent ?? "").length - hiddenLength;
-}
-
-class FakeResizeObserver {
-  static instances: FakeResizeObserver[] = [];
-  private readonly callback: ResizeObserverCallback;
-  private readonly targets: Element[] = [];
-
-  constructor(callback: ResizeObserverCallback) {
-    this.callback = callback;
-    FakeResizeObserver.instances.push(this);
-  }
-
-  observe(target: Element) {
-    this.targets.push(target);
-  }
-
-  disconnect() {
-    this.targets.length = 0;
-  }
-
-  // Like the browser, an observer hears only about the elements it watches.
-  fireFor(target: Element) {
-    if (this.targets.includes(target)) {
-      this.callback([], this as unknown as ResizeObserver);
-    }
-  }
 }
 
 function resizeElement(selector: string, widthPx: number) {

@@ -1,6 +1,6 @@
 # Design
 
-The interface is a paper gazette: warm paper, a serif, and thin rules. The tokens in `frontend/src/styles/tokens.css` are the contract. `frontend/src/index.css` loads Tailwind, `tw-animate-css`, the font files, then `tokens`, `gazette`, `header`, `dialog`, `home`, `guide`, `lesson`, `party`, `play`, and `stats`. `main.tsx` imports `index.css` only.
+The interface is a paper gazette: warm paper, a serif, and thin rules. The tokens in `frontend/src/styles/tokens.css` are the contract. `frontend/src/index.css` loads Tailwind, `tw-animate-css`, the font files, then `tokens`, `gazette`, `header`, `dialog`, `home`, `guide`, `lesson`, `party`, `play`, `finish`, and `stats`. `main.tsx` imports `index.css` only.
 
 The play screen: givens, entered digits, pencil marks, and the number pad.
 
@@ -61,7 +61,7 @@ Font sizes come from the `--type-*` tokens in `tokens.css`, one per role:
 - Section headings in Guide and Rating are uppercase, bold, `--type-lead`, tracked `0.12em`.
 - Difficulty and appearance choices are uppercase and bold, tracked `0.1em`; the chosen one is red and underlined.
 - An input is at least `1rem`: iOS zooms the page when a smaller field takes focus.
-- Outside the scale: the board, the number pad, the Rating rows, the coach card text, the newspaper backdrop, the Guide setting names and the `Appearance` label (`0.875rem`), the Learning technique rows (`1.0625rem`), and the Home menu and `Continue last game`, which follow the screen height.
+- Outside the scale: the board, the number pad, the Rating rows, the coach card text, the newspaper backdrop, the Guide setting names and the `Appearance` label (`0.875rem`), the Learning technique rows (`1.0625rem`), the Home menu and `Continue last game`, which follow the screen height, and the time on the finish screen (`min(27vw, 7rem)`, shrunk by 5 / its length from six characters, so `125:30` is 5/6 of it).
 - Not moved onto the scale yet: the error lines in Stats and Games, the back link of party results, the Games pager, the lesson confirmation, and `Solved!` after an analysis or a lesson.
 
 ## Radius
@@ -85,11 +85,11 @@ Home has no header: the masthead, then the menu, then `Continue last game` or a 
 
 ## Header
 
-Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx`, `styles/header.css`): a three-column grid with the title in the middle and at most one action on each side, then the double rule. There is no back or home link in it: Telegram's back arrow does that (see [DECISIONS.md](DECISIONS.md#back-navigation)).
+Every screen except Home and the finish screen opens with `ScreenHeader` (`components/ScreenHeader.tsx`, `styles/header.css`): a three-column grid with the title in the middle and at most one action on each side, then the double rule. There is no back or home link in it: Telegram's back arrow does that (see [DECISIONS.md](DECISIONS.md#back-navigation)).
 
 - The title is `--type-title` and never wraps or truncates. The side columns are `1fr`, so a side action wider than its half of the free space moves the title over instead of covering it.
 - A side action is `.gazette-header-action`: uppercase, `--type-body`, semibold, muted, at least 44×44px.
-- A game has no big title: its level is `.gazette-header-label`, set like a side action but in ink, on the left. A party game in progress puts `Lobby`, a muted dot, and the level together on the left (`LOBBY · MEDIUM`): only `Lobby` is a button, and the middle stays empty in every language. A party game that is being checked or is finished shows the level alone, as solo does. A lesson and an analysis keep a title.
+- A game has no big title: its level is `.gazette-header-label`, set like a side action but in ink, on the left. A party game in progress puts `Lobby`, a muted dot, and the level together on the left (`LOBBY · MEDIUM`): only `Lobby` is a button, and the middle stays empty in every language. A party game that is being checked, or whose finish failed, shows the level alone, as solo does; a finished solo or party game has no header (see [Finish screen](#finish-screen)). A lesson and an analysis keep a title.
 - My Stats puts its `Stats · Games` tabs where the title goes. A party name is the header's second row.
 - Settings puts the language menu on the right: the flag of the current language and a down arrow, which open the list of languages. Guide and Learning have no side action.
 
@@ -97,6 +97,17 @@ Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx
 
 - The counters row under the header is `time · mistakes · hints`, with the sticky digit and pencil slots at its ends. When the row is wider than its box with the word `time` shown, that word is hidden from the eye (`sr-only`) and the time stays; a screen reader still reads it. The row is measured again after every render and whenever the row or the toolbar around it changes width: once the word hides, the row is only as wide as its content, so the toolbar is what shows that the word fits again. There are no breakpoints per language, and the slots and the other words do not change.
 - The bottom bar labels `Hint`, `Undo`, `Clear`, `Pencil` are uppercase `--type-label` with `0.06em` tracking in every language. The pressed `Pencil` is bold, in `--play-accent`.
+
+## Finish screen
+
+A solo or party game that the server has counted ends on the finish screen (`components/FinishScreen.tsx`, `styles/finish.css`) instead of the board. It has no header, frame or close button: Telegram's back arrow goes to Home. A lesson and an analysis keep their own `Solved!`.
+
+- Paper colors with the red `--primary` of Home: `.gazette-play-finish` on the play container turns off the blue `--play-accent` of the game.
+- One centered column, `min(100%, 24rem)`, `1rem` at the sides and `max(1rem, var(--safe-*))` at the top and bottom, in four groups: the result, the comparison, the counters, the links. The free height is shared equally above, between and below the groups (auto margins, like `space-evenly`); when they are taller than the screen, it scrolls from the top. The screen fades in over 0.35s.
+- The result: the level and, for a clean win, a bold red `Clean win` in an uppercase `--type-label` line tracked `0.22em`; `Puzzle solved` as the `h1`; the time; the status line. The status line keeps one line of height when empty. It holds the new place or `Personal best` (uppercase bold red `--type-small`, underlined `1.5px`, only the place when both happen), or why a win is not rated (italic muted `--type-lead`; a no-break space keeps `not rated` together).
+- The comparison, under the double rule: the time scale and a phrase (`2:25 faster than your average`, italic muted `--type-body`), or `First clean win on this level`, or no group at all for a win that is not clean when the player has no clean win on the level yet.
+- The scale (`FinishTimeScale.tsx`): a line with `6px` of room at each end, ticks without labels at its quarters, three dots at `t / (1.12 × the longest time)`. This game is a filled red dot above the other two; the averages are hollow. `This game` and its time sit above the line, `Your average` and `Everyone` below it, each centered on its dot (uppercase `--type-label`, the time in `--type-body`). A label stays inside the line, and the two lower labels keep `0.75rem` between them (`useScaleLabelLayout` measures them, `placeScaleLabels` places them); the dots stay where they are. The line, ticks and dots are hidden from screen readers; the labels are read in order with their times.
+- The counters, under a thin rule: `mistakes N · hints N · pencil N` in muted `--type-body`, the numbers in ink. The links are `Party results` (a party game only) and `Rating`, uppercase semibold muted `--type-small` buttons of at least 44×44px. Both rows break only after a dot (`FinishDotRow.tsx`): no item wraps inside and no line starts with a dot.
 
 ## My Stats
 

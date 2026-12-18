@@ -1,0 +1,234 @@
+/* The finish screen of a solo or party game: four groups in a centered column. */
+
+/* Auto margins share the free height equally above, between and below the groups, as
+   space-evenly would; when the groups are taller than the screen they are 0, so the screen
+   scrolls from its top instead of cutting it off. */
+.gazette-finish {
+  display: flex;
+  min-height: 100%;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  padding: max(1rem, var(--safe-top)) 1rem max(1rem, var(--safe-bottom));
+  color: var(--ink);
+  text-align: center;
+  animation: gazette-finish-enter 0.35s ease-out;
+}
+
+.gazette-finish-group {
+  width: min(100%, 24rem);
+  margin-top: auto;
+}
+
+.gazette-finish-group:last-child {
+  margin-bottom: auto;
+}
+
+@keyframes gazette-finish-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gazette-finish-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.gazette-finish-clean {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.gazette-finish-title {
+  margin: 0.375rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--type-title);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--primary);
+}
+
+/* Outside the type scale: the time is the picture of this screen. --finish-time-chars is the
+   length of the time, at least 5, so 125:30 is 5/6 of the size of 99:59. */
+.gazette-finish-time {
+  margin: 1rem 0 0.25rem;
+  font-size: calc(min(27vw, 7rem) * 5 / var(--finish-time-chars));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* An empty status line still takes one line of the rating news. */
+.gazette-finish-status {
+  min-height: calc(var(--type-small) * 1.35);
+  margin: 0;
+  font-size: var(--type-small);
+  line-height: 1.35;
+}
+
+.gazette-finish-news {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  color: var(--primary);
+}
+
+.gazette-finish-reason {
+  font-size: var(--type-lead);
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+
+.gazette-finish-rule {
+  margin: 0 0 0.875rem;
+}
+
+.gazette-finish-phrase {
+  margin: 0.375rem 0 0;
+  font-size: var(--type-body);
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+
+/* Rows that break only after a dot: counters and links. */
+.gazette-finish-row-item {
+  white-space: nowrap;
+}
+
+.gazette-finish-row-dot {
+  margin: 0 0.3rem 0 0.55rem;
+  opacity: 0.5;
+}
+
+.gazette-finish-counters {
+  font-size: var(--type-body);
+  color: var(--muted-foreground);
+}
+
+.gazette-finish-count {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.gazette-finish-links {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.gazette-finish-link {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  transition: color 140ms ease;
+}
+
+.gazette-finish-link:hover:not(:disabled) {
+  color: var(--primary);
+}
+
+.gazette-finish-link:disabled {
+  opacity: 0.5;
+}
+
+/* The scale: this game above the line, the two averages under it. 6px of room on each side. */
+.gazette-finish-scale {
+  margin: 0 6px;
+}
+
+.gazette-finish-scale-row {
+  display: grid;
+}
+
+/* Every label of a row sits in the one cell and is moved to its center in px. */
+.gazette-finish-scale-label {
+  grid-area: 1 / 1;
+  justify-self: start;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+
+.gazette-finish-scale-time {
+  display: block;
+  font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.gazette-finish-scale-label.is-this-game .gazette-finish-scale-time {
+  color: var(--primary);
+}
+
+.gazette-finish-scale-track {
+  position: relative;
+  height: 12px;
+  margin: 2px 0 6px;
+}
+
+.gazette-finish-scale-line {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.gazette-finish-scale-tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background: var(--rule);
+}
+
+.gazette-finish-scale-dot {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--rule);
+  border-radius: 50%;
+  background: var(--background);
+  transform: translateX(-50%);
+}
+
+.gazette-finish-scale-dot.is-this-game {
+  border-color: var(--primary);
+  background: var(--primary);
+}

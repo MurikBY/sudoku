@@ -656,9 +656,13 @@ html.dark .gazette-pad-key-sticky {
   flex-direction: column;
   overflow: hidden;
   color: var(--ink);
+  --play-section-gap: clamp(0.35rem, 2vh, 1rem);
+}
+
+/* A game is blue; its finish screen is paper again, with the red of Home. */
+.gazette-play:not(.gazette-play-finish) {
   --primary: var(--play-accent);
   --ring: var(--play-accent);
-  --play-section-gap: clamp(0.35rem, 2vh, 1rem);
 }
 
 .gazette-toolbar,
@@ -884,47 +888,6 @@ html.dark .gazette-pad-key-sticky {
   align-items: center;
   justify-content: center;
   padding: 1rem 1rem max(1rem, var(--safe-bottom));
-}
-
-.completion-card {
-  position: relative;
-  width: min(100%, 24rem);
-  background: var(--card);
-}
-
-.completion-card-close {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.55rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--muted-foreground);
-  transition: color 140ms ease;
-}
-
-.completion-card-close:hover {
-  color: var(--primary);
-}
-
-.completion-card-enter {
-  animation: completion-card-enter 0.35s ease-out;
-}
-
-@keyframes completion-card-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .gazette-play-analysis-label {

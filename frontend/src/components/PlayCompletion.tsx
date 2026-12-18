@@ -1,20 +1,17 @@
 import type { CompletionRecap, Game } from "@/api/types";
-import { CompletionCard } from "@/components/CompletionCard";
-import { formatElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
-import type { GameAssists } from "@/lib/play/gameSettings";
+import { FinishScreen } from "@/components/FinishScreen";
 import type { PlayMode } from "@/lib/play/playMode";
 import { useUiText } from "@/hooks/useUiText";
 
 type PlayCompletionProps = {
   game: Game;
-  assists: GameAssists;
   mode: PlayMode;
   isCompleted: boolean;
+  showFinish: boolean;
   showAnalysisSolved: boolean;
   lessonKeepSolving: boolean;
-  onLeaveToHome: () => void;
   onOpenRating: () => void;
-  onOpenPartyResults?: (partyId: string) => void;
+  onOpenPartyResults: (partyId: string) => void;
 };
 
 function requireCompletionRecap(recap: CompletionRecap | null): CompletionRecap {
@@ -24,14 +21,23 @@ function requireCompletionRecap(recap: CompletionRecap | null): CompletionRecap 
   return recap;
 }
 
+function partyResultsOpener(
+  partyId: string | null,
+  onOpenPartyResults: (partyId: string) => void,
+): (() => void) | null {
+  if (partyId === null) {
+    return null;
+  }
+  return () => onOpenPartyResults(partyId);
+}
+
 export function PlayCompletion({
   game,
-  assists,
   mode,
   isCompleted,
+  showFinish,
   showAnalysisSolved,
   lessonKeepSolving,
-  onLeaveToHome,
   onOpenRating,
   onOpenPartyResults,
 }: PlayCompletionProps) {
@@ -67,32 +73,13 @@ export function PlayCompletion({
         </div>
       )}
 
-      {isCompleted && mode.kind === "solo" && (
-        <div className="gazette-play-complete">
-          <div className="gazette-play-complete-inner">
-            <CompletionCard
-              difficulty={game.difficulty}
-              formattedElapsed={formatElapsedSeconds(game.elapsed_seconds)}
-              mistakesCount={game.mistakes_count}
-              hintsCount={game.hints_count}
-              pencilCount={game.pencil_count}
-              completion={requireCompletionRecap(game.completion ?? null)}
-              assists={assists}
-              onClose={onLeaveToHome}
-              onOpenRating={onOpenRating}
-              onPartyResults={
-                game.party_id && onOpenPartyResults
-                  ? () => {
-                      if (!game.party_id) {
-                        return;
-                      }
-                      onOpenPartyResults(game.party_id);
-                    }
-                  : undefined
-              }
-            />
-          </div>
-        </div>
+      {showFinish && (
+        <FinishScreen
+          game={game}
+          recap={requireCompletionRecap(game.completion ?? null)}
+          onOpenRating={onOpenRating}
+          onOpenPartyResults={partyResultsOpener(game.party_id ?? null, onOpenPartyResults)}
+        />
       )}
     </>
   );

@@ -7,6 +7,7 @@ import { PlayMasthead } from "@/components/PlayMasthead";
 import { usePlayPageState } from "@/hooks/usePlayPageState";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { useUiText } from "@/hooks/useUiText";
+import { cn } from "@/lib/classNames";
 import type { Game } from "@/api/types";
 import type { GameAssists } from "@/lib/play/gameSettings";
 import type { PlayMode } from "@/lib/play/playMode";
@@ -20,7 +21,7 @@ type PlayPageProps = {
   onLeaveToHome: () => void;
   onStatsRefresh?: () => void;
   onOpenRating: () => void;
-  onOpenPartyResults?: (partyId: string) => void;
+  onOpenPartyResults: (partyId: string) => void;
   mode: PlayMode;
 };
 
@@ -55,18 +56,21 @@ export function PlayPage({
   useTelegramBack(playBackHandler(mode, onLeaveToHome));
 
   return (
-    <div className="gazette-play">
-      <PlayMasthead
-        mode={mode}
-        isPlaying={play.isPlaying}
-        isPartyGame={isPartyGame}
-        difficulty={game.difficulty}
-        lobbyOpen={session.lobbyOpen}
-        isPaused={isPaused}
-        lessonTechnique={game.lesson_technique ?? null}
-        onToggleLobby={() => session.setLobbyOpen((current) => !current)}
-        onTogglePause={onTogglePause}
-      />
+    <div className={cn("gazette-play", play.showFinish && "gazette-play-finish")}>
+      {/* The finish screen names the level in its own subtitle. */}
+      {!play.showFinish && (
+        <PlayMasthead
+          mode={mode}
+          isPlaying={play.isPlaying}
+          isPartyGame={isPartyGame}
+          difficulty={game.difficulty}
+          lobbyOpen={session.lobbyOpen}
+          isPaused={isPaused}
+          lessonTechnique={game.lesson_technique ?? null}
+          onToggleLobby={() => session.setLobbyOpen((current) => !current)}
+          onTogglePause={onTogglePause}
+        />
+      )}
       {isPartyGame && (
         <PartyLobbyProgressPanel
           open={session.lobbyOpen}
@@ -93,12 +97,11 @@ export function PlayPage({
       )}
       <PlayCompletion
         game={game}
-        assists={assists}
         mode={mode}
         isCompleted={play.isCompleted}
+        showFinish={play.showFinish}
         showAnalysisSolved={play.showAnalysisSolved}
         lessonKeepSolving={play.lessonCards.keepSolving}
-        onLeaveToHome={onLeaveToHome}
         onOpenRating={onOpenRating}
         onOpenPartyResults={onOpenPartyResults}
       />

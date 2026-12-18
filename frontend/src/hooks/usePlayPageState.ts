@@ -42,6 +42,8 @@ export function usePlayPageState({
   const isPlaying = phase === "playing" && game.status === "in_progress";
   const isCompleted = phase === "completed";
   const showAnalysisSolved = isCompleted && mode.kind === "analysis";
+  // Solo and party games finish on the finish screen; lessons and analyses keep their board.
+  const showFinish = isCompleted && mode.kind === "solo";
   const lessonCards = useLessonCards({ mode, game, isPlaying, isCompleted });
   const timer = useGameTimer({
     gameId: game.id,
@@ -78,6 +80,7 @@ export function usePlayPageState({
     getElapsedSeconds,
     isPlaying,
     isCompleted,
+    showFinish,
     showAnalysisSolved,
     completionNeedsRetry: board.error === COMPLETION_CONNECTION_ERROR && shouldAutoComplete(game),
     flashes: { animatedMistakeIndex, hintedCellIndex, flashedCellIndices, celebratingIndices },

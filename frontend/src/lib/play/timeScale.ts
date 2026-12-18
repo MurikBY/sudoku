@@ -4,6 +4,13 @@ const SCALE_HEADROOM = 1.12;
 // Unlabelled ticks at the quarters of the line.
 export const SCALE_TICKS = [0, 0.25, 0.5, 0.75] as const;
 
+// One value for each time on the scale: seconds, a fraction of the line, or a label center in px.
+export type ScaleValues = {
+  thisGame: number;
+  yourAverage: number;
+  everyone: number;
+};
+
 // Fractions of the line, zero on the left.
 export function scalePositions(seconds: readonly number[]): number[] {
   const longest = Math.max(...seconds);
