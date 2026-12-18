@@ -308,7 +308,7 @@ describe("HomePage in Belarusian", () => {
 
     expect(screen.getByRole("button", { name: "Навучанне" })).toBeInTheDocument();
     expect(
-      screen.getByText("Сетку судоку можна цалкам запоўніць прыкладна 6,67×10²¹ спосабамі."),
+      screen.getByText("Судоку можна запоўніць прыкладна 6,67×10²¹ спосабамі."),
     ).toBeInTheDocument();
   });
 
