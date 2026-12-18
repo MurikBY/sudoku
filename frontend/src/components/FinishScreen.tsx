@@ -113,7 +113,6 @@ function FinishStat({ word, count }: { word: string; count: number }) {
   );
 }
 
-// Mistakes and hints decide whether the win is rated, so they stand large; pencil marks do not.
 function FinishCounters({ game }: { game: Game }) {
   const { t } = useUiText();
   return (
@@ -121,10 +120,8 @@ function FinishCounters({ game }: { game: Game }) {
       <div className="gazette-finish-stats">
         <FinishStat word={t("play.mistakes")} count={game.mistakes_count} />
         <FinishStat word={t("play.hints")} count={game.hints_count} />
+        <FinishStat word={t("review.pencil")} count={game.pencil_count} />
       </div>
-      <p className="gazette-finish-pencil">
-        {t("review.pencil")} <b className="gazette-finish-pencil-count">{game.pencil_count}</b>
-      </p>
     </section>
   );
 }

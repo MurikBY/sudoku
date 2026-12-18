@@ -117,11 +117,11 @@
   font-size: var(--type-cta);
 }
 
-/* Mistakes and hints: a large number over its word, side by side; pencil marks in a small line. */
+/* Mistakes, hints and pencil marks: a large number over its word, in three equal columns. */
 .gazette-finish-stats {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 6.5rem));
   justify-content: center;
-  gap: 2.5rem;
 }
 
 .gazette-finish-stat {
@@ -146,17 +146,6 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-foreground);
-}
-
-.gazette-finish-pencil {
-  margin: 0.5rem 0 0;
-  font-size: var(--type-small);
-  color: var(--muted-foreground);
-}
-
-.gazette-finish-pencil-count {
-  font-weight: 400;
-  color: var(--ink);
 }
 
 /* The links break only after a dot. */
@@ -202,9 +191,11 @@
   opacity: 0.5;
 }
 
-/* The scale: this game above the line, the two averages under it. 6px of room on each side. */
+/* The scale: this game above the line, the two averages under it. Two thirds of the column,
+   centered. */
 .gazette-finish-scale {
-  margin: 0 6px;
+  width: calc(100% * 2 / 3);
+  margin: 0 auto;
 }
 
 .gazette-finish-scale-row {
