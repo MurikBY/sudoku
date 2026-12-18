@@ -1,6 +1,7 @@
 import { type KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import { CellNotesMarks } from "@/components/CellNotesMarks";
+import { useUiText, type UiTextTranslate } from "@/hooks/useUiText";
 import { GRID_SIDE, isBoxBorderBottom, isBoxBorderRight, rowCol } from "@/lib/play/sudokuGrid";
 import { cn } from "@/lib/classNames";
 
@@ -41,16 +42,17 @@ function cellAriaLabel(
   digitDisplay: string,
   isGiven: boolean,
   notes: readonly number[],
+  t: UiTextTranslate,
 ): string {
   const { row, col } = rowCol(index);
-  const value = digitDisplay === "" ? "empty" : digitDisplay;
-  const parts = [`Row ${row + 1}, column ${col + 1}`, value];
+  const value = digitDisplay === "" ? t("play.cellEmpty") : digitDisplay;
+  const parts = [t("play.cell", { r: row + 1, c: col + 1 }), value];
   if (isGiven) {
-    parts.push("given");
+    parts.push(t("play.cellGiven"));
   }
   if (notes.length > 0) {
     const ordered = [...notes].sort((left, right) => left - right);
-    parts.push(`notes ${ordered.join(" ")}`);
+    parts.push(t("play.notes", { d: ordered.join(" ") }));
   }
   return parts.join(", ");
 }
@@ -176,6 +178,7 @@ export function SudokuGridCell({
   onDigit,
   onClear,
 }: SudokuGridCellProps) {
+  const { t } = useUiText();
   const { row, col } = rowCol(index);
   const showNotes = state.digitDisplay === "" && state.notes.length > 0;
   return (
@@ -183,7 +186,7 @@ export function SudokuGridCell({
       type="button"
       data-cell-index={index}
       tabIndex={cellTabIndex(selectedIndex, index)}
-      aria-label={cellAriaLabel(index, state.digitDisplay, state.isGiven, state.notes)}
+      aria-label={cellAriaLabel(index, state.digitDisplay, state.isGiven, state.notes, t)}
       aria-pressed={state.isSelected}
       onClick={(event) => {
         // Pointer input selects on pointerup. detail 0 is a keyboard or assistive click.

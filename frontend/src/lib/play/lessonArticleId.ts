@@ -3,6 +3,7 @@ import {
   techniqueArticle,
   type TechniqueArticleId,
 } from "@/content/techniquesGuideCopy";
+import type { Language } from "@/lib/i18n/language";
 
 export function lessonArticleId(technique: string | null): TechniqueArticleId {
   if (technique === null) {
@@ -14,6 +15,7 @@ export function lessonArticleId(technique: string | null): TechniqueArticleId {
   return technique as TechniqueArticleId;
 }
 
-export function lessonHudTitle(technique: string | null): string {
-  return techniqueArticle("en", lessonArticleId(technique)).name;
+// Technique names stay English in every language; only the pencil marks article is translated.
+export function lessonHudTitle(technique: string | null, language: Language): string {
+  return techniqueArticle(language, lessonArticleId(technique)).name;
 }

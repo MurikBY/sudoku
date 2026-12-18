@@ -10,6 +10,7 @@ import { SudokuGrid } from "@/components/SudokuGrid";
 import { useReviewReplay } from "@/hooks/useReviewReplay";
 import { useReviewShare } from "@/hooks/useReviewShare";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
+import { useUiText } from "@/hooks/useUiText";
 import { formatByNickname } from "@/lib/format/formatByNickname";
 import type { UiTextKey } from "@/content/uiText/en";
 
@@ -30,6 +31,7 @@ export function GameReviewPage({
   playFromHereBusy = false,
   playFromHereError = null,
 }: GameReviewPageProps) {
+  const { language } = useUiText();
   const replay = useReviewReplay(review);
   const share = useReviewShare(review, replay.currentGrid, replay.notes);
   useTelegramBack(onBack);
@@ -40,7 +42,7 @@ export function GameReviewPage({
 
       <div className="gazette-review-body">
         <div className="gazette-review-meta-by">
-          <span>{formatByNickname(review.display_name)}</span>
+          <span>{formatByNickname(review.display_name, language)}</span>
         </div>
         <ReviewMeta review={review} onOpenParty={onOpenParty} />
         <ReviewShareActions shareCode={review.share_code} share={share} />

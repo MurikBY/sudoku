@@ -19,9 +19,9 @@ type PlayMastheadProps = {
 
 // Lobby and Pause belong to a game in progress; a lesson, an analysis, or a finished game has none.
 export function PlayMasthead(props: PlayMastheadProps) {
-  const { t } = useUiText();
+  const { language, t } = useUiText();
   if (props.mode.kind === "lesson") {
-    return <ScreenHeader title={lessonHudTitle(props.lessonTechnique)} />;
+    return <ScreenHeader title={lessonHudTitle(props.lessonTechnique, language)} />;
   }
   if (props.mode.kind === "analysis") {
     return <ScreenHeader title={t("play.analysis")} />;

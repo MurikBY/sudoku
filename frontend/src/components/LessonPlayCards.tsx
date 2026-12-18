@@ -1,8 +1,9 @@
-import { useUiText } from "@/hooks/useUiText";
+import { useUiText, type UiTextTranslate } from "@/hooks/useUiText";
 import { lessonArticleId } from "@/lib/play/lessonArticleId";
 import type { PlayMode } from "@/lib/play/playMode";
 import { lessonStartBrief, techniqueArticle } from "@/content/techniquesGuideCopy";
 import type { UiTextKey } from "@/content/uiText/en";
+import type { Language } from "@/lib/i18n/language";
 
 function LessonBriefCard({
   technique,
@@ -37,15 +38,12 @@ function LessonBriefCard({
   );
 }
 
-function lessonSuccessCopy(technique: string): { title: string; body: string } {
+function lessonSuccessBody(technique: string, language: Language, t: UiTextTranslate): string {
   const articleId = lessonArticleId(technique);
   if (articleId === "pencil") {
-    return { title: "Correct!", body: "You filled in the missing pencil marks." };
+    return t("learn.pencilDone");
   }
-  return {
-    title: "Correct!",
-    body: `That was ${techniqueArticle("en", articleId).name}.`,
-  };
+  return t("learn.thatWas", { technique: techniqueArticle(language, articleId).name });
 }
 
 function LessonSuccessCard({
@@ -63,11 +61,10 @@ function LessonSuccessCard({
   onTryAnotherPuzzle: () => void;
   onBackToGuide: () => void;
 }) {
-  const { t } = useUiText();
+  const { language, t } = useUiText();
   if (technique === null) {
     throw new Error("lesson game missing lesson_technique");
   }
-  const copy = lessonSuccessCopy(technique);
   return (
     <div
       className="lesson-brief-overlay"
@@ -79,9 +76,9 @@ function LessonSuccessCard({
       <div className="lesson-brief-card lesson-brief-card-success">
         <div className="lesson-success-copy">
           <p id="lesson-success-title" className="lesson-brief-title">
-            {copy.title}
+            {t("learn.correct")}
           </p>
-          <p className="lesson-brief-body">{copy.body}</p>
+          <p className="lesson-brief-body">{lessonSuccessBody(technique, language, t)}</p>
         </div>
         {practiceError !== null && (
           <p className="gazette-guide-paragraph gazette-guide-technique-error">
@@ -90,7 +87,7 @@ function LessonSuccessCard({
         )}
         <div className="lesson-brief-actions">
           <button type="button" className="lesson-brief-action" onClick={onKeepSolving}>
-            Continue solving this puzzle
+            {t("learn.continue")}
           </button>
           <button
             type="button"
@@ -98,10 +95,10 @@ function LessonSuccessCard({
             disabled={practiceBusy}
             onClick={onTryAnotherPuzzle}
           >
-            Try another puzzle of this lesson
+            {t("learn.another")}
           </button>
           <button type="button" className="lesson-brief-action" onClick={onBackToGuide}>
-            Return to Learning
+            {t("learn.return")}
           </button>
         </div>
       </div>

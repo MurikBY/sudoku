@@ -4,11 +4,11 @@ import type { GameAssists, AssistKey } from "@/lib/play/gameSettings";
 import { ASSIST_ROWS } from "@/lib/play/gameSettings";
 
 const ASSIST_DETAIL_GROUPS: {
-  title: string;
+  titleKey: UiTextKey;
   keys: AssistKey[];
 }[] = [
   {
-    title: "Board help",
+    titleKey: "assist.group",
     keys: [
       "highlightPeers",
       "highlightSameDigit",
@@ -34,8 +34,8 @@ export function AssistsDetailGroups({ assists }: { assists: GameAssists }) {
   return (
     <div className="assists-detail">
       {ASSIST_DETAIL_GROUPS.map((group) => (
-        <div key={group.title} className="assists-detail-group">
-          <p className="assists-detail-group-title">{group.title}</p>
+        <div key={group.titleKey} className="assists-detail-group">
+          <p className="assists-detail-group-title">{t(group.titleKey)}</p>
           <ul className="assists-detail-list">
             {group.keys.map((key) => {
               const isOn = assists[key];
@@ -47,7 +47,7 @@ export function AssistsDetailGroups({ assists }: { assists: GameAssists }) {
                       isOn ? "assists-detail-state assists-detail-state-on" : "assists-detail-state"
                     }
                   >
-                    {isOn ? "On" : "Off"}
+                    {isOn ? t("common.on") : t("common.off")}
                   </span>
                 </li>
               );

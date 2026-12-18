@@ -39,7 +39,7 @@ export function GameToolbar({
   stickyDigit,
   pencilActive,
 }: GameToolbarProps) {
-  const { t } = useUiText();
+  const { language, t } = useUiText();
   const { shownHint, toggleModeHint } = useToolbarModeHint(stickyDigit, pencilActive);
   const { observeRow, wordRef } = useTimeWordFit();
 
@@ -47,7 +47,7 @@ export function GameToolbar({
     return (
       <div className="gazette-toolbar">
         <span className="gazette-toolbar-analysis-by">
-          {formatByNickname(mode.solverDisplayName)}
+          {formatByNickname(mode.solverDisplayName, language)}
         </span>
       </div>
     );

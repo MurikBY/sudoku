@@ -10,6 +10,8 @@ type UiTextContextValue = {
   t: (key: UiTextKey, params?: TemplateParams) => string;
 };
 
+export type UiTextTranslate = UiTextContextValue["t"];
+
 export const UiTextContext = createContext<UiTextContextValue | null>(null);
 
 export function useUiText(): UiTextContextValue {

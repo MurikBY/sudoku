@@ -1,6 +1,7 @@
 import type { CellNotesMap } from "@/api/types";
 import { SudokuGridCell, type CellState } from "@/components/SudokuGridCell";
 import { useNotePaintPointer } from "@/hooks/useNotePaintPointer";
+import { useUiText } from "@/hooks/useUiText";
 import {
   cellDigitValue,
   cellDisplayValue,
@@ -134,6 +135,7 @@ function cellStateAt(grid: ResolvedGridProps, highlights: Highlights, index: num
 }
 
 export function SudokuGrid(props: SudokuGridProps) {
+  const { t } = useUiText();
   const grid = resolveGridProps(props);
   const { notePaintEnabled, onSelectCell, onPaintCell } = grid;
   const pointer = useNotePaintPointer({ notePaintEnabled, onSelectCell, onPaintCell });
@@ -147,7 +149,7 @@ export function SudokuGrid(props: SudokuGridProps) {
         notePaintEnabled && "sudoku-grid-frame-note-paint",
       )}
     >
-      <div className="sudoku-grid" role="group" aria-label="Sudoku board" {...pointer}>
+      <div className="sudoku-grid" role="group" aria-label={t("play.board")} {...pointer}>
         {Array.from({ length: 81 }, (_, index) => (
           <SudokuGridCell
             key={index}
