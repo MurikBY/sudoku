@@ -22,8 +22,8 @@ from tests.fixtures import KNOWN_PUZZLE, KNOWN_SOLUTION
 from tests.log_capture import capture_logger
 from tests.player_language import store_language
 
-EASY_TENTH_USER_ID = 1010
-EASY_ELEVENTH_USER_ID = 1011
+TENTH_USER_ID = 1010
+ELEVENTH_USER_ID = 1011
 
 
 def test_build_top10_drop_message_uses_difficulty_name() -> None:
@@ -84,11 +84,12 @@ async def _ejected(session: AsyncSession, game: Game) -> int | None:
     return await ejected_top10_user_id(session, game, await completion_ranks(session, game))
 
 
-async def _seed_easy_top10(session: AsyncSession) -> None:
+async def _seed_top10(session: AsyncSession, difficulty: Difficulty) -> None:
     for index in range(10):
         await _add_completed_game(
             session,
             1001 + index,
+            difficulty=difficulty,
             elapsed_seconds=100 + index * 10,
         )
 
@@ -98,13 +99,13 @@ async def test_ejected_top10_when_new_player_enters(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
     async with isolated_session_factory() as session:
-        await _seed_easy_top10(session)
+        await _seed_top10(session, Difficulty.easy)
         entering = await _add_completed_game(
             session,
-            EASY_ELEVENTH_USER_ID,
+            ELEVENTH_USER_ID,
             elapsed_seconds=50,
         )
-        assert await _ejected(session, entering) == EASY_TENTH_USER_ID
+        assert await _ejected(session, entering) == TENTH_USER_ID
 
 
 @pytest.mark.asyncio
@@ -118,7 +119,7 @@ async def test_ejected_top10_none_when_board_had_fewer_than_ten(
                 1001 + index,
                 elapsed_seconds=100 + index * 10,
             )
-        tenth = await _add_completed_game(session, EASY_TENTH_USER_ID, elapsed_seconds=50)
+        tenth = await _add_completed_game(session, TENTH_USER_ID, elapsed_seconds=50)
         assert await _ejected(session, tenth) is None
 
 
@@ -127,7 +128,7 @@ async def test_ejected_top10_none_when_existing_top10_improves(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
     async with isolated_session_factory() as session:
-        await _seed_easy_top10(session)
+        await _seed_top10(session, Difficulty.easy)
         improved = await _add_completed_game(session, 1001, elapsed_seconds=40)
         assert await _ejected(session, improved) is None
 
@@ -137,18 +138,18 @@ async def test_ejected_top10_when_eleventh_moves_into_tenth(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
     async with isolated_session_factory() as session:
-        await _seed_easy_top10(session)
+        await _seed_top10(session, Difficulty.easy)
         await _add_completed_game(
             session,
-            EASY_ELEVENTH_USER_ID,
+            ELEVENTH_USER_ID,
             elapsed_seconds=250,
         )
         entering = await _add_completed_game(
             session,
-            EASY_ELEVENTH_USER_ID,
+            ELEVENTH_USER_ID,
             elapsed_seconds=105,
         )
-        assert await _ejected(session, entering) == EASY_TENTH_USER_ID
+        assert await _ejected(session, entering) == TENTH_USER_ID
 
 
 @pytest.mark.asyncio
@@ -156,22 +157,22 @@ async def test_ejected_top10_none_for_dirty_or_analysis(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
     async with isolated_session_factory() as session:
-        await _seed_easy_top10(session)
+        await _seed_top10(session, Difficulty.easy)
         dirty = await _add_completed_game(
             session,
-            EASY_ELEVENTH_USER_ID,
+            ELEVENTH_USER_ID,
             elapsed_seconds=50,
             mistakes_count=1,
         )
         analysis = await _add_completed_game(
             session,
-            EASY_ELEVENTH_USER_ID + 1,
+            ELEVENTH_USER_ID + 1,
             elapsed_seconds=40,
             is_analysis=True,
         )
         lesson = await _add_completed_game(
             session,
-            EASY_ELEVENTH_USER_ID + 2,
+            ELEVENTH_USER_ID + 2,
             elapsed_seconds=30,
             is_lesson=True,
         )
@@ -185,10 +186,10 @@ async def test_ejected_top10_ignores_other_difficulty(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
     async with isolated_session_factory() as session:
-        await _seed_easy_top10(session)
+        await _seed_top10(session, Difficulty.easy)
         medium = await _add_completed_game(
             session,
-            EASY_ELEVENTH_USER_ID,
+            ELEVENTH_USER_ID,
             difficulty=Difficulty.medium,
             elapsed_seconds=50,
         )
@@ -209,17 +210,17 @@ async def test_reset_and_rewin_does_not_message_the_same_player_again(
 ) -> None:
     bot = _RecordingBot()
     async with isolated_session_factory() as session:
-        await _seed_easy_top10(session)
+        await _seed_top10(session, Difficulty.easy)
         for _attempt in range(3):
-            win = await _add_completed_game(session, EASY_ELEVENTH_USER_ID, elapsed_seconds=50)
+            win = await _add_completed_game(session, ELEVENTH_USER_ID, elapsed_seconds=50)
             await announce_completion(cast(Bot, bot), session, win)
             await drain()
-            attacker = await session.get(User, EASY_ELEVENTH_USER_ID)
+            attacker = await session.get(User, ELEVENTH_USER_ID)
             assert attacker is not None
             await reset_user_play_data(session, attacker)
 
     assert bot.messages == [
-        (EASY_TENTH_USER_ID, build_top10_drop_message(Difficulty.easy, Language.en)),
+        (TENTH_USER_ID, build_top10_drop_message(Difficulty.easy, Language.en)),
     ]
 
 
@@ -229,19 +230,13 @@ async def test_top10_drop_message_speaks_the_dropped_player_language(
 ) -> None:
     bot = _RecordingBot()
     async with isolated_session_factory() as session:
-        for index in range(10):
-            await _add_completed_game(
-                session,
-                1001 + index,
-                difficulty=Difficulty.hard,
-                elapsed_seconds=100 + index * 10,
-            )
-        await store_language(session, EASY_TENTH_USER_ID, Language.be)
-        await upsert_telegram_user(session, EASY_ELEVENTH_USER_ID, "attacker")
-        await store_language(session, EASY_ELEVENTH_USER_ID, Language.uk)
+        await _seed_top10(session, Difficulty.hard)
+        await store_language(session, TENTH_USER_ID, Language.be)
+        await upsert_telegram_user(session, ELEVENTH_USER_ID, "attacker")
+        await store_language(session, ELEVENTH_USER_ID, Language.uk)
         win = await _add_completed_game(
             session,
-            EASY_ELEVENTH_USER_ID,
+            ELEVENTH_USER_ID,
             difficulty=Difficulty.hard,
             elapsed_seconds=50,
         )
@@ -250,7 +245,7 @@ async def test_top10_drop_message_speaks_the_dropped_player_language(
 
     assert bot.messages == [
         (
-            EASY_TENTH_USER_ID,
+            TENTH_USER_ID,
             "Вас выцеснілі з топ-10 «Цяжкі». Згуляйце чыста, каб вярнуцца.",
         ),
     ]
@@ -264,13 +259,13 @@ async def test_top10_drop_message_logs_the_delivery(
     bot = _RecordingBot()
     capture_logger(caplog, monkeypatch, "app.services.rating_notify", logging.INFO)
 
-    await send_top10_drop_message(cast(Bot, bot), EASY_TENTH_USER_ID, Difficulty.easy, Language.en)
+    await send_top10_drop_message(cast(Bot, bot), TENTH_USER_ID, Difficulty.easy, Language.en)
 
     assert bot.messages == [
-        (EASY_TENTH_USER_ID, build_top10_drop_message(Difficulty.easy, Language.en)),
+        (TENTH_USER_ID, build_top10_drop_message(Difficulty.easy, Language.en)),
     ]
     assert [r.message for r in caplog.records if r.name == "app.services.rating_notify"] == [
-        f"top10 drop notify: sent user_id={EASY_TENTH_USER_ID} difficulty=easy",
+        f"top10 drop notify: sent user_id={TENTH_USER_ID} difficulty=easy",
     ]
 
 
@@ -278,10 +273,10 @@ def test_cooldown_allows_one_message_per_player_and_difficulty_per_window() -> N
     now = {"seconds": 1_000.0}
     cooldown = Top10DropCooldown(clock=lambda: now["seconds"])
 
-    assert cooldown.claim(EASY_TENTH_USER_ID, Difficulty.easy)
-    assert not cooldown.claim(EASY_TENTH_USER_ID, Difficulty.easy)
-    assert cooldown.claim(EASY_TENTH_USER_ID, Difficulty.hard)
-    assert cooldown.claim(EASY_ELEVENTH_USER_ID, Difficulty.easy)
+    assert cooldown.claim(TENTH_USER_ID, Difficulty.easy)
+    assert not cooldown.claim(TENTH_USER_ID, Difficulty.easy)
+    assert cooldown.claim(TENTH_USER_ID, Difficulty.hard)
+    assert cooldown.claim(ELEVENTH_USER_ID, Difficulty.easy)
 
     now["seconds"] += TOP10_DROP_COOLDOWN_SECONDS
-    assert cooldown.claim(EASY_TENTH_USER_ID, Difficulty.easy)
+    assert cooldown.claim(TENTH_USER_ID, Difficulty.easy)
