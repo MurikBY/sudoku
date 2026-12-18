@@ -67,9 +67,15 @@ max-statements = 25
 [tool.ruff.lint.per-file-ignores]
 # Applied migrations are never edited, so their import order and length are frozen.
 "alembic/versions/*" = ["I", "PLR0915"]
-# Belarusian and Ukrainian bot texts: their Cyrillic letters are the language, not confusables.
+# Belarusian and Ukrainian bot texts and the tests that check them: their Cyrillic letters are
+# the language, not confusables.
 "app/services/bot_texts.py" = ["RUF001"]
-"tests/**" = ["ARG001", "PLR0913", "PLR0915", "RUF001"]
+"tests/test_bot_message_format.py" = ["RUF001"]
+"tests/test_code_invite.py" = ["RUF001"]
+"tests/test_parties.py" = ["RUF001"]
+"tests/test_preferences_api.py" = ["RUF001"]
+"tests/test_rating_drop_notify.py" = ["RUF001"]
+"tests/**" = ["ARG001", "PLR0913", "PLR0915"]
 
 [tool.mypy]
 strict = true
