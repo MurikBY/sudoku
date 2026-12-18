@@ -123,8 +123,8 @@ def build_game_invite_message(invite: GameInvite, language: Language) -> str:
     return "\n".join(lines)
 
 
-def _unavailable_template(texts: BotTexts, result: InviteUnavailable) -> str:
-    match result.kind:
+def _unavailable_template(texts: BotTexts, unavailable: InviteUnavailable) -> str:
+    match unavailable.kind:
         case "lobby_started":
             return texts.lobby_started
         case "lobby_closed":
@@ -132,12 +132,12 @@ def _unavailable_template(texts: BotTexts, result: InviteUnavailable) -> str:
         case "not_found":
             return texts.not_found
         case _:
-            assert_never(result.kind)
+            assert_never(unavailable.kind)
 
 
-def build_unavailable_message(result: InviteUnavailable, language: Language) -> str:
-    template = _unavailable_template(bot_texts(language), result)
-    return template.format(code=f"<code>{result.code}</code>")
+def build_unavailable_message(unavailable: InviteUnavailable, language: Language) -> str:
+    template = _unavailable_template(bot_texts(language), unavailable)
+    return template.format(code=f"<code>{unavailable.code}</code>")
 
 
 def _format_handle(name: str | None) -> str:

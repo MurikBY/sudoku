@@ -159,7 +159,7 @@ async def handle_invite_code(message: Message) -> None:
         raise RuntimeError("Telegram invite code message is missing from_user")
 
     async with open_session() as session:
-        result = await resolve_invite_code(session, code)
+        invite_lookup = await resolve_invite_code(session, code)
         languages = await languages_of_users(session, [from_user.id])
     language = languages[from_user.id]
 
@@ -171,42 +171,42 @@ async def handle_invite_code(message: Message) -> None:
     if not bot_username:
         await message.answer(bot_texts(language).no_link)
         return
-    await _answer_invite_lookup(message, result, language, bot_username)
+    await _answer_invite_lookup(message, invite_lookup, language, bot_username)
 
 
 async def _answer_invite_lookup(
     message: Message,
-    result: InviteLookup,
+    invite_lookup: InviteLookup,
     language: Language,
     bot_username: str,
 ) -> None:
     texts = bot_texts(language)
-    if isinstance(result, LobbyInvite):
+    if isinstance(invite_lookup, LobbyInvite):
         await message.answer(
-            build_lobby_invite_message(result, language),
+            build_lobby_invite_message(invite_lookup, language),
             parse_mode=ParseMode.HTML,
             reply_markup=_webapp_button(
                 bot_username,
                 label=texts.join_button,
-                start_param=f"lobby_{result.code}",
+                start_param=f"lobby_{invite_lookup.code}",
             ),
         )
         return
 
-    if isinstance(result, GameInvite):
+    if isinstance(invite_lookup, GameInvite):
         await message.answer(
-            build_game_invite_message(result, language),
+            build_game_invite_message(invite_lookup, language),
             parse_mode=ParseMode.HTML,
             reply_markup=_webapp_button(
                 bot_username,
                 label=texts.review_button,
-                start_param=f"review_{result.code}",
+                start_param=f"review_{invite_lookup.code}",
             ),
         )
         return
 
     await message.answer(
-        build_unavailable_message(result, language),
+        build_unavailable_message(invite_lookup, language),
         parse_mode=ParseMode.HTML,
     )
 
