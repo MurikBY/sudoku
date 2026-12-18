@@ -60,12 +60,14 @@ async def test_export_puzzle_to_chat_sends_document(
 async def test_export_caption_speaks_the_requester_language(
     async_client: AsyncClient,
     auth_headers: dict[str, str],
+    init_data_for,
     mock_puzzle_generation: None,
 ):
+    # The board belongs to an English-speaking player; the Ukrainian requester opened it by code.
     created = await async_client.post(
         "/api/games",
         json={"difficulty": "easy"},
-        headers=auth_headers,
+        headers=init_data_for(user_id=77, username="owner"),
     )
     game = created.json()
     await save_language(async_client, auth_headers, Language.uk)
