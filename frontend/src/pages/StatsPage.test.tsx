@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { fetchGameHistory } from "@/api/games";
@@ -64,15 +64,17 @@ describe("StatsPage", () => {
 
   it("goes Home when party results opened by a link fail to load", async () => {
     const arrow = installFakeBackButton();
-    vi.mocked(fetchPartyResults).mockRejectedValue(apiErrorFromStatus(404));
+    const partyLoad = deferred<PartyResults>();
+    vi.mocked(fetchPartyResults).mockReturnValue(partyLoad.promise);
     vi.mocked(fetchGameHistory).mockResolvedValue({ items: [], total: 0 });
     const onGoHome = vi.fn();
     renderPartyLink(onGoHome, vi.fn());
+    expect(screen.getByText("Loading party results…")).toBeInTheDocument();
 
-    expect(await screen.findByText("That item no longer exists.")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.queryByText("Loading party results…")).not.toBeInTheDocument(),
-    );
+    // act flushes the effect that closes the party view before the arrow is tapped.
+    await act(async () => partyLoad.reject(apiErrorFromStatus(404)));
+    expect(screen.getByText("That item no longer exists.")).toBeInTheDocument();
+    expect(screen.queryByText("Loading party results…")).not.toBeInTheDocument();
     act(() => arrow.tap());
 
     expect(onGoHome).toHaveBeenCalledOnce();

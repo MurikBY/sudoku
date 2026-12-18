@@ -83,8 +83,14 @@ export function partyResultsFixture(id: string): PartyResults {
 
 export function deferred<T = void>() {
   let resolveGate: (value: T) => void = () => {};
-  const promise = new Promise<T>((resolve) => {
+  let rejectGate: (reason: unknown) => void = () => {};
+  const promise = new Promise<T>((resolve, reject) => {
     resolveGate = resolve;
+    rejectGate = reject;
   });
-  return { promise, resolve: (value: T) => resolveGate(value) };
+  return {
+    promise,
+    resolve: (value: T) => resolveGate(value),
+    reject: (reason: unknown) => rejectGate(reason),
+  };
 }
