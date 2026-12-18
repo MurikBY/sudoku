@@ -50,6 +50,7 @@ from app.services.user_upsert import upsert_telegram_user
 from tests.fixtures import KNOWN_PUZZLE, KNOWN_SOLUTION, PARTY_ASSISTS
 from tests.log_capture import capture_logger
 from tests.player_language import save_language
+from tests.stored_users import require_user
 
 
 @pytest.fixture
@@ -857,13 +858,6 @@ async def test_concurrent_join_during_start_does_not_leave_a_member_without_a_ga
         assert all(member.user_id != guest_id for member in stored.members)
 
 
-async def _require_user(session, user_id: int) -> User:
-    user = await session.get(User, user_id)
-    if user is None:
-        raise RuntimeError(f"user missing: {user_id}")
-    return user
-
-
 async def _reject_while_start_holds_party_lock(
     isolated_session_factory,
     monkeypatch: pytest.MonkeyPatch,
@@ -888,7 +882,7 @@ async def _reject_while_start_holds_party_lock(
 
     async def run_start() -> None:
         async with isolated_session_factory() as session:
-            host = await _require_user(session, host_id)
+            host = await require_user(session, host_id)
             await start_party(session, host, party_id, Difficulty.easy)
 
     async def run_attempt() -> None:
@@ -920,7 +914,7 @@ async def test_leave_during_start_keeps_the_member_and_their_game(
         party_id = created.id
 
     async def attempt(session) -> None:
-        leaving = await _require_user(session, guest_id)
+        leaving = await require_user(session, guest_id)
         await leave_party(session, leaving, party_id)
 
     await _reject_while_start_holds_party_lock(
@@ -957,7 +951,7 @@ async def test_cancel_during_start_leaves_the_party_started(
         party_id = created.id
 
     async def attempt(session) -> None:
-        cancelling = await _require_user(session, host_id)
+        cancelling = await require_user(session, host_id)
         await cancel_party(session, cancelling, party_id)
 
     await _reject_while_start_holds_party_lock(
@@ -990,7 +984,7 @@ async def test_difficulty_change_during_start_keeps_the_started_difficulty(
         party_id = created.id
 
     async def attempt(session) -> None:
-        editing = await _require_user(session, host_id)
+        editing = await require_user(session, host_id)
         await update_party_difficulty(session, editing, party_id, Difficulty.hard)
 
     await _reject_while_start_holds_party_lock(
@@ -1042,7 +1036,7 @@ async def test_started_party_member_can_join_another_lobby(
     assert first_game_id is not None
 
     async with isolated_session_factory() as session:
-        guest = await _require_user(session, guest_id)
+        guest = await require_user(session, guest_id)
         joined = await join_party(session, guest, second_code)
         assert joined.id == second_party_id
         assert _member(joined, guest_id).game_id is None
@@ -1053,7 +1047,7 @@ async def test_started_party_member_can_join_another_lobby(
         assert started_game.status == GameStatus.in_progress
 
     async with isolated_session_factory() as session:
-        other_host = await _require_user(session, other_host_id)
+        other_host = await require_user(session, other_host_id)
         await start_party(session, other_host, second_party_id, Difficulty.easy)
 
     async with isolated_session_factory() as session:
@@ -1107,12 +1101,12 @@ async def test_join_during_start_keeps_the_guest_and_joins_the_other_lobby(
 
     async def run_start() -> None:
         async with isolated_session_factory() as session:
-            starting_host = await _require_user(session, host_id)
+            starting_host = await require_user(session, host_id)
             await start_party(session, starting_host, first_party_id, Difficulty.easy)
 
     async def run_join() -> None:
         async with isolated_session_factory() as session:
-            joining_guest = await _require_user(session, guest_id)
+            joining_guest = await require_user(session, guest_id)
             joined = await join_party(session, joining_guest, second_code)
             assert joined.id == second_party_id
 

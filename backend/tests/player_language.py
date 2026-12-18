@@ -4,8 +4,8 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.enums import Language
-from app.models.user import User
 from app.services.preferences_service import DEFAULT_PREFERENCES
+from tests.stored_users import require_user
 
 
 def preferences_in_language(language: Language) -> dict[str, Any]:
@@ -27,8 +27,6 @@ async def save_language(
 
 
 async def store_language(session: AsyncSession, user_id: int, language: Language) -> None:
-    user = await session.get(User, user_id)
-    if user is None:
-        raise RuntimeError(f"user not found: {user_id}")
+    user = await require_user(session, user_id)
     user.preferences = preferences_in_language(language)
     await session.commit()

@@ -21,6 +21,7 @@ from app.services.preferences_service import (
 )
 from tests.log_capture import capture_logger
 from tests.player_language import preferences_in_language
+from tests.stored_users import require_user
 
 DEFAULT_ASSISTS = {
     "pencil": True,
@@ -256,12 +257,6 @@ async def test_default_menu_button_is_english():
     assert bot.menu_buttons == [(None, "Play Sudoku", "https://sudoku.murik.dev")]
 
 
-async def _load_user(session: AsyncSession, user_id: int) -> User:
-    user = await session.get(User, user_id)
-    assert user is not None
-    return user
-
-
 @pytest.mark.asyncio
 async def test_language_change_compares_with_the_language_another_request_saved(
     isolated_session_factory: async_sessionmaker[AsyncSession],
@@ -272,8 +267,8 @@ async def test_language_change_compares_with_the_language_another_request_saved(
         await session.commit()
 
     async with isolated_session_factory() as first, isolated_session_factory() as second:
-        first_user = await _load_user(first, 42)
-        second_user = await _load_user(second, 42)
+        first_user = await require_user(first, 42)
+        second_user = await require_user(second, 42)
         belarusian = UserPreferencesUpdateRequest.model_validate(
             preferences_in_language(Language.be)
         )
