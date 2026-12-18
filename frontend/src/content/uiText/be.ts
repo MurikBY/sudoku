@@ -192,7 +192,7 @@ export const BE_UI_TEXT: Record<UiTextKey, string> = {
   "rating.title": "Рэйтынг",
   "rating.best": "Лепшыя",
   "rating.cleanWins": "чыстыя перамогі",
-  "rating.summary": "гульняў {s} · перамог {w} · чыстых {c} · у сярэднім {t}",
+  "rating.summary": "гульні {s} · перамогі {w} · чыстыя {c} · сяр. {t}",
   "rating.empty": "Чыстых фінішаў пакуль няма.",
   "rating.expand": "Разгарнуць",
   "rating.loading": "Загружаем рэйтынг…",

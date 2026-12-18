@@ -192,7 +192,7 @@ export const UK_UI_TEXT: Record<UiTextKey, string> = {
   "rating.title": "Рейтинг",
   "rating.best": "Найкращі",
   "rating.cleanWins": "чисті перемоги",
-  "rating.summary": "ігор {s} · перемог {w} · чистих {c} · у середньому {t}",
+  "rating.summary": "ігор {s} · перемог {w} · чистих {c} · сер. {t}",
   "rating.empty": "Чистих фінішів поки немає.",
   "rating.expand": "Розгорнути",
   "rating.loading": "Завантажуємо рейтинг…",

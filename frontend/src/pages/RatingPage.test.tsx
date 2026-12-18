@@ -46,9 +46,7 @@ describe("RatingPage", () => {
     expect(await screen.findByText("Лёгкі")).toBeInTheDocument();
     expect(screen.getByText("Лепшыя")).toBeInTheDocument();
     expect(screen.getByText("чыстыя перамогі")).toBeInTheDocument();
-    expect(screen.getAllByText("гульняў 5 · перамог 4 · чыстых 2 · у сярэднім 5:12")).toHaveLength(
-      3,
-    );
+    expect(screen.getAllByText("гульні 5 · перамогі 4 · чыстыя 2 · сяр. 5:12")).toHaveLength(3);
     const easyList = screen.getAllByRole("list")[0];
     expect(within(easyList).getByText("Гулец")).toBeInTheDocument();
     expect(within(easyList).queryByText("Player")).not.toBeInTheDocument();
@@ -70,6 +68,19 @@ describe("RatingPage", () => {
       await screen.findAllByText("5 started · 4 wins · 2 clean wins · avg = 5:12"),
     ).toHaveLength(3);
     expect(screen.getAllByText("No clean finishes yet.")).toHaveLength(3);
+    await flushArrowSync();
+  });
+
+  it("prints the short Ukrainian summary", async () => {
+    installFakeBackButton();
+    vi.mocked(fetchCleanBestRating).mockResolvedValue({
+      easy: level([]),
+      medium: level([]),
+      hard: level([]),
+    });
+    renderWithQueryClient(<RatingPage onGoHome={vi.fn()} />, "uk");
+
+    expect(await screen.findAllByText("ігор 5 · перемог 4 · чистих 2 · сер. 5:12")).toHaveLength(3);
     await flushArrowSync();
   });
 });
