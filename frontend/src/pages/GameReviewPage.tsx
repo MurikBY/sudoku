@@ -2,6 +2,7 @@ import type { GameReview } from "@/api/types";
 import {
   PlayFromHere,
   ReplayControls,
+  ReplayStepCount,
   ReviewMeta,
   ReviewShareActions,
 } from "@/components/GameReviewSections";
@@ -31,14 +32,14 @@ export function GameReviewPage({
   playFromHereBusy = false,
   playFromHereError = null,
 }: GameReviewPageProps) {
-  const { language } = useUiText();
+  const { language, t } = useUiText();
   const replay = useReviewReplay(review);
   const share = useReviewShare(review, replay.currentGrid, replay.notes);
   useTelegramBack(onBack);
 
   return (
     <div className="gazette-review">
-      <ScreenHeader title="Game Review" />
+      <ScreenHeader title={t("review.title")} />
 
       <div className="gazette-review-body">
         <div className="gazette-review-meta-by">
@@ -63,14 +64,12 @@ export function GameReviewPage({
 
       <footer className="gazette-review-footer">
         {replay.scrubDisabled ? (
-          <p className="gazette-review-replay-note">Replay unavailable for older games</p>
+          <p className="gazette-review-replay-note">{t("review.noReplay")}</p>
         ) : (
           <ReplayControls replay={replay} />
         )}
         {review.replay_available && replay.maxCursor > 0 && (
-          <span className="gazette-review-cursor">
-            Step {replay.cursor}/{replay.maxCursor}
-          </span>
+          <ReplayStepCount cursor={replay.cursor} maxCursor={replay.maxCursor} />
         )}
         <PlayFromHere
           available={review.play_from_here_available}

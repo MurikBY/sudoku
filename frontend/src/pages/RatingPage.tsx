@@ -9,6 +9,7 @@ import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { formatOptionalElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
 import { queryInFlight, queryLoadError, queryLoadReconnecting } from "@/lib/api/queryLoadStatus";
 import { useUiText } from "@/hooks/useUiText";
+import { formatDisplayName } from "@/lib/format/displayName";
 import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
@@ -19,10 +20,11 @@ type RatingPageProps = {
 };
 
 export function RatingPage({ onGoHome }: RatingPageProps) {
+  const { t } = useUiText();
   useTelegramBack(onGoHome);
   return (
     <div className="gazette-home">
-      <ScreenHeader title="Rating" />
+      <ScreenHeader title={t("rating.title")} />
       <RatingStatsBody />
     </div>
   );
@@ -39,7 +41,7 @@ function RatingDifficultyBlock({
   expanded: boolean;
   onExpand: () => void;
 }) {
-  const { t } = useUiText();
+  const { language, t } = useUiText();
   const visibleEntries = expanded ? level.entries : level.entries.slice(0, RATING_PREVIEW_LIMIT);
   const canExpand = !expanded && level.entries.length > RATING_PREVIEW_LIMIT;
 
@@ -47,16 +49,15 @@ function RatingDifficultyBlock({
     <section className="gazette-stats-ledger-block">
       <span className="gazette-stats-rating-difficulty">{t(DIFFICULTY_LABEL_KEY[difficulty])}</span>
       <p className="gazette-stats-rating-average">
-        {level.games_started} started
-        {" · "}
-        {level.games_completed} wins
-        {" · "}
-        {level.clean_wins} clean wins
-        {" · "}
-        avg = {formatOptionalElapsedSeconds(level.avg_clean_seconds)}
+        {t("rating.summary", {
+          s: level.games_started,
+          w: level.games_completed,
+          c: level.clean_wins,
+          t: formatOptionalElapsedSeconds(level.avg_clean_seconds),
+        })}
       </p>
       {level.entries.length === 0 ? (
-        <p className="gazette-stats-rating-empty">No clean finishes yet.</p>
+        <p className="gazette-stats-rating-empty">{t("rating.empty")}</p>
       ) : (
         <>
           <ol className="gazette-stats-rating-list">
@@ -64,7 +65,9 @@ function RatingDifficultyBlock({
               <li key={entry.user_id} className="gazette-stats-rating-row">
                 <span className="gazette-stats-rating-rank">{entry.rank}</span>
                 <span className="gazette-stats-rating-name">
-                  <span className="gazette-stats-rating-nick">{entry.display_name}</span>
+                  <span className="gazette-stats-rating-nick">
+                    {formatDisplayName(entry.display_name, language)}
+                  </span>
                 </span>
                 <span className="gazette-stats-rating-time">
                   {formatOptionalElapsedSeconds(entry.best_time_seconds)}
@@ -74,7 +77,7 @@ function RatingDifficultyBlock({
           </ol>
           {canExpand && (
             <button type="button" className="gazette-stats-rating-expand" onClick={onExpand}>
-              Expand
+              {t("rating.expand")}
             </button>
           )}
         </>
@@ -84,6 +87,7 @@ function RatingDifficultyBlock({
 }
 
 function RatingStatsBody() {
+  const { t } = useUiText();
   const ratingQuery = useQuery({
     queryKey: ["clean-best-rating"],
     queryFn: () => fetchCleanBestRating(),
@@ -117,14 +121,14 @@ function RatingStatsBody() {
           <div className="gazette-stats-rating-intro">
             <p className="gazette-stats-rating-heading">
               <span className="gazette-stats-rating-sort gazette-stats-rating-sort-active">
-                Best
+                {t("rating.best")}
               </span>
-              <span className="gazette-stats-rating-heading-core">clean wins</span>
+              <span className="gazette-stats-rating-heading-core">{t("rating.cleanWins")}</span>
             </p>
           </div>
           {!showBoard && (
             <p className="py-10 text-center font-display text-lg italic text-muted-foreground">
-              Loading rating…
+              {t("rating.loading")}
             </p>
           )}
           {showBoard && leaderboard && (

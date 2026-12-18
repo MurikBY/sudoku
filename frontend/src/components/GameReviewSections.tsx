@@ -13,6 +13,8 @@ import type { useReviewReplay } from "@/hooks/useReviewReplay";
 import type { useReviewShare } from "@/hooks/useReviewShare";
 import { formatElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
 import type { UiTextKey } from "@/content/uiText/en";
+import { renderTemplate } from "@/content/uiText/fillTemplate";
+import { uiTemplate } from "@/content/uiText/index";
 import { useUiText } from "@/hooks/useUiText";
 import { DIFFICULTY_LABEL_KEY, GAME_STATUS_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
@@ -52,7 +54,7 @@ export function ReviewMeta({ review, onOpenParty }: ReviewMetaProps) {
                 onOpenParty(review.party_id);
               }}
             >
-              Party
+              {t("common.party")}
             </button>
             <MetaSeparator />
           </>
@@ -65,19 +67,28 @@ export function ReviewMeta({ review, onOpenParty }: ReviewMetaProps) {
       </div>
       <div className="gazette-review-meta-row">
         <span>
-          mistakes <span className="font-medium tabular-nums">{review.mistakes_count}</span>
+          {t("play.mistakes")}{" "}
+          <span className="font-medium tabular-nums">{review.mistakes_count}</span>
         </span>
         <MetaSeparator />
         <span>
-          hints <span className="font-medium tabular-nums">{review.hints_count}</span>
+          {t("play.hints")} <span className="font-medium tabular-nums">{review.hints_count}</span>
         </span>
         <MetaSeparator />
         <span>
-          pencil <span className="font-medium tabular-nums">{review.pencil_count}</span>
+          {t("review.pencil")}{" "}
+          <span className="font-medium tabular-nums">{review.pencil_count}</span>
         </span>
       </div>
     </div>
   );
+}
+
+function downloadLabelKey(copiedKind: ReviewShare["copiedKind"], isSending: boolean): UiTextKey {
+  if (copiedKind === "sent") {
+    return "review.sent";
+  }
+  return isSending ? "review.sending" : "review.download";
 }
 
 export function ReviewShareActions({
@@ -87,6 +98,7 @@ export function ReviewShareActions({
   shareCode: string;
   share: ReviewShare;
 }) {
+  const { language, t } = useUiText();
   const { copiedKind, copyError, sendNotice, isSendingBoard } = share;
   return (
     <div className="gazette-review-copy">
@@ -96,34 +108,39 @@ export function ReviewShareActions({
         onClick={() => void share.handleCopyCode()}
       >
         <Clipboard className="size-3.5" strokeWidth={2} />
-        {copiedKind === "code" ? "Copied!" : `Copy ${shareCode}`}
+        {copiedKind === "code" ? t("review.copiedBang") : t("review.copyCode", { code: shareCode })}
       </button>
       <p className="gazette-review-export-line">
-        <button
-          type="button"
-          className="gazette-review-export-link"
-          onClick={() => void share.handleCopyBoard()}
-        >
-          {copiedKind === "board" ? "Copied" : "Copy"}
-        </button>
-        {" / "}
-        <button
-          type="button"
-          className="gazette-review-export-link"
-          disabled={isSendingBoard}
-          onClick={() => void share.handleDownloadBoard()}
-        >
-          {copiedKind === "sent" ? "Sent" : isSendingBoard ? "Sending" : "Download"}
-        </button>
-        {" Board for AI Help"}
+        {renderTemplate(uiTemplate(language, "review.export"), {
+          copy: (
+            <button
+              type="button"
+              className="gazette-review-export-link"
+              onClick={() => void share.handleCopyBoard()}
+            >
+              {copiedKind === "board" ? t("review.copied") : t("review.copy")}
+            </button>
+          ),
+          download: (
+            <button
+              type="button"
+              className="gazette-review-export-link"
+              disabled={isSendingBoard}
+              onClick={() => void share.handleDownloadBoard()}
+            >
+              {t(downloadLabelKey(copiedKind, isSendingBoard))}
+            </button>
+          ),
+        })}
       </p>
-      {copyError && <p className="gazette-review-action-error">{copyError}</p>}
-      {sendNotice && !copyError && <p className="gazette-review-action-notice">{sendNotice}</p>}
+      {copyError && <p className="gazette-review-action-error">{t(copyError)}</p>}
+      {sendNotice && !copyError && <p className="gazette-review-action-notice">{t(sendNotice)}</p>}
     </div>
   );
 }
 
 export function ReplayControls({ replay }: { replay: ReviewReplay }) {
+  const { t } = useUiText();
   const { cursor, maxCursor, isPlaying } = replay;
   return (
     <div className="gazette-review-controls">
@@ -132,7 +149,7 @@ export function ReplayControls({ replay }: { replay: ReviewReplay }) {
         className="gazette-review-control-btn"
         onClick={replay.handleStepToStart}
         disabled={cursor === 0}
-        aria-label="Jump to first move"
+        aria-label={t("review.first")}
       >
         <SkipBack className="size-5" strokeWidth={2} />
       </button>
@@ -141,7 +158,7 @@ export function ReplayControls({ replay }: { replay: ReviewReplay }) {
         className="gazette-review-control-btn"
         onClick={replay.handleStepBack}
         disabled={cursor === 0}
-        aria-label="Step back"
+        aria-label={t("review.back")}
       >
         <ChevronLeft className="size-5" strokeWidth={2} />
       </button>
@@ -150,7 +167,7 @@ export function ReplayControls({ replay }: { replay: ReviewReplay }) {
         className="gazette-review-control-btn gazette-review-control-btn-play"
         onClick={replay.handleTogglePlay}
         disabled={maxCursor === 0}
-        aria-label={isPlaying ? "Pause replay" : "Play replay"}
+        aria-label={isPlaying ? t("review.pause") : t("review.play")}
       >
         {isPlaying ? (
           <Pause className="size-5" strokeWidth={2} />
@@ -163,7 +180,7 @@ export function ReplayControls({ replay }: { replay: ReviewReplay }) {
         className="gazette-review-control-btn"
         onClick={replay.handleStepForward}
         disabled={cursor >= maxCursor}
-        aria-label="Step forward"
+        aria-label={t("review.fwd")}
       >
         <ChevronRight className="size-5" strokeWidth={2} />
       </button>
@@ -172,11 +189,18 @@ export function ReplayControls({ replay }: { replay: ReviewReplay }) {
         className="gazette-review-control-btn"
         onClick={replay.handleStepToEnd}
         disabled={cursor >= maxCursor}
-        aria-label="Jump to last move"
+        aria-label={t("review.last")}
       >
         <SkipForward className="size-5" strokeWidth={2} />
       </button>
     </div>
+  );
+}
+
+export function ReplayStepCount({ cursor, maxCursor }: { cursor: number; maxCursor: number }) {
+  const { t } = useUiText();
+  return (
+    <span className="gazette-review-cursor">{t("review.step", { i: cursor, n: maxCursor })}</span>
   );
 }
 
@@ -192,9 +216,9 @@ export function PlayFromHere({ available, busy, error, onPlay }: PlayFromHerePro
   if (!available) {
     return (
       <p className="gazette-review-replay-note">
-        Play from current move is unavailable
+        {t("review.playFromNo1")}
         <br />
-        while this game is in Continue
+        {t("review.playFromNo2")}
       </p>
     );
   }
@@ -206,7 +230,7 @@ export function PlayFromHere({ available, busy, error, onPlay }: PlayFromHerePro
         disabled={busy}
         onClick={onPlay}
       >
-        {busy ? "Starting…" : "Play from current move"}
+        {busy ? t("lobby.starting") : t("review.playFrom")}
       </button>
       {error && <p className="gazette-review-action-error">{t(error)}</p>}
     </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { sendPuzzleExportToChat } from "@/api/games";
 import type { CellNotesMap, GameReview } from "@/api/types";
+import type { UiTextKey } from "@/content/uiText/en";
 import { buildPuzzleExport, puzzleExportJson } from "@/lib/play/exportPuzzle";
 
 async function copyText(value: string): Promise<void> {
@@ -14,8 +15,8 @@ async function copyText(value: string): Promise<void> {
 
 export function useReviewShare(review: GameReview, currentGrid: string, notes: CellNotesMap) {
   const [copiedKind, setCopiedKind] = useState<"code" | "board" | "sent" | null>(null);
-  const [copyError, setCopyError] = useState<string | null>(null);
-  const [sendNotice, setSendNotice] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<UiTextKey | null>(null);
+  const [sendNotice, setSendNotice] = useState<UiTextKey | null>(null);
   const [isSendingBoard, setIsSendingBoard] = useState(false);
   const copyResetTimeoutRef = useRef<number | null>(null);
 
@@ -57,7 +58,7 @@ export function useReviewShare(review: GameReview, currentGrid: string, notes: C
       await copyText(review.share_code);
       markCopied("code");
     } catch {
-      setCopyError("Could not copy code");
+      setCopyError("lobby.copyFail");
     }
   };
 
@@ -68,7 +69,7 @@ export function useReviewShare(review: GameReview, currentGrid: string, notes: C
       await copyText(puzzleExportJson(currentPuzzleExport()));
       markCopied("board");
     } catch {
-      setCopyError("Could not copy board");
+      setCopyError("review.boardFail");
     }
   };
 
@@ -79,9 +80,9 @@ export function useReviewShare(review: GameReview, currentGrid: string, notes: C
     try {
       await sendPuzzleExportToChat(currentPuzzleExport());
       markCopied("sent");
-      setSendNotice("File sent to the Telegram bot chat.");
+      setSendNotice("review.sentNotice");
     } catch {
-      setCopyError("Could not send board to Telegram");
+      setCopyError("review.sendFail");
     } finally {
       setIsSendingBoard(false);
     }
