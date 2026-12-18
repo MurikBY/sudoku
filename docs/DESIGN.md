@@ -80,7 +80,7 @@ Home has no header: the masthead, then the menu, then `Continue last game` or a 
 
 - The menu is two groups, `Start New Game`, `Play with Friends`, `Learning (n/99)` and then `Guide`, `Settings`, `My Stats`, `Rating`. Only space separates them: all seven rows are one size, `clamp(1.35rem, 3.75vh, 1.675rem)` on a `clamp(2.7rem, 7.6vh, 3.45rem)` row, with no red and no all-caps. The free space goes above, between, and below the groups in the proportion 1 : 0.7 : 1, so the menu reads as one block and still fills the screen and everything fits without scrolling from 320×480 to 430×800. The one exception is 320×480 while the hint that another device is playing shows: the menu then scrolls by about 35px.
 - `Continue last game` is a little larger than a menu row, `clamp(1.45rem, 4.1vh, 1.85rem)`, red and bold. The fact in its place is `clamp(0.62rem, 2.95vw, 0.74rem)` on one line.
-- The masthead title is `--type-display` in `--primary` red; `Puzzle edition` and the date are `--type-label`.
+- The masthead title is `--type-display` in `--primary` red; `Puzzle edition` and the date are `--type-label`. `Puzzle edition` starts `clamp(0.75rem, 2.6vh, 1.35rem)` below the top, or the safe area when it is larger: about 12px at 320×480 and 22px on a 390×844 phone.
 - `Start New Game` opens a `GazetteDialog` titled `New Game` (`styles/dialog.css`), the paper panel the lobby uses: the difficulty choices, `Start game`, and a line about the unfinished game it will end. Both dialogs share their sizes: an `18.5rem` panel, `1rem` under the title, the title at `--type-dialog-title`, the main button at `--type-cta`.
 
 ## Header

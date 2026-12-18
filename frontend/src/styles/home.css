@@ -108,7 +108,7 @@
 .gazette-home-masthead {
   position: relative;
   flex: 0 0 auto;
-  padding: max(0.5rem, var(--safe-top)) 1rem 0.4rem;
+  padding: max(clamp(0.75rem, 2.6vh, 1.35rem), var(--safe-top)) 1rem 0.4rem;
   text-align: center;
 }
 
