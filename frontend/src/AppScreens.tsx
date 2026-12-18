@@ -149,7 +149,11 @@ function PlayScreen({ screen, app }: { screen: ScreenOf<"play">; app: AppScreenC
       onStatsRefresh={() => void app.stats.loadStats()}
       onOpenRating={session.leave.rating}
       onOpenPartyResults={session.review.openParty}
-      finishSession={{ home: session.home, openReview: session.leave.review }}
+      finishSession={{
+        home: session.home,
+        openReview: session.leave.review,
+        leaving: session.leave.inProgress,
+      }}
       mode={playModeFromScreen(screen, {
         onAnalysisSolved: analysis.onSolved,
         onBackToReview: analysis.backToReview,

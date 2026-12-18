@@ -16,6 +16,8 @@ export type FinishSession = {
     "starting" | "actionError" | "clearActionError" | "startNewWithDifficulty"
   >;
   openReview: (review: GameReview) => void;
+  // A tap has left the screen (Review loaded, Rating, back) and the next one is not open yet.
+  leaving: boolean;
 };
 
 type FinishActionsProps = {
@@ -85,7 +87,8 @@ function FinishLinks({
 }
 
 // Next puzzle starts a solo game of this game's level; Review opens this game's review.
-// While either request runs, nothing else can be tapped and back does nothing.
+// While either request runs, or the screen is being left, nothing can be tapped and back does
+// nothing.
 export function FinishActions({
   game,
   session,
@@ -100,7 +103,7 @@ export function FinishActions({
     setError: setReviewError,
   });
   const clearReviewError = useCallback(() => setReviewError(null), []);
-  const busy = home.starting || reviewBusy;
+  const busy = home.starting || reviewBusy || session.leaving;
   useStartErrorOfThisScreen(home.clearActionError);
   useTelegramBack(busy ? ignoreBack : null);
 

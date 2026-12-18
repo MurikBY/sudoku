@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from "react";
-import { act, screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,15 +9,18 @@ import { fetchGameReview } from "@/api/games";
 import type { CompletionRecap, Game } from "@/api/types";
 import type { FinishSession } from "@/components/FinishActions";
 import { FinishScreen } from "@/components/FinishScreen";
+import { usePlaySessionNavigation } from "@/hooks/usePlaySessionNavigation";
+import { useScreenExitGuard } from "@/hooks/useScreenExitGuard";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { apiErrorFromStatus } from "@/lib/api/apiError";
+import { DEFAULT_ASSISTS } from "@/lib/play/gameSettings";
 import type { Language } from "@/lib/i18n/language";
 import { installFakeBackButton } from "@/test/fakeTelegramBackButton";
 import { FakeResizeObserver } from "@/test/fakeResizeObserver";
 import { deferred, gameFixture, gameReviewFixture } from "@/test/fixtures";
 import { renderWithQueryClient } from "@/test/renderWithQueryClient";
 
-vi.mock("@/api/games", () => ({ fetchGameReview: vi.fn() }));
+vi.mock("@/api/games", () => ({ fetchGameReview: vi.fn(), abandonGame: vi.fn() }));
 
 function recap(patch: Partial<CompletionRecap>): CompletionRecap {
   return {
@@ -41,6 +44,7 @@ function idleSession(home: Partial<FinishSession["home"]> = {}): FinishSession {
       ...home,
     },
     openReview: vi.fn(),
+    leaving: false,
   };
 }
 
@@ -350,4 +354,82 @@ describe("FinishScreen Review", () => {
     expect(session.openReview).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Next puzzle" })).toBeEnabled();
   });
+});
+
+// The finish screen with the real leaves under it, as AppScreens wires them, and PlayPage's back
+// arrow; only the request that lets the play lock go is held by the test.
+function FinishWithLeaves({
+  releasePlayLock,
+  dispatch,
+  session,
+}: {
+  releasePlayLock: () => Promise<void>;
+  dispatch: () => void;
+  session: FinishSession;
+}) {
+  const navigation = usePlaySessionNavigation({
+    screen: {
+      name: "play",
+      game: HARD_PARTY,
+      assists: DEFAULT_ASSISTS,
+      paused: false,
+      analysisReturnReview: null,
+      lessonReturn: null,
+    },
+    dispatch,
+    activeGameRef: { current: HARD_PARTY },
+    releasePlayLock,
+    refreshResumable: async () => null,
+    loadStats: () => undefined,
+    runScreenExit: useScreenExitGuard("play"),
+  });
+  useTelegramBack(navigation.leave.home);
+  return finishScreen(HARD_PARTY, recap({}), {
+    session: {
+      ...session,
+      openReview: navigation.leave.review,
+      leaving: navigation.leave.inProgress,
+    },
+    onOpenRating: navigation.leave.rating,
+    onOpenPartyResults: vi.fn(),
+  });
+}
+
+describe("FinishScreen leaving", () => {
+  it.each(["Review", "Rating", "back"] as const)(
+    "keeps Next puzzle and the links disabled after %s until the next screen opens",
+    async (leave) => {
+      const back = installFakeBackButton();
+      vi.mocked(fetchGameReview).mockResolvedValue(gameReviewFixture("p1"));
+      const release = deferred();
+      const releasePlayLock = vi.fn(() => release.promise);
+      const dispatch = vi.fn();
+      const session = idleSession();
+      renderWithQueryClient(
+        <FinishWithLeaves
+          releasePlayLock={releasePlayLock}
+          dispatch={dispatch}
+          session={session}
+        />,
+        "en",
+      );
+
+      if (leave === "back") {
+        act(() => back.tap());
+      } else {
+        await userEvent.click(screen.getByRole("button", { name: leave }));
+      }
+      await waitFor(() => expect(releasePlayLock).toHaveBeenCalledOnce());
+
+      const next = screen.getByRole("button", { name: "Next puzzle" });
+      expect(next).toBeDisabled();
+      linkButtons().forEach((link) => expect(link).toBeDisabled());
+      await userEvent.click(next);
+      act(() => back.tap());
+      expect(session.home.startNewWithDifficulty).not.toHaveBeenCalled();
+
+      await act(async () => release.resolve());
+      expect(dispatch).toHaveBeenCalledOnce();
+    },
+  );
 });

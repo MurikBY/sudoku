@@ -41,6 +41,7 @@ function renderPlayPage(game: Game, mode: PlayMode) {
           startNewWithDifficulty: vi.fn(),
         },
         openReview: vi.fn(),
+        leaving: false,
       }}
       mode={mode}
     />,

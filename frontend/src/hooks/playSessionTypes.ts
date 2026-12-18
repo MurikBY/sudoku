@@ -71,6 +71,8 @@ export type PlaySessionLeave = {
   home: () => void;
   rating: () => void;
   review: (review: GameReview) => void;
+  // True from the tap until the next screen is dispatched, while the play lock is let go.
+  inProgress: boolean;
 };
 
 export type PlaySession = {

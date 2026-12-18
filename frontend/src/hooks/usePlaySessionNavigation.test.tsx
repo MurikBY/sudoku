@@ -63,3 +63,27 @@ describe("usePlaySessionNavigation leave.review", () => {
     expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "openReview", review });
   });
 });
+
+describe("usePlaySessionNavigation leave.inProgress", () => {
+  it.each(["review", "rating", "home"] as const)(
+    "is in progress from a leave to %s until the next screen is dispatched",
+    async (to) => {
+      const release = deferred();
+      const { result, dispatch } = renderNavigation(vi.fn(() => release.promise));
+      expect(result.current.leave.inProgress).toBe(false);
+
+      act(() => {
+        if (to === "review") {
+          result.current.leave.review(gameReviewFixture(null));
+        } else {
+          result.current.leave[to]();
+        }
+      });
+      expect(result.current.leave.inProgress).toBe(true);
+
+      await act(async () => release.resolve());
+      expect(dispatch).toHaveBeenCalledOnce();
+      expect(result.current.leave.inProgress).toBe(false);
+    },
+  );
+});
