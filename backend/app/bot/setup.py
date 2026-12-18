@@ -1,8 +1,9 @@
 from aiogram import Bot, Dispatcher
-from aiogram.types import MenuButtonWebApp, WebAppInfo
 
 from app.bot.handlers import router as handlers_router
 from app.config import settings
+from app.models.enums import Language
+from app.services.chat_menu import menu_button
 
 
 def create_bot() -> Bot:
@@ -16,12 +17,7 @@ def create_dispatcher() -> Dispatcher:
 
 
 async def configure_chat_menu_button(bot: Bot) -> None:
-    await bot.set_chat_menu_button(
-        menu_button=MenuButtonWebApp(
-            text="Play Sudoku",
-            web_app=WebAppInfo(url=settings.WEBAPP_URL),
-        ),
-    )
+    await bot.set_chat_menu_button(menu_button=menu_button(Language.en))
 
 
 def webhook_url() -> str:

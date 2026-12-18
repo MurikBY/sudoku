@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Response
+from aiogram import Bot
+from fastapi import APIRouter, Depends, Response
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentUser, DbSession, get_bot
 from app.schemas.preferences import UserPreferencesResponse, UserPreferencesUpdateRequest
 from app.services.preferences_service import preferences_from_user, update_user_preferences
 from app.services.user_reset_service import reset_user_play_data
@@ -20,8 +21,9 @@ async def put_my_preferences(
     body: UserPreferencesUpdateRequest,
     current_user: CurrentUser,
     session: DbSession,
+    bot: Bot | None = Depends(get_bot),
 ) -> UserPreferencesResponse:
-    return await update_user_preferences(session, current_user, body)
+    return await update_user_preferences(session, current_user, body, bot)
 
 
 @router.post("/me/reset-play-data", status_code=204)

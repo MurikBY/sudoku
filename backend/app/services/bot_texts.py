@@ -13,6 +13,7 @@ BRAND = "The Daily Sudoku"
 # (diff.*, status.*, assist.*, common.diffLine, common.player): the backend does not import it.
 @dataclass(frozen=True, slots=True)
 class BotTexts:
+    menu: str
     start: str
     start_button: str
     no_link: str
@@ -47,6 +48,7 @@ class BotTexts:
 
 
 EN_BOT_TEXTS = BotTexts(
+    menu="Play Sudoku",
     start="Welcome to {brand}.\nOne grid. One quiet puzzle. Tap {button}",
     start_button="<b>Play Sudoku</b>",
     no_link="Could not build an app link right now. Try again in a moment.",
@@ -110,6 +112,7 @@ EN_BOT_TEXTS = BotTexts(
 )
 
 BE_BOT_TEXTS = BotTexts(
+    menu="Гуляць у судоку",
     start="Вітаем у {brand}.\nАдна сетка. Адзін спакойны пазл. Націсніце {button}",
     start_button="«Гуляць у судоку»",
     no_link="Не атрымалася стварыць спасылку на праграму. Паспрабуйце крыху пазней.",
@@ -173,6 +176,7 @@ BE_BOT_TEXTS = BotTexts(
 )
 
 UK_BOT_TEXTS = BotTexts(
+    menu="Грати в судоку",
     start="Вітаємо в {brand}.\nОдна сітка. Один спокійний пазл. Натисніть {button}",
     start_button="«Грати в судоку»",
     no_link="Не вдалося створити посилання на застосунок. Спробуйте трохи згодом.",

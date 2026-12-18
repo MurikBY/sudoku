@@ -1,9 +1,11 @@
 from collections.abc import Sequence
 from typing import Any
 
+from aiogram import Bot
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.background import spawn
 from app.models.enums import Difficulty, Language
 from app.models.user import User
 from app.schemas.preferences import (
@@ -11,6 +13,7 @@ from app.schemas.preferences import (
     UserPreferencesResponse,
     UserPreferencesUpdateRequest,
 )
+from app.services.chat_menu import apply_chat_menu_language
 
 DEFAULT_ASSISTS = GameAssistsPayload(
     pencil=True,
@@ -65,7 +68,9 @@ async def update_user_preferences(
     session: AsyncSession,
     user: User,
     body: UserPreferencesUpdateRequest,
+    bot: Bot | None,
 ) -> UserPreferencesResponse:
+    saved_language = user_language(user)
     preferences = UserPreferencesResponse(
         difficulty=body.difficulty,
         assists=body.assists,
@@ -74,4 +79,9 @@ async def update_user_preferences(
     )
     user.preferences = preferences.model_dump(mode="json")
     await session.commit()
+    if bot is not None and preferences.language != saved_language:
+        spawn(
+            apply_chat_menu_language(bot, user.id, preferences.language),
+            name=f"chat-menu-{user.id}",
+        )
     return preferences

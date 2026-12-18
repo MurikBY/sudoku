@@ -41,3 +41,9 @@ def test_labels_cover_every_level_status_and_board_help(language: Language) -> N
     assert set(texts.status) == set(GameStatus)
     assert list(texts.assists) == list(GameAssistsPayload.model_fields)
     assert len(texts.short_months) == 12
+
+
+@pytest.mark.parametrize("language", list(Language))
+def test_start_names_the_menu_button(language: Language) -> None:
+    texts = bot_texts(language)
+    assert texts.menu in texts.start_button
