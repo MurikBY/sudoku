@@ -70,6 +70,8 @@ async def update_user_preferences(
     body: UserPreferencesUpdateRequest,
     bot: Bot | None,
 ) -> UserPreferencesResponse:
+    # The lock makes an overlapping PUT wait and compare with the language this one saves.
+    await session.refresh(user, with_for_update=True)
     saved_language = user_language(user)
     preferences = UserPreferencesResponse(
         difficulty=body.difficulty,

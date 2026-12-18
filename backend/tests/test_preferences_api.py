@@ -6,12 +6,18 @@ from aiogram import Bot
 from aiogram.types import MenuButtonWebApp
 from httpx import AsyncClient
 from pydantic import ValidationError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.background import drain
 from app.bot.setup import configure_chat_menu_button
 from app.main import app
 from app.models.user import User
-from app.services.preferences_service import DEFAULT_PREFERENCES, preferences_from_user
+from app.schemas.preferences import UserPreferencesUpdateRequest
+from app.services.preferences_service import (
+    DEFAULT_PREFERENCES,
+    preferences_from_user,
+    update_user_preferences,
+)
 
 DEFAULT_ASSISTS = {
     "pencil": True,
@@ -246,3 +252,33 @@ async def test_default_menu_button_is_english():
     await configure_chat_menu_button(cast(Bot, bot))
 
     assert bot.menu_buttons == [(None, "Play Sudoku", "https://sudoku.murik.dev")]
+
+
+async def _load_user(session: AsyncSession, user_id: int) -> User:
+    user = await session.get(User, user_id)
+    assert user is not None
+    return user
+
+
+@pytest.mark.asyncio
+async def test_language_change_compares_with_the_language_another_request_saved(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+):
+    bot = _MenuBot()
+    async with isolated_session_factory() as session:
+        session.add(User(id=42, preferences={}))
+        await session.commit()
+
+    async with isolated_session_factory() as first, isolated_session_factory() as second:
+        first_user = await _load_user(first, 42)
+        second_user = await _load_user(second, 42)
+        belarusian = UserPreferencesUpdateRequest.model_validate(_preferences_with_language("be"))
+        english = UserPreferencesUpdateRequest.model_validate(_preferences_with_language("en"))
+        await update_user_preferences(first, first_user, belarusian, cast(Bot, bot))
+        await update_user_preferences(second, second_user, english, cast(Bot, bot))
+        await drain()
+
+    assert bot.menu_buttons == [
+        (42, "Гуляць у судоку", "https://sudoku.murik.dev"),
+        (42, "Play Sudoku", "https://sudoku.murik.dev"),
+    ]
