@@ -5,9 +5,11 @@ import pytest
 
 from app.models.enums import Difficulty, GameStatus, Language
 from app.schemas.preferences import GameAssistsPayload
-from app.services.bot_texts import BotTexts, bot_texts
+from app.services.bot_texts import BOT_TEXTS, EN_BOT_TEXTS, BotTexts, bot_texts
 
-TEMPLATE_FIELDS = [field.name for field in fields(BotTexts) if field.type == "str"]
+TEMPLATE_FIELDS = [
+    field.name for field in fields(BotTexts) if isinstance(getattr(EN_BOT_TEXTS, field.name), str)
+]
 
 
 def _placeholders(template: str) -> set[str]:
@@ -15,7 +17,7 @@ def _placeholders(template: str) -> set[str]:
 
 
 def test_every_language_has_its_texts() -> None:
-    assert {language: bot_texts(language) for language in Language}.keys() == set(Language)
+    assert set(BOT_TEXTS) == set(Language)
 
 
 @pytest.mark.parametrize("field_name", TEMPLATE_FIELDS)
