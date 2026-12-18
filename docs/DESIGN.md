@@ -95,7 +95,7 @@ Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx
 
 ## Game
 
-- The counters row under the header is `time · mistakes · hints`, with the sticky digit and pencil slots at its ends. When the row is wider than its box with the word `time` shown, that word is hidden from the eye (`sr-only`) and the time stays; a screen reader still reads it. The row is measured again after every render and every change of its width, so the word comes back once there is room. There are no breakpoints per language, and the slots and the other words do not change.
+- The counters row under the header is `time · mistakes · hints`, with the sticky digit and pencil slots at its ends. When the row is wider than its box with the word `time` shown, that word is hidden from the eye (`sr-only`) and the time stays; a screen reader still reads it. The row is measured again after every render and whenever the row or the toolbar around it changes width: once the word hides, the row is only as wide as its content, so the toolbar is what shows that the word fits again. There are no breakpoints per language, and the slots and the other words do not change.
 - The bottom bar labels `Hint`, `Undo`, `Clear`, `Pencil` are uppercase `--type-label` with `0.06em` tracking in every language. The pressed `Pencil` is bold, in `--play-accent`.
 
 ## My Stats

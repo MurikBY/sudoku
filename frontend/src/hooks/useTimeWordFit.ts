@@ -27,8 +27,15 @@ export function useTimeWordFit() {
     if (row === null) {
       return undefined;
     }
+    const toolbar = row.parentElement;
+    if (toolbar === null) {
+      throw new Error("counters row is not inside the toolbar");
+    }
     const observer = new ResizeObserver(() => fitWord(row, wordRef.current));
     observer.observe(row);
+    // Once the word hides, the row is only as wide as its content and keeps that width when the
+    // toolbar grows, so only the toolbar shows that the word fits again.
+    observer.observe(toolbar);
     return () => {
       observer.disconnect();
       rowRef.current = null;

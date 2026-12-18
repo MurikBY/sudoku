@@ -22,24 +22,46 @@ function visibleTextLength(element: Element): number {
 class FakeResizeObserver {
   static instances: FakeResizeObserver[] = [];
   private readonly callback: ResizeObserverCallback;
+  private readonly targets: Element[] = [];
 
   constructor(callback: ResizeObserverCallback) {
     this.callback = callback;
     FakeResizeObserver.instances.push(this);
   }
 
-  observe() {}
+  observe(target: Element) {
+    this.targets.push(target);
+  }
 
-  disconnect() {}
+  disconnect() {
+    this.targets.length = 0;
+  }
 
-  fire() {
-    this.callback([], this as unknown as ResizeObserver);
+  // Like the browser, an observer hears only about the elements it watches.
+  fireFor(target: Element) {
+    if (this.targets.includes(target)) {
+      this.callback([], this as unknown as ResizeObserver);
+    }
   }
 }
 
-function resizeRow(widthPx: number) {
+function resizeElement(selector: string, widthPx: number) {
   rowWidthPx = widthPx;
-  act(() => FakeResizeObserver.instances.forEach((observer) => observer.fire()));
+  const target = document.querySelector(selector);
+  if (target === null) {
+    throw new Error(`no element matches ${selector}`);
+  }
+  act(() => FakeResizeObserver.instances.forEach((observer) => observer.fireFor(target)));
+}
+
+function resizeRow(widthPx: number) {
+  resizeElement(".gazette-toolbar-row", widthPx);
+}
+
+// Once the word hides, the row is only as wide as its content: when the toolbar grows,
+// the row keeps its size, and only the toolbar changes.
+function widenToolbar(widthPx: number) {
+  resizeElement(".gazette-toolbar", widthPx);
 }
 
 beforeEach(() => {
@@ -111,6 +133,16 @@ describe("GameToolbar counters row", () => {
     expect(screen.getByText("time")).toHaveClass("sr-only");
 
     resizeRow(400);
+
+    expect(screen.getByText("time")).not.toHaveClass("sr-only");
+  });
+
+  it("brings the word back when the toolbar widens while the row keeps its width", () => {
+    rowWidthPx = 290;
+    renderToolbar({});
+    expect(screen.getByText("time")).toHaveClass("sr-only");
+
+    widenToolbar(400);
 
     expect(screen.getByText("time")).not.toHaveClass("sr-only");
   });
