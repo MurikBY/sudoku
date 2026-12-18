@@ -14,7 +14,8 @@ function recap(patch: Partial<CompletionRecap>): CompletionRecap {
     clean: true,
     rating_rank: null,
     previous_rating_rank: null,
-    your_avg_clean_seconds: 300,
+    previous_avg_clean_seconds: 300,
+    previous_best_clean_seconds: 280,
     global_avg_clean_seconds: 360,
     ...patch,
   };

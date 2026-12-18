@@ -708,12 +708,14 @@ export interface components {
             clean: boolean;
             /** Global Avg Clean Seconds */
             global_avg_clean_seconds: number | null;
+            /** Previous Avg Clean Seconds */
+            previous_avg_clean_seconds: number | null;
+            /** Previous Best Clean Seconds */
+            previous_best_clean_seconds: number | null;
             /** Previous Rating Rank */
             previous_rating_rank: number | null;
             /** Rating Rank */
             rating_rank: number | null;
-            /** Your Avg Clean Seconds */
-            your_avg_clean_seconds: number | null;
         };
         /** CreateAnalysisGameRequest */
         CreateAnalysisGameRequest: {

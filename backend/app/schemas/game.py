@@ -53,7 +53,8 @@ class UndoMoveRequest(StrictRequest):
 
 class CompletionRecap(BaseModel):
     clean: bool
-    your_avg_clean_seconds: int | None
+    previous_avg_clean_seconds: int | None
+    previous_best_clean_seconds: int | None
     global_avg_clean_seconds: int | None
     rating_rank: int | None
     previous_rating_rank: int | None

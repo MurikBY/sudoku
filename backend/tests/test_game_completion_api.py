@@ -39,7 +39,8 @@ async def test_complete_game_updates_stats(
     assert complete.json()["status"] == "completed"
     assert complete.json()["completion"] == {
         "clean": True,
-        "your_avg_clean_seconds": 300,
+        "previous_avg_clean_seconds": None,
+        "previous_best_clean_seconds": None,
         "global_avg_clean_seconds": easy_rating_avg_clean_seconds(300),
         "rating_rank": 1,
         "previous_rating_rank": None,
@@ -62,7 +63,8 @@ async def test_complete_game_recap_compares_to_previous_runs(
     first = await complete_easy_game(async_client, auth_headers, 300)
     assert first["completion"] == {
         "clean": True,
-        "your_avg_clean_seconds": 300,
+        "previous_avg_clean_seconds": None,
+        "previous_best_clean_seconds": None,
         "global_avg_clean_seconds": easy_rating_avg_clean_seconds(300),
         "rating_rank": 1,
         "previous_rating_rank": None,
@@ -71,7 +73,8 @@ async def test_complete_game_recap_compares_to_previous_runs(
     faster = await complete_easy_game(async_client, auth_headers, 200)
     assert faster["completion"] == {
         "clean": True,
-        "your_avg_clean_seconds": 250,
+        "previous_avg_clean_seconds": 300,
+        "previous_best_clean_seconds": 300,
         "global_avg_clean_seconds": easy_rating_avg_clean_seconds(300, 200),
         "rating_rank": 1,
         "previous_rating_rank": 1,
@@ -80,11 +83,32 @@ async def test_complete_game_recap_compares_to_previous_runs(
     slower = await complete_easy_game(async_client, auth_headers, 400)
     assert slower["completion"] == {
         "clean": True,
-        "your_avg_clean_seconds": 300,
+        "previous_avg_clean_seconds": 250,
+        "previous_best_clean_seconds": 200,
         "global_avg_clean_seconds": easy_rating_avg_clean_seconds(300, 200, 400),
         "rating_rank": 1,
         "previous_rating_rank": 1,
     }
+
+
+@pytest.mark.asyncio
+async def test_get_finished_game_recaps_against_the_other_games_at_request_time(
+    async_client: AsyncClient,
+    auth_headers: dict[str, str],
+    mock_puzzle_generation: None,
+):
+    first = await complete_easy_game(async_client, auth_headers, 300)
+    second = await complete_easy_game(async_client, auth_headers, 200)
+
+    second_read = await async_client.get(f"/api/games/{second['id']}", headers=auth_headers)
+    assert second_read.status_code == 200
+    assert second_read.json()["completion"] == second["completion"]
+
+    first_read = await async_client.get(f"/api/games/{first['id']}", headers=auth_headers)
+    assert first_read.status_code == 200
+    first_completion = first_read.json()["completion"]
+    assert first_completion["previous_avg_clean_seconds"] == 200
+    assert first_completion["previous_best_clean_seconds"] == 200
 
 
 @pytest.mark.asyncio
@@ -105,6 +129,25 @@ async def test_complete_game_rating_rank_follows_clean_best_order(
     improved = await complete_easy_game(async_client, first_user, 100)
     assert improved["completion"]["rating_rank"] == 1
     assert improved["completion"]["previous_rating_rank"] == 2
+
+
+@pytest.mark.asyncio
+async def test_complete_game_ranks_by_the_previous_best_not_the_average(
+    async_client: AsyncClient,
+    init_data_for,
+    mock_puzzle_generation: None,
+):
+    first_user = init_data_for(user_id=42, username="first")
+    second_user = init_data_for(user_id=99, username="second")
+    await complete_easy_game(async_client, first_user, 300)
+    await complete_easy_game(async_client, first_user, 100)
+    await complete_easy_game(async_client, second_user, 150)
+
+    slower = await complete_easy_game(async_client, first_user, 400)
+    assert slower["completion"]["previous_avg_clean_seconds"] == 200
+    assert slower["completion"]["previous_best_clean_seconds"] == 100
+    assert slower["completion"]["rating_rank"] == 1
+    assert slower["completion"]["previous_rating_rank"] == 1
 
 
 @pytest.mark.asyncio
@@ -148,7 +191,8 @@ async def test_complete_game_with_hints(
     assert body["mistakes_count"] == 0
     assert body["completion"] == {
         "clean": False,
-        "your_avg_clean_seconds": None,
+        "previous_avg_clean_seconds": None,
+        "previous_best_clean_seconds": None,
         "global_avg_clean_seconds": easy_rating_avg_clean_seconds(),
         "rating_rank": None,
         "previous_rating_rank": None,

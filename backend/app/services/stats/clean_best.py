@@ -30,6 +30,20 @@ class CompletionRanks:
 _NO_RANKS = CompletionRanks(rating_rank=None, previous_rating_rank=None)
 
 
+@dataclass(frozen=True)
+class PreviousCleanTimes:
+    # The player's other clean wins on the game's level; both None when there are none.
+    avg_seconds: int | None
+    best_seconds: int | None
+
+    def __post_init__(self) -> None:
+        if (self.avg_seconds is None) != (self.best_seconds is None):
+            raise ValueError(
+                f"previous clean average {self.avg_seconds} and best {self.best_seconds} "
+                "must both be set or both be None",
+            )
+
+
 async def build_clean_best_leaderboard(
     session: AsyncSession,
 ) -> CleanBestLeaderboardResponse:
@@ -69,31 +83,31 @@ def _clean_best_per_user_subquery(difficulty: Difficulty) -> Subquery:
     )
 
 
-def _is_scored_completion(game: Game) -> bool:
+def is_scored_completion(game: Game) -> bool:
     return game.status == GameStatus.completed and not game.is_analysis and not game.is_lesson
 
 
 async def completion_recap(session: AsyncSession, game: Game) -> CompletionRecap | None:
-    if not _is_scored_completion(game):
+    if not is_scored_completion(game):
         return None
-    return await build_completion_recap(session, game, await completion_ranks(session, game))
+    previous = await previous_clean_times(session, game)
+    ranks = await completion_ranks(session, game, previous)
+    return await build_completion_recap(session, game, ranks, previous)
 
 
 async def build_completion_recap(
     session: AsyncSession,
     game: Game,
     ranks: CompletionRanks,
+    previous: PreviousCleanTimes,
 ) -> CompletionRecap | None:
-    if not _is_scored_completion(game):
+    if not is_scored_completion(game):
         return None
     clean = game.mistakes_count == 0 and game.hints_count == 0
     return CompletionRecap(
         clean=clean,
-        your_avg_clean_seconds=await _avg_clean_elapsed_seconds(
-            session,
-            difficulty=game.difficulty,
-            user_id=game.user_id,
-        ),
+        previous_avg_clean_seconds=previous.avg_seconds,
+        previous_best_clean_seconds=previous.best_seconds,
         global_avg_clean_seconds=await _global_avg_clean_elapsed_seconds(
             session,
             game.difficulty,
@@ -103,22 +117,25 @@ async def build_completion_recap(
     )
 
 
-async def _avg_clean_elapsed_seconds(
-    session: AsyncSession,
-    *,
-    difficulty: Difficulty,
-    user_id: int,
-) -> int | None:
-    average = await session.scalar(
-        select(func.avg(Game.elapsed_seconds)).where(
-            Game.difficulty == difficulty,
-            Game.user_id == user_id,
-            CLEAN_WIN,
-        ),
+async def previous_clean_times(session: AsyncSession, game: Game) -> PreviousCleanTimes:
+    clean_times = (
+        await session.execute(
+            select(
+                func.avg(Game.elapsed_seconds),
+                func.min(Game.elapsed_seconds),
+            ).where(
+                Game.user_id == game.user_id,
+                Game.difficulty == game.difficulty,
+                CLEAN_WIN,
+                Game.id != game.id,
+            ),
+        )
+    ).one()
+    average_elapsed, best_elapsed = clean_times
+    return PreviousCleanTimes(
+        avg_seconds=None if average_elapsed is None else int(average_elapsed),
+        best_seconds=None if best_elapsed is None else int(best_elapsed),
     )
-    if average is None:
-        return None
-    return int(average)
 
 
 async def _global_avg_clean_elapsed_seconds(
@@ -129,24 +146,21 @@ async def _global_avg_clean_elapsed_seconds(
     return summaries[difficulty].avg_clean_seconds
 
 
-async def completion_ranks(session: AsyncSession, game: Game) -> CompletionRanks:
-    if not _is_scored_completion(game) or game.mistakes_count != 0 or game.hints_count != 0:
+async def completion_ranks(
+    session: AsyncSession,
+    game: Game,
+    previous: PreviousCleanTimes,
+) -> CompletionRanks:
+    if not is_scored_completion(game) or game.mistakes_count != 0 or game.hints_count != 0:
         return _NO_RANKS
-    previous_clean_best = await session.scalar(
-        select(func.min(Game.elapsed_seconds)).where(
-            Game.user_id == game.user_id,
-            Game.difficulty == game.difficulty,
-            CLEAN_WIN,
-            Game.id != game.id,
-        ),
-    )
+    previous_clean_best = previous.best_seconds
     rating_rank = await _rank_among_clean_bests(
         session,
         difficulty=game.difficulty,
         user_id=game.user_id,
         best_seconds=game.elapsed_seconds
         if previous_clean_best is None
-        else min(game.elapsed_seconds, int(previous_clean_best)),
+        else min(game.elapsed_seconds, previous_clean_best),
     )
     if previous_clean_best is None:
         return CompletionRanks(rating_rank=rating_rank, previous_rating_rank=None)
@@ -154,7 +168,7 @@ async def completion_ranks(session: AsyncSession, game: Game) -> CompletionRanks
         session,
         difficulty=game.difficulty,
         user_id=game.user_id,
-        best_seconds=int(previous_clean_best),
+        best_seconds=previous_clean_best,
     )
     return CompletionRanks(rating_rank=rating_rank, previous_rating_rank=previous_rating_rank)
 

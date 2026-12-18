@@ -151,6 +151,28 @@
             ],
             "title": "Global Avg Clean Seconds"
           },
+          "previous_avg_clean_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Avg Clean Seconds"
+          },
+          "previous_best_clean_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Best Clean Seconds"
+          },
           "previous_rating_rank": {
             "anyOf": [
               {
@@ -172,22 +194,12 @@
               }
             ],
             "title": "Rating Rank"
-          },
-          "your_avg_clean_seconds": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Your Avg Clean Seconds"
           }
         },
         "required": [
           "clean",
-          "your_avg_clean_seconds",
+          "previous_avg_clean_seconds",
+          "previous_best_clean_seconds",
           "global_avg_clean_seconds",
           "rating_rank",
           "previous_rating_rank"

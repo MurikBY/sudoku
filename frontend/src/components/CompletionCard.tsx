@@ -105,7 +105,9 @@ function CleanAverages({ completion }: { completion: CompletionRecap }) {
   return (
     <div className="mx-auto space-y-1 font-mono text-(length:--type-label) uppercase tracking-[0.14em] text-muted-foreground">
       <p>
-        {t("done.yourAvg", { t: formatOptionalElapsedSeconds(completion.your_avg_clean_seconds) })}
+        {t("done.yourAvg", {
+          t: formatOptionalElapsedSeconds(completion.previous_avg_clean_seconds),
+        })}
       </p>
       <p>
         {t("done.allAvg", { t: formatOptionalElapsedSeconds(completion.global_avg_clean_seconds) })}

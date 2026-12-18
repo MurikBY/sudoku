@@ -21,6 +21,8 @@ from app.services.stats.clean_best import (
     build_completion_recap,
     completion_ranks,
     ejected_top10_user_id,
+    is_scored_completion,
+    previous_clean_times,
 )
 
 logger = logging.getLogger(__name__)
@@ -44,10 +46,14 @@ async def announce_completion(
     session: AsyncSession,
     game: Game,
 ) -> CompletionRecap | None:
-    # One rank lookup serves the player's recap and the Top 10 drop message.
-    ranks = await completion_ranks(session, game)
+    # Lessons and analyses are not scored: no recap, no rating, no notices.
+    if not is_scored_completion(game):
+        return None
+    # One lookup of the previous clean times serves the ranks, the recap and the Top 10 drop.
+    previous = await previous_clean_times(session, game)
+    ranks = await completion_ranks(session, game, previous)
     await _schedule_completion_notices(bot, session, game, ranks)
-    return await build_completion_recap(session, game, ranks)
+    return await build_completion_recap(session, game, ranks, previous)
 
 
 async def _schedule_completion_notices(
