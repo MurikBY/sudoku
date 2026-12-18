@@ -54,14 +54,14 @@ Font sizes come from the `--type-*` tokens in `tokens.css`, one per role:
 | `--type-dialog-title` | `1.375rem` | A dialog title |
 | `--type-heading` | `1.25rem` | Guide topics, the lesson card title |
 | `--type-lead` | `1rem` | List rows, inputs, uppercase section headings, the main Game Review button |
-| `--type-body` | `0.9rem` | Body text |
-| `--type-small` | `0.8125rem` | Secondary text, uppercase text buttons, difficulty, language, and appearance choices |
+| `--type-body` | `0.9rem` | Body text, the language menu items |
+| `--type-small` | `0.8125rem` | Secondary text, uppercase text buttons, difficulty and appearance choices |
 | `--type-label` | `0.75rem` | Uppercase labels, the smallest text |
 
 - Section headings in Guide and Rating are uppercase, bold, `--type-lead`, tracked `0.12em`.
-- Difficulty, language, and appearance choices are uppercase and bold, tracked `0.1em`; the chosen one is red and underlined.
+- Difficulty and appearance choices are uppercase and bold, tracked `0.1em`; the chosen one is red and underlined.
 - An input is at least `1rem`: iOS zooms the page when a smaller field takes focus.
-- Outside the scale: the board, the number pad, the Rating rows, the coach card text, the newspaper backdrop, the Guide setting names and the `Language` and `Appearance` labels (`0.875rem`), the Learning technique rows (`1.0625rem`), and the Home menu and `Continue last game`, which follow the screen height.
+- Outside the scale: the board, the number pad, the Rating rows, the coach card text, the newspaper backdrop, the Guide setting names and the `Appearance` label (`0.875rem`), the Learning technique rows (`1.0625rem`), and the Home menu and `Continue last game`, which follow the screen height.
 - Not moved onto the scale yet: the error lines in Stats and Games, the back link of party results, the Games pager, the lesson confirmation, and `Solved!` after an analysis or a lesson.
 
 ## Radius
@@ -91,7 +91,7 @@ Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx
 - A side action is `.gazette-header-action`: uppercase, `--type-body`, semibold, muted, at least 44×44px.
 - A game has no big title: its level is `.gazette-header-label`, set like a side action but in ink, on the left. A party game in progress puts `Lobby`, a muted dot, and the level together on the left (`LOBBY · MEDIUM`): only `Lobby` is a button, and the middle stays empty in every language. A party game that is being checked or is finished shows the level alone, as solo does. A lesson and an analysis keep a title.
 - My Stats puts its `Stats · Games` tabs where the title goes. A party name is the header's second row.
-- Guide and Learning have no side action: the language is picked in Settings.
+- Settings puts the language menu on the right: the flag of the current language and a down arrow, which open the list of languages. Guide and Learning have no side action.
 
 ## Game
 
@@ -105,10 +105,11 @@ Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx
 
 ## Settings
 
-Settings is one centered column: `Language`, `Appearance`, the intro, the assist toggles, the link to the Guide, and the credit.
+Settings is one centered column: `Appearance`, the intro, the assist toggles, the link to the Guide, and the credit. The language is picked in the header, not in the column.
 
-- `Language` and `Appearance` are uppercase labels over a row of choices set like the difficulty choices: `EN • BY • UA` and `light • auto • dark`. The chosen one is `aria-pressed`.
-- Each language choice starts with its flag, `1.25rem` by `0.8125rem` with a hairline edge. Its `aria-label` names the language in its own words, such as `Language: Беларуская`.
+- `Appearance` is an uppercase label over a row of choices set like the difficulty choices: `light • auto • dark`. The chosen one is `aria-pressed`.
+- The language menu button shows the flag of the current language, `1.6875rem` by `1.125rem`, and a down arrow. Its `aria-label` names the language in its own words, such as `Мова: Беларуская`, and it carries `aria-haspopup="menu"` and `aria-expanded`.
+- The open list is a `menu`, named by `settings.language`, under the button on the right: `EN`, `BY`, `UA`, each a `menuitemradio` with its flag and its code in bold `--type-body`. The current language is in ink and underlined, `aria-checked`. Choosing one closes the list and changes the language at once. A tap outside the list or the back arrow closes it without a change.
 
 ## Mixing colors
 

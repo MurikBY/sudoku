@@ -1,6 +1,6 @@
 import { AppearancePicker, AssistToggleList, AssistsFooter } from "@/components/AssistsSections";
-import { LanguagePicker } from "@/components/LanguagePicker";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { SettingsLanguageMenu } from "@/components/SettingsLanguageMenu";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { useUiText } from "@/hooks/useUiText";
 import type { AssistKey, AssistRow, GameAssists } from "@/lib/play/gameSettings";
@@ -24,11 +24,10 @@ export function AssistsPage({
   useTelegramBack(onGoHome);
   return (
     <div className="gazette-home">
-      <ScreenHeader title={t("settings.title")} />
+      <ScreenHeader title={t("settings.title")} right={<SettingsLanguageMenu />} />
 
       <div className="gazette-stats-ledger gazette-guide-ledger gazette-guide-ledger-toc gazette-assists-page">
         <section className="gazette-home-module gazette-home-module-settings">
-          <LanguagePicker />
           <AppearancePicker />
           <p className="gazette-assists-intro">{t("settings.intro")}</p>
           <AssistToggleList
