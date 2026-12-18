@@ -150,15 +150,25 @@ describe("ReplayStepCount", () => {
 });
 
 describe("PlayFromHere", () => {
-  it("explains in two Belarusian lines why play from here is closed", () => {
+  it("says in one line that the game is not finished yet", () => {
+    const closed = <PlayFromHere available={false} busy={false} error={null} onPlay={vi.fn()} />;
+    const view = renderWithQueryClient(closed, "en");
+    const note = screen.getByText("This game is not finished yet.");
+    expect(note.tagName).toBe("P");
+    expect(note.querySelector("br")).toBeNull();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+
+    view.unmount();
+    renderWithQueryClient(closed, "be");
+    expect(screen.getByText("Гульня яшчэ не скончана.")).toBeInTheDocument();
+  });
+
+  it("says in Ukrainian that the game is not finished yet", () => {
     renderWithQueryClient(
       <PlayFromHere available={false} busy={false} error={null} onPlay={vi.fn()} />,
-      "be",
+      "uk",
     );
-
-    expect(screen.getByText(/Гуляць з гэтага ходу нельга,/)).toHaveTextContent(
-      "Гуляць з гэтага ходу нельга,пакуль гэтую гульню можна працягнуць",
-    );
+    expect(screen.getByText("Гра ще не завершена.")).toBeInTheDocument();
   });
 
   it("names the button, its busy state and an error in Belarusian", () => {

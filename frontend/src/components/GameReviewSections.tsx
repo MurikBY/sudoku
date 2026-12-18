@@ -214,13 +214,7 @@ type PlayFromHereProps = {
 export function PlayFromHere({ available, busy, error, onPlay }: PlayFromHereProps) {
   const { t } = useUiText();
   if (!available) {
-    return (
-      <p className="gazette-review-replay-note">
-        {t("review.playFromNo1")}
-        <br />
-        {t("review.playFromNo2")}
-      </p>
-    );
+    return <p className="gazette-review-replay-note">{t("review.notFinished")}</p>;
   }
   return (
     <div className="gazette-review-actions">
