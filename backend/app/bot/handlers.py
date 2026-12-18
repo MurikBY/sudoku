@@ -19,10 +19,13 @@ from app.bot.broadcast import (
     take_broadcast_draft,
 )
 from app.db import open_session
+from app.models.enums import Language
 from app.services.app_totals import format_app_totals, load_app_totals
+from app.services.bot_message_format import build_start_message
+from app.services.bot_texts import bot_texts
 from app.services.code_invite import (
     GameInvite,
-    InviteUnavailable,
+    InviteLookup,
     LobbyInvite,
     build_game_invite_message,
     build_lobby_invite_message,
@@ -30,6 +33,7 @@ from app.services.code_invite import (
     normalize_invite_code,
     resolve_invite_code,
 )
+from app.services.preferences_service import languages_of_users, user_language
 from app.services.user_upsert import upsert_telegram_user
 
 router = Router()
@@ -50,14 +54,12 @@ async def handle_start(message: Message) -> None:
         raise RuntimeError("Telegram /start message is missing from_user")
 
     async with open_session() as session:
-        await upsert_telegram_user(session, from_user.id, from_user.username)
+        user = await upsert_telegram_user(session, from_user.id, from_user.username)
+        language = user_language(user)
     if is_admin(from_user.id):
         clear_broadcast_pending(from_user.id)
 
-    await message.answer(
-        "Welcome to <i>The Daily Sudoku</i>.\nOne grid. One quiet puzzle. Tap <b>Play Sudoku</b>",
-        parse_mode=ParseMode.HTML,
-    )
+    await message.answer(build_start_message(language), parse_mode=ParseMode.HTML)
 
 
 @router.message(Command("total"))
@@ -152,9 +154,14 @@ async def handle_invite_code(message: Message) -> None:
     code = normalize_invite_code(message.text)
     if code is None:
         return
+    from_user = message.from_user
+    if from_user is None:
+        raise RuntimeError("Telegram invite code message is missing from_user")
 
     async with open_session() as session:
         result = await resolve_invite_code(session, code)
+        languages = await languages_of_users(session, [from_user.id])
+    language = languages[from_user.id]
 
     bot = message.bot
     if bot is None:
@@ -162,18 +169,25 @@ async def handle_invite_code(message: Message) -> None:
     me = await bot.get_me()
     bot_username = me.username
     if not bot_username:
-        await message.answer(
-            "Could not build an app link right now. Try again in a moment.",
-        )
+        await message.answer(bot_texts(language).no_link)
         return
+    await _answer_invite_lookup(message, result, language, bot_username)
 
+
+async def _answer_invite_lookup(
+    message: Message,
+    result: InviteLookup,
+    language: Language,
+    bot_username: str,
+) -> None:
+    texts = bot_texts(language)
     if isinstance(result, LobbyInvite):
         await message.answer(
-            build_lobby_invite_message(result),
+            build_lobby_invite_message(result, language),
             parse_mode=ParseMode.HTML,
             reply_markup=_webapp_button(
                 bot_username,
-                label="Join lobby",
+                label=texts.join_button,
                 start_param=f"lobby_{result.code}",
             ),
         )
@@ -181,21 +195,20 @@ async def handle_invite_code(message: Message) -> None:
 
     if isinstance(result, GameInvite):
         await message.answer(
-            build_game_invite_message(result),
+            build_game_invite_message(result, language),
             parse_mode=ParseMode.HTML,
             reply_markup=_webapp_button(
                 bot_username,
-                label="Open Game Review",
+                label=texts.review_button,
                 start_param=f"review_{result.code}",
             ),
         )
         return
 
-    if isinstance(result, InviteUnavailable):
-        await message.answer(
-            build_unavailable_message(result),
-            parse_mode=ParseMode.HTML,
-        )
+    await message.answer(
+        build_unavailable_message(result, language),
+        parse_mode=ParseMode.HTML,
+    )
 
 
 async def _deliver_broadcast(

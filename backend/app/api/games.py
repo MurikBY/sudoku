@@ -112,7 +112,7 @@ async def export_puzzle_to_chat(
     session: DbSession,
     bot: Bot | None = Depends(get_bot),
 ) -> Response:
-    await send_puzzle_export_to_chat(bot, session, current_user.id, body)
+    await send_puzzle_export_to_chat(bot, session, current_user, body)
     return Response(status_code=204)
 
 

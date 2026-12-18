@@ -3,30 +3,20 @@ from __future__ import annotations
 import html
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Literal, assert_never
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models.enums import GameStatus, PartyStatus
+from app.models.enums import Difficulty, GameStatus, Language, PartyStatus
 from app.models.game import Game
 from app.models.party import Party
 from app.schemas.preferences import GameAssistsPayload
-from app.services.bot_message_format import format_elapsed, format_game_when
+from app.services.bot_message_format import bot_display_name, format_elapsed, format_game_when
+from app.services.bot_texts import BotTexts, bot_texts
 from app.services.unique_codes import CODE_ALPHABET, PARTY_CODE_LENGTH, SHARE_CODE_LENGTH
 from app.services.user_display_name import ANONYMOUS_DISPLAY_NAME
-
-ASSIST_LABELS: tuple[tuple[str, str], ...] = (
-    ("pencil", "Pencil marks"),
-    ("highlight_peers", "Highlight row / column / box"),
-    ("highlight_same_digit", "Highlight same digit"),
-    ("mistake_feedback", "Highlight mistakes"),
-    ("dim_completed_digits", "Dim completed digits"),
-    ("unit_complete_animation", "Flash completed r/c/b"),
-    ("auto_clear_notes", "Auto-clear notes"),
-    ("sticky_digit", "Long-press to lock digit"),
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +24,7 @@ class LobbyInvite:
     code: str
     host_display_name: str
     player_count: int
-    difficulty: str
+    difficulty: Difficulty
     assists: GameAssistsPayload
 
 
@@ -42,7 +32,7 @@ class LobbyInvite:
 class GameInvite:
     code: str
     display_name: str
-    difficulty: str
+    difficulty: Difficulty
     status: GameStatus
     started_at: datetime
     elapsed_seconds: int
@@ -71,76 +61,83 @@ def normalize_invite_code(raw: str) -> str | None:
     return None
 
 
-def format_status(status: GameStatus) -> str:
-    if status == GameStatus.in_progress:
-        return "In progress"
-    if status == GameStatus.completed:
-        return "Completed"
-    return "Abandoned"
-
-
-def _assist_sections(assists: GameAssistsPayload) -> tuple[list[str], list[str]]:
-    enabled: list[str] = []
-    disabled: list[str] = []
-    payload = assists.model_dump()
-    for key, label in ASSIST_LABELS:
-        if payload[key]:
-            enabled.append(label)
-        else:
-            disabled.append(label)
+def _assist_sections(
+    assists: GameAssistsPayload,
+    texts: BotTexts,
+) -> tuple[list[str], list[str]]:
+    enabled_by_key = assists.model_dump()
+    enabled = [label for key, label in texts.assists.items() if enabled_by_key[key]]
+    disabled = [label for key, label in texts.assists.items() if not enabled_by_key[key]]
     return enabled, disabled
 
 
-def _bullet_list(labels: list[str]) -> str:
-    return "\n".join(f"• {label}" for label in labels)
+def _assist_section_lines(title: str, labels: list[str]) -> list[str]:
+    if not labels:
+        return []
+    bullets = "\n".join(f"• {label}" for label in labels)
+    return [f"<b>{title}</b>", bullets, ""]
 
 
-def build_lobby_invite_message(invite: LobbyInvite) -> str:
-    enabled, disabled = _assist_sections(invite.assists)
+def _difficulty_line(texts: BotTexts, difficulty: Difficulty) -> str:
+    return texts.difficulty_line.format(level=f"<b>{texts.difficulty[difficulty]}</b>")
+
+
+def build_lobby_invite_message(invite: LobbyInvite, language: Language) -> str:
+    texts = bot_texts(language)
+    enabled, disabled = _assist_sections(invite.assists, texts)
+    host = html.escape(bot_display_name(invite.host_display_name, language))
     lines = [
-        f"<b>{html.escape(invite.host_display_name)}</b> invites you to join their Sudoku lobby.",
+        texts.invite.format(host=f"<b>{host}</b>"),
         "",
-        f"Players in lobby: <b>{invite.player_count}</b>",
-        f"Difficulty: <b>{invite.difficulty.capitalize()}</b>",
-        f"Code: <code>{invite.code}</code>",
+        texts.players.format(n=f"<b>{invite.player_count}</b>"),
+        _difficulty_line(texts, invite.difficulty),
+        texts.code.format(code=f"<code>{invite.code}</code>"),
         "",
+        *_assist_section_lines(texts.settings_on, enabled),
+        *_assist_section_lines(texts.settings_off, disabled),
+        texts.open_lobby,
     ]
-    if enabled:
-        lines.append("<b>Settings on</b>")
-        lines.append(_bullet_list(enabled))
-        lines.append("")
-    if disabled:
-        lines.append("<b>Settings off</b>")
-        lines.append(_bullet_list(disabled))
-        lines.append("")
-    lines.append("Tap below to open the lobby.")
-    return "\n".join(lines).rstrip()
+    return "\n".join(lines)
 
 
-def build_game_invite_message(invite: GameInvite) -> str:
-    return (
-        f"<b>Game by {html.escape(invite.display_name)}</b>\n\n"
-        f"{format_game_when(invite.started_at)}\n"
-        f"Status: <b>{format_status(invite.status)}</b>\n"
-        f"Difficulty: <b>{invite.difficulty.capitalize()}</b>\n"
-        f"Time: <b>{format_elapsed(invite.elapsed_seconds)}</b>\n"
-        f"Mistakes: <b>{invite.mistakes_count}</b> · "
-        f"Hints: <b>{invite.hints_count}</b> · "
-        f"Pencil: <b>{invite.pencil_count}</b>\n"
-        f"Code: <code>{invite.code}</code>\n\n"
-        "Tap below to open Game Review."
+def build_game_invite_message(invite: GameInvite, language: Language) -> str:
+    texts = bot_texts(language)
+    name = html.escape(bot_display_name(invite.display_name, language))
+    counts = texts.counts.format(
+        m=f"<b>{invite.mistakes_count}</b>",
+        h=f"<b>{invite.hints_count}</b>",
+        p=f"<b>{invite.pencil_count}</b>",
     )
+    lines = [
+        f"<b>{texts.game_by.format(name=name)}</b>",
+        "",
+        format_game_when(invite.started_at, language),
+        texts.status_line.format(s=f"<b>{texts.status[invite.status]}</b>"),
+        _difficulty_line(texts, invite.difficulty),
+        texts.time_line.format(t=f"<b>{format_elapsed(invite.elapsed_seconds)}</b>"),
+        counts,
+        texts.code.format(code=f"<code>{invite.code}</code>"),
+        "",
+        texts.open_review,
+    ]
+    return "\n".join(lines)
 
 
-def build_unavailable_message(result: InviteUnavailable) -> str:
-    if result.kind == "lobby_started":
-        return (
-            f"Lobby <code>{result.code}</code> has already started "
-            "and is no longer accepting players."
-        )
-    if result.kind == "lobby_closed":
-        return f"Lobby <code>{result.code}</code> is closed."
-    return f"No lobby or game found for code <code>{result.code}</code>."
+def _unavailable_template(texts: BotTexts, result: InviteUnavailable) -> str:
+    match result.kind:
+        case "lobby_started":
+            return texts.lobby_started
+        case "lobby_closed":
+            return texts.lobby_closed
+        case "not_found":
+            return texts.not_found
+        case _:
+            assert_never(result.kind)
+
+
+def build_unavailable_message(result: InviteUnavailable, language: Language) -> str:
+    template = _unavailable_template(bot_texts(language), result)
+    return template.format(code=f"<code>{result.code}</code>")
 
 
 def _format_handle(name: str | None) -> str:
@@ -181,7 +178,7 @@ async def _resolve_lobby_invite(session: AsyncSession, code: str) -> InviteLooku
         code=party.code,
         host_display_name=host_name,
         player_count=len(party.members),
-        difficulty=party.difficulty.value,
+        difficulty=party.difficulty,
         assists=GameAssistsPayload.model_validate(party.assists),
     )
 
@@ -196,7 +193,7 @@ async def _resolve_game_invite(session: AsyncSession, code: str) -> InviteLookup
     return GameInvite(
         code=game.share_code,
         display_name=_display_name_from_user(game.user.username),
-        difficulty=game.difficulty.value,
+        difficulty=game.difficulty,
         status=game.status,
         started_at=game.started_at,
         elapsed_seconds=game.elapsed_seconds,

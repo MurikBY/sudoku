@@ -9,6 +9,7 @@ from typing import cast
 
 import pytest
 from aiogram import Bot
+from aiogram.types import InlineKeyboardMarkup
 from httpx import AsyncClient
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
@@ -16,7 +17,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.background import drain
 from app.main import app
-from app.models.enums import Difficulty, GameStatus, PartyStatus
+from app.models.enums import Difficulty, GameStatus, Language, PartyStatus
 from app.models.game import Game
 from app.models.party import Party, PartyMember
 from app.models.user import User
@@ -43,6 +44,7 @@ from app.services.party_notify import (
     build_completion_message,
     send_party_completion_notice,
 )
+from app.services.preferences_service import DEFAULT_PREFERENCES
 from app.services.sudoku.carver import givens_count
 from app.services.sudoku.puzzle import GeneratedPuzzle
 from app.services.user_upsert import upsert_telegram_user
@@ -571,15 +573,29 @@ async def test_party_history_and_results(
 class _NotifyBot:
     def __init__(self) -> None:
         self.messages: list[tuple[int, str]] = []
+        self.buttons: list[tuple[int, str]] = []
         self.delivery_allowed = asyncio.Event()
         self.delivery_allowed.set()
 
     async def me(self) -> SimpleNamespace:
         return SimpleNamespace(username="sudoku_bot")
 
-    async def send_message(self, chat_id: int, text: str, **_kwargs: object) -> None:
+    async def send_message(self, chat_id: int, text: str, **kwargs: object) -> None:
         await self.delivery_allowed.wait()
         self.messages.append((chat_id, text))
+        reply_markup = kwargs.get("reply_markup")
+        if isinstance(reply_markup, InlineKeyboardMarkup):
+            self.buttons.append((chat_id, reply_markup.inline_keyboard[0][0].text))
+
+
+async def _choose_language(async_client: AsyncClient, headers: dict, language: Language) -> None:
+    preferences = DEFAULT_PREFERENCES.model_copy(update={"language": language})
+    response = await async_client.put(
+        "/api/users/me/preferences",
+        json=preferences.model_dump(mode="json"),
+        headers=headers,
+    )
+    assert response.status_code == 200
 
 
 async def _started_party_game_id(async_client: AsyncClient, host: dict, guest: dict) -> str:
@@ -627,7 +643,14 @@ async def test_party_completion_notice_logs_each_delivery(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     party_id = uuid.uuid4()
-    notice = PartyCompletionNotice(party_id=party_id, text="done", recipient_ids=[705, 706])
+    notice = PartyCompletionNotice(
+        party_id=party_id,
+        completer_display_name="host",
+        elapsed_seconds=125,
+        code="ABC123",
+        started_at=datetime(2026, 7, 28, 17, 55, tzinfo=UTC),
+        recipient_languages={705: Language.en, 706: Language.be},
+    )
     bot = _NotifyBot()
     # Alembic's fileConfig disables loggers created before the migration runs.
     monkeypatch.setattr(logging.getLogger("app.services.party_notify"), "disabled", False)
@@ -666,17 +689,70 @@ async def test_completion_responds_before_the_party_notice_is_sent(
     assert [chat_id for chat_id, _text in bot.messages] == [704]
 
 
+@pytest.mark.asyncio
+async def test_party_completion_speaks_each_recipient_language(
+    async_client: AsyncClient,
+    party_headers,
+    mock_party_puzzle: None,
+) -> None:
+    host = party_headers(711, "host_lang")
+    guest_en = party_headers(712, "guest_en")
+    guest_uk = party_headers(713, "guest_uk")
+    create = await async_client.post(
+        "/api/parties",
+        json={"difficulty": "easy", "assists": PARTY_ASSISTS},
+        headers=host,
+    )
+    party = create.json()
+    for guest in (guest_en, guest_uk):
+        await async_client.post("/api/parties/join", json={"code": party["code"]}, headers=guest)
+    await _choose_language(async_client, guest_uk, Language.uk)
+    start = await async_client.post(
+        f"/api/parties/{party['id']}/start",
+        json={"difficulty": "easy"},
+        headers=host,
+    )
+    bot = _NotifyBot()
+    app.state.bot = bot
+    try:
+        await _complete_game_grid(async_client, host, start.json()["game_id"])
+        await drain()
+    finally:
+        app.state.bot = None
+
+    texts = dict(bot.messages)
+    assert texts[712].startswith("<b>host_lang</b> finished the party puzzle in <b>")
+    assert texts[713].startswith("<b>host_lang</b>: пазл партії розв’язано за <b>")
+    assert f"Лобі: <code>{party['code']}</code> · " in texts[713]
+    assert bot.buttons == [(712, "View party results"), (713, "Результати партії")]
+
+
 def test_build_completion_message_includes_lobby():
     text = build_completion_message(
         "guest_hist",
         125,
         "ABC123",
         datetime(2026, 7, 28, 17, 55, tzinfo=UTC),
+        Language.en,
     )
-    assert "guest_hist" in text
-    assert "2:05" in text
-    assert "ABC123" in text
-    assert "28 Jul 2026" in text
+    assert text == (
+        "<b>guest_hist</b> finished the party puzzle in <b>2:05</b>.\n\n"
+        "Lobby: <code>ABC123</code> · 28 Jul 2026, 17:55 UTC"
+    )
+
+
+def test_build_completion_message_names_the_stand_in_player_in_the_reader_language():
+    text = build_completion_message(
+        "Player",
+        125,
+        "ABC123",
+        datetime(2026, 7, 28, 17, 55, tzinfo=UTC),
+        Language.be,
+    )
+    assert text == (
+        "<b>Гулец</b>: пазл партыі развязаны за <b>2:05</b>.\n\n"
+        "Лобі: <code>ABC123</code> · 28 ліп. 2026, 17:55 UTC"
+    )
 
 
 def test_build_completion_message_escapes_display_name():
@@ -685,6 +761,7 @@ def test_build_completion_message_escapes_display_name():
         125,
         "ABC123",
         datetime(2026, 7, 28, 17, 55, tzinfo=UTC),
+        Language.en,
     )
     assert "<b>&lt;b&gt;@guest&lt;/b&gt;</b>" in text
 

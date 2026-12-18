@@ -1,3 +1,7 @@
+from collections.abc import Sequence
+from typing import Any
+
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.enums import Difficulty, Language
@@ -27,11 +31,34 @@ DEFAULT_PREFERENCES = UserPreferencesResponse(
 )
 
 
-def preferences_from_user(user: User) -> UserPreferencesResponse:
-    raw = user.preferences
-    if not raw:
+def _preferences_from_stored(stored: dict[str, Any]) -> UserPreferencesResponse:
+    if not stored:
         return DEFAULT_PREFERENCES.model_copy(deep=True)
-    return UserPreferencesResponse.model_validate(raw)
+    return UserPreferencesResponse.model_validate(stored)
+
+
+def preferences_from_user(user: User) -> UserPreferencesResponse:
+    return _preferences_from_stored(user.preferences)
+
+
+def user_language(user: User) -> Language:
+    return preferences_from_user(user).language
+
+
+async def languages_of_users(
+    session: AsyncSession,
+    user_ids: Sequence[int],
+) -> dict[int, Language]:
+    stored_rows = await session.execute(
+        select(User.id, User.preferences).where(User.id.in_(user_ids)),
+    )
+    stored_languages = {
+        user_id: _preferences_from_stored(stored).language for user_id, stored in stored_rows
+    }
+    # A player who never opened the app has no row and gets the defaults, as empty preferences do.
+    return {
+        user_id: stored_languages.get(user_id, DEFAULT_PREFERENCES.language) for user_id in user_ids
+    }
 
 
 async def update_user_preferences(

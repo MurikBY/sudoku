@@ -30,6 +30,7 @@ from app.bot.handlers import (
 )
 from app.config import settings
 from app.main import app
+from app.models.user import User
 from app.services.app_totals import AppTotals, format_app_totals, load_app_totals
 from app.services.user_upsert import upsert_telegram_user
 
@@ -356,8 +357,8 @@ async def test_admin_start_clears_broadcast_pending(admin_ids: int, monkeypatch)
         async def __aexit__(self, *_args) -> bool:
             return False
 
-    async def fake_upsert(_session, _user_id, _username) -> None:
-        return None
+    async def fake_upsert(_session, user_id, username) -> User:
+        return User(id=user_id, username=username, preferences={})
 
     monkeypatch.setattr("app.db.session_factory", FakeSessionCM)
     monkeypatch.setattr("app.bot.handlers.upsert_telegram_user", fake_upsert)

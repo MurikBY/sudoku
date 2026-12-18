@@ -13,9 +13,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.models.enums import Language
 from app.models.game import Game
 from app.models.party import Party
-from app.services.bot_message_format import format_elapsed, format_game_when
+from app.services.bot_message_format import bot_display_name, format_elapsed, format_game_when
+from app.services.bot_texts import bot_texts
+from app.services.preferences_service import languages_of_users
 
 logger = logging.getLogger(__name__)
 
@@ -23,8 +26,11 @@ logger = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class PartyCompletionNotice:
     party_id: uuid.UUID
-    text: str
-    recipient_ids: list[int]
+    completer_display_name: str
+    elapsed_seconds: int
+    code: str
+    started_at: datetime
+    recipient_languages: dict[int, Language]
 
 
 def build_completion_message(
@@ -32,12 +38,19 @@ def build_completion_message(
     elapsed_seconds: int,
     code: str,
     started_at: datetime,
+    language: Language,
 ) -> str:
-    return (
-        f"<b>{html.escape(display_name)}</b> finished the party puzzle in "
-        f"<b>{format_elapsed(elapsed_seconds)}</b>.\n\n"
-        f"Lobby: <code>{code}</code> · {format_game_when(started_at)}"
+    texts = bot_texts(language)
+    name = html.escape(bot_display_name(display_name, language))
+    finished = texts.party_done.format(
+        name=f"<b>{name}</b>",
+        t=f"<b>{format_elapsed(elapsed_seconds)}</b>",
     )
+    lobby = texts.party_lobby.format(
+        code=f"<code>{code}</code>",
+        when=format_game_when(started_at, language),
+    )
+    return f"{finished}\n\n{lobby}"
 
 
 async def build_party_completion_notice(
@@ -64,29 +77,36 @@ async def build_party_completion_notice(
     if completer is None:
         raise RuntimeError(f"completer is not a party member: {game.user_id}")
 
+    recipient_ids = [member.user_id for member in party.members if member.user_id != game.user_id]
     return PartyCompletionNotice(
         party_id=party.id,
-        text=build_completion_message(
-            completer.display_name,
-            game.elapsed_seconds,
-            party.code,
-            started_at,
-        ),
-        recipient_ids=[
-            member.user_id for member in party.members if member.user_id != game.user_id
-        ],
+        completer_display_name=completer.display_name,
+        elapsed_seconds=game.elapsed_seconds,
+        code=party.code,
+        started_at=started_at,
+        recipient_languages=await languages_of_users(session, recipient_ids),
+    )
+
+
+def _notice_message(notice: PartyCompletionNotice, language: Language) -> str:
+    return build_completion_message(
+        notice.completer_display_name,
+        notice.elapsed_seconds,
+        notice.code,
+        notice.started_at,
+        language,
     )
 
 
 async def send_party_completion_notice(bot: Bot, notice: PartyCompletionNotice) -> None:
-    reply_markup = await _party_results_button(bot, notice.party_id)
-    for recipient_id in notice.recipient_ids:
+    bot_username = await _bot_username(bot)
+    for recipient_id, language in notice.recipient_languages.items():
         try:
             await bot.send_message(
                 chat_id=recipient_id,
-                text=notice.text,
+                text=_notice_message(notice, language),
                 parse_mode=ParseMode.HTML,
-                reply_markup=reply_markup,
+                reply_markup=_party_results_button(bot_username, notice.party_id, language),
             )
         except Exception:
             logger.exception(
@@ -102,20 +122,28 @@ async def send_party_completion_notice(bot: Bot, notice: PartyCompletionNotice) 
             )
 
 
-async def _party_results_button(bot: Bot, party_id: uuid.UUID) -> InlineKeyboardMarkup | None:
+async def _bot_username(bot: Bot) -> str | None:
     try:
         me = await bot.me()
     except Exception:
         logger.exception("party notify: failed to build deep link")
         return None
-    if not me.username:
+    return me.username
+
+
+def _party_results_button(
+    bot_username: str | None,
+    party_id: uuid.UUID,
+    language: Language,
+) -> InlineKeyboardMarkup | None:
+    if not bot_username:
         return None
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="View party results",
-                    url=f"https://t.me/{me.username}?startapp=party_{party_id}",
+                    text=bot_texts(language).party_button,
+                    url=f"https://t.me/{bot_username}?startapp=party_{party_id}",
                 ),
             ],
         ],

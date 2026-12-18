@@ -8,11 +8,11 @@ from aiogram import Bot
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.background import drain
-from app.models.enums import Difficulty, GameStatus
+from app.models.enums import Difficulty, GameStatus, Language
 from app.models.game import Game
 from app.models.user import User
 from app.services.game_completion_notify import announce_completion
-from app.services.preferences_service import DEFAULT_ASSISTS
+from app.services.preferences_service import DEFAULT_ASSISTS, DEFAULT_PREFERENCES
 from app.services.rating_notify import build_top10_drop_message, send_top10_drop_message
 from app.services.stats.clean_best import completion_ranks, ejected_top10_user_id
 from app.services.top10_drop_cooldown import TOP10_DROP_COOLDOWN_SECONDS, Top10DropCooldown
@@ -26,11 +26,22 @@ EASY_ELEVENTH_USER_ID = 1011
 
 def test_build_top10_drop_message_uses_difficulty_name() -> None:
     assert (
-        build_top10_drop_message(Difficulty.easy)
+        build_top10_drop_message(Difficulty.easy, Language.en)
         == "You were pushed out of the Easy Top 10. Play a clean game to climb back."
     )
-    assert "Medium Top 10" in build_top10_drop_message(Difficulty.medium)
-    assert "Hard Top 10" in build_top10_drop_message(Difficulty.hard)
+    assert "Medium Top 10" in build_top10_drop_message(Difficulty.medium, Language.en)
+    assert "Hard Top 10" in build_top10_drop_message(Difficulty.hard, Language.en)
+
+
+def test_build_top10_drop_message_names_the_level_in_the_player_language() -> None:
+    assert (
+        build_top10_drop_message(Difficulty.hard, Language.be)
+        == "Вас выцеснілі з топ-10 «Цяжкі». Згуляйце чыста, каб вярнуцца."
+    )
+    assert (
+        build_top10_drop_message(Difficulty.easy, Language.uk)
+        == "Вас витіснили з топ-10 «Легка». Зіграйте чисто, щоб повернутися."
+    )
 
 
 async def _add_completed_game(
@@ -78,6 +89,14 @@ async def _seed_easy_top10(session: AsyncSession) -> None:
             1001 + index,
             elapsed_seconds=100 + index * 10,
         )
+
+
+async def _choose_language(session: AsyncSession, user_id: int, language: Language) -> None:
+    user = await session.get(User, user_id)
+    assert user is not None
+    preferences = DEFAULT_PREFERENCES.model_copy(update={"language": language})
+    user.preferences = preferences.model_dump(mode="json")
+    await session.commit()
 
 
 @pytest.mark.asyncio
@@ -205,7 +224,42 @@ async def test_reset_and_rewin_does_not_message_the_same_player_again(
             assert attacker is not None
             await reset_user_play_data(session, attacker)
 
-    assert bot.messages == [(EASY_TENTH_USER_ID, build_top10_drop_message(Difficulty.easy))]
+    assert bot.messages == [
+        (EASY_TENTH_USER_ID, build_top10_drop_message(Difficulty.easy, Language.en)),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_top10_drop_message_speaks_the_dropped_player_language(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    bot = _RecordingBot()
+    async with isolated_session_factory() as session:
+        for index in range(10):
+            await _add_completed_game(
+                session,
+                1001 + index,
+                difficulty=Difficulty.hard,
+                elapsed_seconds=100 + index * 10,
+            )
+        await _choose_language(session, EASY_TENTH_USER_ID, Language.be)
+        await upsert_telegram_user(session, EASY_ELEVENTH_USER_ID, "attacker")
+        await _choose_language(session, EASY_ELEVENTH_USER_ID, Language.uk)
+        win = await _add_completed_game(
+            session,
+            EASY_ELEVENTH_USER_ID,
+            difficulty=Difficulty.hard,
+            elapsed_seconds=50,
+        )
+        await announce_completion(cast(Bot, bot), session, win)
+        await drain()
+
+    assert bot.messages == [
+        (
+            EASY_TENTH_USER_ID,
+            "Вас выцеснілі з топ-10 «Цяжкі». Згуляйце чыста, каб вярнуцца.",
+        ),
+    ]
 
 
 @pytest.mark.asyncio
@@ -218,9 +272,11 @@ async def test_top10_drop_message_logs_the_delivery(
     monkeypatch.setattr(logging.getLogger("app.services.rating_notify"), "disabled", False)
     caplog.set_level(logging.INFO, logger="app.services.rating_notify")
 
-    await send_top10_drop_message(cast(Bot, bot), EASY_TENTH_USER_ID, Difficulty.easy)
+    await send_top10_drop_message(cast(Bot, bot), EASY_TENTH_USER_ID, Difficulty.easy, Language.en)
 
-    assert bot.messages == [(EASY_TENTH_USER_ID, build_top10_drop_message(Difficulty.easy))]
+    assert bot.messages == [
+        (EASY_TENTH_USER_ID, build_top10_drop_message(Difficulty.easy, Language.en)),
+    ]
     assert [r.message for r in caplog.records if r.name == "app.services.rating_notify"] == [
         f"top10 drop notify: sent user_id={EASY_TENTH_USER_ID} difficulty=easy",
     ]

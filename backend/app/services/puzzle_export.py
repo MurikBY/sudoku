@@ -6,9 +6,12 @@ from aiogram import Bot
 from aiogram.types import BufferedInputFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.user import User
 from app.schemas.game import PuzzleExportRequest
+from app.services.bot_texts import bot_texts
 from app.services.errors import InvalidInputError, UnavailableError
 from app.services.games.review import get_game_review_by_code
+from app.services.preferences_service import user_language
 from app.services.sudoku.grid import CELL_COUNT
 
 PUZZLE_EXPORT_FORMAT = "sudoku-export-v1"
@@ -77,7 +80,7 @@ def puzzle_export_json(payload: PuzzleExportRequest) -> str:
 async def send_puzzle_export_to_chat(
     bot: Bot | None,
     session: AsyncSession,
-    user_id: int,
+    user: User,
     payload: PuzzleExportRequest,
 ) -> None:
     if bot is None:
@@ -112,11 +115,8 @@ async def send_puzzle_export_to_chat(
         puzzle_export_json(normalized).encode("utf-8"),
         filename=puzzle_export_filename(share_code),
     )
+    caption = bot_texts(user_language(user)).export_caption.format(code=share_code)
     try:
-        await bot.send_document(
-            chat_id=user_id,
-            document=document,
-            caption=f"Board export {share_code}",
-        )
+        await bot.send_document(chat_id=user.id, document=document, caption=caption)
     except Exception as error:
         raise PuzzleExportUnavailable("could not send file to Telegram") from error

@@ -2,6 +2,8 @@ import pytest
 from httpx import AsyncClient
 
 from app.main import app
+from app.models.enums import Language
+from app.services.preferences_service import DEFAULT_PREFERENCES
 from tests.fixtures import KNOWN_SOLUTION
 
 
@@ -52,6 +54,47 @@ async def test_export_puzzle_to_chat_sends_document(
     assert bot.calls == [
         (42, f"sudoku-{game['share_code']}.json", f"Board export {game['share_code']}"),
     ]
+
+
+@pytest.mark.asyncio
+async def test_export_caption_speaks_the_requester_language(
+    async_client: AsyncClient,
+    auth_headers: dict[str, str],
+    mock_puzzle_generation: None,
+):
+    created = await async_client.post(
+        "/api/games",
+        json={"difficulty": "easy"},
+        headers=auth_headers,
+    )
+    game = created.json()
+    preferences = DEFAULT_PREFERENCES.model_copy(update={"language": Language.uk})
+    await async_client.put(
+        "/api/users/me/preferences",
+        json=preferences.model_dump(mode="json"),
+        headers=auth_headers,
+    )
+
+    class CaptionBot:
+        def __init__(self) -> None:
+            self.captions: list[str] = []
+
+        async def send_document(self, *, caption: str, **_kwargs: object) -> None:
+            self.captions.append(caption)
+
+    bot = CaptionBot()
+    app.state.bot = bot
+    try:
+        response = await async_client.post(
+            "/api/games/export-to-chat",
+            json=_board_export_payload(game),
+            headers=auth_headers,
+        )
+    finally:
+        app.state.bot = None
+
+    assert response.status_code == 204
+    assert bot.captions == [f"Експорт дошки {game['share_code']}"]
 
 
 @pytest.mark.asyncio
