@@ -1,10 +1,9 @@
 import copy
-import importlib.util
-from pathlib import Path
 
 import pytest
 
 from app.services.sudoku.grid import peer_indices
+from tests.migration_modules import load_migration
 
 _OLDER_ASSIST_FLAGS = (
     "pencil",
@@ -16,22 +15,7 @@ _OLDER_ASSIST_FLAGS = (
 )
 
 
-def _load_migration():
-    path = (
-        Path(__file__).resolve().parents[1]
-        / "alembic"
-        / "versions"
-        / "021_normalize_legacy_json.py"
-    )
-    spec = importlib.util.spec_from_file_location("migration_021", path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot load migration: {path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-_MIGRATION = _load_migration()
+_MIGRATION = load_migration("021_normalize_legacy_json.py")
 
 
 def _assert_normalizes(function, sample, expected) -> None:

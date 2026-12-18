@@ -44,11 +44,12 @@ from app.services.party_notify import (
     build_completion_message,
     send_party_completion_notice,
 )
-from app.services.preferences_service import DEFAULT_PREFERENCES
 from app.services.sudoku.carver import givens_count
 from app.services.sudoku.puzzle import GeneratedPuzzle
 from app.services.user_upsert import upsert_telegram_user
 from tests.fixtures import KNOWN_PUZZLE, KNOWN_SOLUTION, PARTY_ASSISTS
+from tests.log_capture import capture_logger
+from tests.player_language import save_language
 
 
 @pytest.fixture
@@ -588,16 +589,6 @@ class _NotifyBot:
             self.buttons.append((chat_id, reply_markup.inline_keyboard[0][0].text))
 
 
-async def _choose_language(async_client: AsyncClient, headers: dict, language: Language) -> None:
-    preferences = DEFAULT_PREFERENCES.model_copy(update={"language": language})
-    response = await async_client.put(
-        "/api/users/me/preferences",
-        json=preferences.model_dump(mode="json"),
-        headers=headers,
-    )
-    assert response.status_code == 200
-
-
 async def _started_party_game_id(async_client: AsyncClient, host: dict, guest: dict) -> str:
     create = await async_client.post(
         "/api/parties",
@@ -652,9 +643,7 @@ async def test_party_completion_notice_logs_each_delivery(
         recipient_languages={705: Language.en, 706: Language.be},
     )
     bot = _NotifyBot()
-    # Alembic's fileConfig disables loggers created before the migration runs.
-    monkeypatch.setattr(logging.getLogger("app.services.party_notify"), "disabled", False)
-    caplog.set_level(logging.INFO, logger="app.services.party_notify")
+    capture_logger(caplog, monkeypatch, "app.services.party_notify", logging.INFO)
 
     await send_party_completion_notice(cast(Bot, bot), notice)
 
@@ -706,7 +695,7 @@ async def test_party_completion_speaks_each_recipient_language(
     party = create.json()
     for guest in (guest_en, guest_uk):
         await async_client.post("/api/parties/join", json={"code": party["code"]}, headers=guest)
-    await _choose_language(async_client, guest_uk, Language.uk)
+    await save_language(async_client, guest_uk, Language.uk)
     start = await async_client.post(
         f"/api/parties/{party['id']}/start",
         json={"difficulty": "easy"},

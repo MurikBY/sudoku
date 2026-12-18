@@ -1,6 +1,3 @@
-import importlib.util
-from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import pytest
@@ -8,24 +5,13 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.models.user import User
+from tests.migration_modules import load_migration
 
 _DIFFICULTY_ONLY = {"difficulty": "hard"}
 _BELARUSIAN = {"difficulty": "easy", "language": "be"}
 
 
-def _load_migration() -> ModuleType:
-    path = (
-        Path(__file__).resolve().parents[1] / "alembic" / "versions" / "025_preferences_language.py"
-    )
-    spec = importlib.util.spec_from_file_location("migration_025", path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot load migration: {path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-_MIGRATION = _load_migration()
+_MIGRATION = load_migration("025_preferences_language.py")
 
 
 async def _insert_users(session: AsyncSession) -> None:

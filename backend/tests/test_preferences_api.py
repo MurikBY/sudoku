@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.background import drain
 from app.bot.setup import configure_chat_menu_button
 from app.main import app
+from app.models.enums import Language
 from app.models.user import User
 from app.schemas.preferences import UserPreferencesUpdateRequest
 from app.services.preferences_service import (
@@ -18,6 +19,8 @@ from app.services.preferences_service import (
     preferences_from_user,
     update_user_preferences,
 )
+from tests.log_capture import capture_logger
+from tests.player_language import preferences_in_language
 
 DEFAULT_ASSISTS = {
     "pencil": True,
@@ -155,35 +158,23 @@ class _MenuBot:
         return True
 
 
-def _preferences_with_language(language: str) -> dict:
-    return {**DEFAULT_PREFERENCES.model_dump(mode="json"), "language": language}
-
-
 async def _put_language_with_bot(
     async_client: AsyncClient,
     auth_headers: dict[str, str],
     bot: object | None,
-    language: str,
+    language: Language,
 ) -> int:
     app.state.bot = bot
     try:
         response = await async_client.put(
             "/api/users/me/preferences",
-            json=_preferences_with_language(language),
+            json=preferences_in_language(language),
             headers=auth_headers,
         )
         await drain()
     finally:
         app.state.bot = None
     return response.status_code
-
-
-@pytest.fixture
-def chat_menu_log(caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch):
-    # Alembic's fileConfig disables loggers created before the migration runs.
-    monkeypatch.setattr(logging.getLogger("app.services.chat_menu"), "disabled", False)
-    caplog.set_level(logging.INFO, logger="app.services.chat_menu")
-    return caplog
 
 
 @pytest.mark.asyncio
@@ -193,9 +184,9 @@ async def test_language_change_sets_the_chat_menu_button(
 ):
     bot = _MenuBot()
 
-    assert await _put_language_with_bot(async_client, auth_headers, bot, "be") == 200
-    assert await _put_language_with_bot(async_client, auth_headers, bot, "be") == 200
-    assert await _put_language_with_bot(async_client, auth_headers, bot, "en") == 200
+    assert await _put_language_with_bot(async_client, auth_headers, bot, Language.be) == 200
+    assert await _put_language_with_bot(async_client, auth_headers, bot, Language.be) == 200
+    assert await _put_language_with_bot(async_client, auth_headers, bot, Language.en) == 200
 
     assert bot.menu_buttons == [
         (42, "Гуляць у судоку", "https://sudoku.murik.dev"),
@@ -210,7 +201,7 @@ async def test_saving_the_default_language_leaves_the_menu_button(
 ):
     bot = _MenuBot()
 
-    assert await _put_language_with_bot(async_client, auth_headers, bot, "en") == 200
+    assert await _put_language_with_bot(async_client, auth_headers, bot, Language.en) == 200
 
     assert bot.menu_buttons == []
 
@@ -219,15 +210,17 @@ async def test_saving_the_default_language_leaves_the_menu_button(
 async def test_menu_button_failure_is_logged_and_the_language_is_saved(
     async_client: AsyncClient,
     auth_headers: dict[str, str],
-    chat_menu_log: pytest.LogCaptureFixture,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
 ):
+    capture_logger(caplog, monkeypatch, "app.services.chat_menu", logging.INFO)
     bot = _MenuBot(error=RuntimeError("chat not found"))
 
-    assert await _put_language_with_bot(async_client, auth_headers, bot, "uk") == 200
+    assert await _put_language_with_bot(async_client, auth_headers, bot, Language.uk) == 200
 
     response = await async_client.get("/api/users/me/preferences", headers=auth_headers)
     assert response.json()["language"] == "uk"
-    assert [record.getMessage() for record in chat_menu_log.records] == [
+    assert [record.getMessage() for record in caplog.records] == [
         "chat menu: set failed user_id=42 language=uk",
     ]
 
@@ -236,13 +229,15 @@ async def test_menu_button_failure_is_logged_and_the_language_is_saved(
 async def test_language_change_without_a_bot_saves_and_calls_nothing(
     async_client: AsyncClient,
     auth_headers: dict[str, str],
-    chat_menu_log: pytest.LogCaptureFixture,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
 ):
-    assert await _put_language_with_bot(async_client, auth_headers, None, "be") == 200
+    capture_logger(caplog, monkeypatch, "app.services.chat_menu", logging.INFO)
+    assert await _put_language_with_bot(async_client, auth_headers, None, Language.be) == 200
 
     response = await async_client.get("/api/users/me/preferences", headers=auth_headers)
     assert response.json()["language"] == "be"
-    assert chat_menu_log.records == []
+    assert caplog.records == []
 
 
 @pytest.mark.asyncio
@@ -272,8 +267,10 @@ async def test_language_change_compares_with_the_language_another_request_saved(
     async with isolated_session_factory() as first, isolated_session_factory() as second:
         first_user = await _load_user(first, 42)
         second_user = await _load_user(second, 42)
-        belarusian = UserPreferencesUpdateRequest.model_validate(_preferences_with_language("be"))
-        english = UserPreferencesUpdateRequest.model_validate(_preferences_with_language("en"))
+        belarusian = UserPreferencesUpdateRequest.model_validate(
+            preferences_in_language(Language.be)
+        )
+        english = UserPreferencesUpdateRequest.model_validate(preferences_in_language(Language.en))
         await update_user_preferences(first, first_user, belarusian, cast(Bot, bot))
         await update_user_preferences(second, second_user, english, cast(Bot, bot))
         await drain()

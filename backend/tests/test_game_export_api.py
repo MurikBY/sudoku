@@ -3,8 +3,8 @@ from httpx import AsyncClient
 
 from app.main import app
 from app.models.enums import Language
-from app.services.preferences_service import DEFAULT_PREFERENCES
 from tests.fixtures import KNOWN_SOLUTION
+from tests.player_language import save_language
 
 
 def _board_export_payload(game: dict, *, notes: dict[str, list[int]] | None = None) -> dict:
@@ -68,12 +68,7 @@ async def test_export_caption_speaks_the_requester_language(
         headers=auth_headers,
     )
     game = created.json()
-    preferences = DEFAULT_PREFERENCES.model_copy(update={"language": Language.uk})
-    await async_client.put(
-        "/api/users/me/preferences",
-        json=preferences.model_dump(mode="json"),
-        headers=auth_headers,
-    )
+    await save_language(async_client, auth_headers, Language.uk)
 
     class CaptionBot:
         def __init__(self) -> None:

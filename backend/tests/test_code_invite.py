@@ -20,8 +20,8 @@ from app.services.code_invite import (
     normalize_invite_code,
 )
 from app.services.party.lobby import create_party
-from app.services.preferences_service import DEFAULT_PREFERENCES
 from app.services.user_upsert import upsert_telegram_user
+from tests.player_language import store_language
 
 FULL_ASSISTS = GameAssistsPayload(
     pencil=True,
@@ -237,9 +237,7 @@ def _button_text(reply_markup: InlineKeyboardMarkup | None) -> str:
 
 async def _player_with_language(session: AsyncSession, user_id: int, language: Language) -> User:
     user = await upsert_telegram_user(session, user_id, f"u{user_id}")
-    preferences = DEFAULT_PREFERENCES.model_copy(update={"language": language})
-    user.preferences = preferences.model_dump(mode="json")
-    await session.commit()
+    await store_language(session, user_id, language)
     return user
 
 

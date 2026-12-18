@@ -1,30 +1,11 @@
-import importlib.util
-from pathlib import Path
-from types import ModuleType
-
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
 from app.services.games.board_notes import with_cell_notes
+from tests.migration_modules import load_migration
 
-
-def _load_migration() -> ModuleType:
-    path = (
-        Path(__file__).resolve().parents[1]
-        / "alembic"
-        / "versions"
-        / "023_undo_entries_keep_changed_notes.py"
-    )
-    spec = importlib.util.spec_from_file_location("migration_023", path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot load migration: {path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-_MIGRATION = _load_migration()
+_MIGRATION = load_migration("023_undo_entries_keep_changed_notes.py")
 
 _notes_maps = st.dictionaries(
     keys=st.sampled_from([str(cell) for cell in range(6)]),

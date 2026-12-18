@@ -12,13 +12,15 @@ from app.models.enums import Difficulty, GameStatus, Language
 from app.models.game import Game
 from app.models.user import User
 from app.services.game_completion_notify import announce_completion
-from app.services.preferences_service import DEFAULT_ASSISTS, DEFAULT_PREFERENCES
+from app.services.preferences_service import DEFAULT_ASSISTS
 from app.services.rating_notify import build_top10_drop_message, send_top10_drop_message
 from app.services.stats.clean_best import completion_ranks, ejected_top10_user_id
 from app.services.top10_drop_cooldown import TOP10_DROP_COOLDOWN_SECONDS, Top10DropCooldown
 from app.services.user_reset_service import reset_user_play_data
 from app.services.user_upsert import upsert_telegram_user
 from tests.fixtures import KNOWN_PUZZLE, KNOWN_SOLUTION
+from tests.log_capture import capture_logger
+from tests.player_language import store_language
 
 EASY_TENTH_USER_ID = 1010
 EASY_ELEVENTH_USER_ID = 1011
@@ -89,14 +91,6 @@ async def _seed_easy_top10(session: AsyncSession) -> None:
             1001 + index,
             elapsed_seconds=100 + index * 10,
         )
-
-
-async def _choose_language(session: AsyncSession, user_id: int, language: Language) -> None:
-    user = await session.get(User, user_id)
-    assert user is not None
-    preferences = DEFAULT_PREFERENCES.model_copy(update={"language": language})
-    user.preferences = preferences.model_dump(mode="json")
-    await session.commit()
 
 
 @pytest.mark.asyncio
@@ -242,9 +236,9 @@ async def test_top10_drop_message_speaks_the_dropped_player_language(
                 difficulty=Difficulty.hard,
                 elapsed_seconds=100 + index * 10,
             )
-        await _choose_language(session, EASY_TENTH_USER_ID, Language.be)
+        await store_language(session, EASY_TENTH_USER_ID, Language.be)
         await upsert_telegram_user(session, EASY_ELEVENTH_USER_ID, "attacker")
-        await _choose_language(session, EASY_ELEVENTH_USER_ID, Language.uk)
+        await store_language(session, EASY_ELEVENTH_USER_ID, Language.uk)
         win = await _add_completed_game(
             session,
             EASY_ELEVENTH_USER_ID,
@@ -268,9 +262,7 @@ async def test_top10_drop_message_logs_the_delivery(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     bot = _RecordingBot()
-    # Alembic's fileConfig disables loggers created before the migration runs.
-    monkeypatch.setattr(logging.getLogger("app.services.rating_notify"), "disabled", False)
-    caplog.set_level(logging.INFO, logger="app.services.rating_notify")
+    capture_logger(caplog, monkeypatch, "app.services.rating_notify", logging.INFO)
 
     await send_top10_drop_message(cast(Bot, bot), EASY_TENTH_USER_ID, Difficulty.easy, Language.en)
 

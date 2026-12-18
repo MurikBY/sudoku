@@ -4,6 +4,8 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from tests.log_capture import capture_logger
+
 
 @pytest.mark.asyncio
 async def test_ready_returns_200_when_database_answers(async_client: AsyncClient) -> None:
@@ -22,10 +24,8 @@ async def test_ready_returns_503_when_execute_raises_oserror(
         raise OSError("connection refused")
 
     monkeypatch.setattr(AsyncSession, "execute", execute)
-    # Alembic's fileConfig disables loggers created before the migration runs.
-    monkeypatch.setattr(logging.getLogger("app.api.health"), "disabled", False)
-    with caplog.at_level(logging.ERROR, logger="app.api.health"):
-        response = await async_client.get("/api/ready")
+    capture_logger(caplog, monkeypatch, "app.api.health", logging.ERROR)
+    response = await async_client.get("/api/ready")
     assert response.status_code == 503
     assert response.json() == {
         "code": "unavailable",
