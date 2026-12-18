@@ -407,6 +407,15 @@
   padding-bottom: 0.85rem;
 }
 
+/* Free space goes equally above and below the article; a longer article gets none and scrolls from its top. */
+.gazette-guide-technique-article-scroll > :first-child {
+  margin-top: auto;
+}
+
+.gazette-guide-technique-article-scroll > :last-child {
+  margin-bottom: auto;
+}
+
 .gazette-guide-lesson-board {
   width: 100%;
   padding: 0 0.2rem;

@@ -111,6 +111,10 @@ Settings is one centered column: `Appearance`, the intro, the assist toggles, th
 - The language menu button shows the flag of the current language, `1.6875rem` by `1.125rem`, and a down arrow. Its `aria-label` names the language in its own words, such as `Мова: Беларуская`, and it carries `aria-haspopup="menu"` and `aria-expanded`.
 - The open list is a `menu`, named by `settings.language`, under the button on the right: `EN`, `BY`, `UA`, each a `menuitemradio` with its flag and its code in bold `--type-body`. The current language is in ink and underlined, `aria-checked`. Choosing one closes the list and changes the language at once. A tap outside the list or the back arrow closes it without a change.
 
+## Learning
+
+- A technique article sits in the middle of the space between the header and `Practice this`, or the bottom of the screen when the article has no practice: its first block has `margin-top: auto` and its last `margin-bottom: auto` in the flex column, so the free space is split equally above and below. An article taller than that space gets no free space and scrolls from its top.
+
 ## Mixing colors
 
 Mix a color with `transparent`, `white`, or another near-neutral color in `srgb`. Chrome, which the Android Telegram app uses, treats a near-neutral color such as `--background` as having no hue when it mixes in `oklch`, then paints the result with hue 0, a pink: the dialog backdrop and the Home watermark glow turned pink that way. `oklch` stays for a mix of two saturated colors.
