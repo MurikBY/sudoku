@@ -9,6 +9,7 @@ import { usePartyMastheadTitle } from "@/hooks/usePartyMastheadTitle";
 import { usePartyResults } from "@/hooks/usePartyResults";
 import { usePvpHistory } from "@/hooks/usePvpHistory";
 import { useReviewOpener } from "@/hooks/useReviewOpener";
+import { useUiText } from "@/hooks/useUiText";
 import type { UiTextKey } from "@/content/uiText/en";
 
 type PvpStatsBodyProps = {
@@ -41,6 +42,7 @@ export function PvpStatsBody({
   onPartyOpenChange,
   onOpenReview,
 }: PvpStatsBodyProps) {
+  const { t } = useUiText();
   const [loading, setLoading] = useState(initialPartyId !== null);
   const [error, setError] = useState<UiTextKey | null>(null);
   const [reconnecting, setReconnecting] = useState(false);
@@ -84,7 +86,7 @@ export function PvpStatsBody({
         {banner}
         <div className="gazette-stats-ledger">
           <p className="py-10 text-center font-display text-lg italic text-muted-foreground">
-            Loading party results…
+            {t("games.partyLoading")}
           </p>
         </div>
       </>

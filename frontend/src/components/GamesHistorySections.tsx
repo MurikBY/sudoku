@@ -11,20 +11,21 @@ import type { UiTextKey } from "@/content/uiText/en";
 import { useUiText } from "@/hooks/useUiText";
 import { DIFFICULTY_LABEL_KEY, GAME_STATUS_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
-type FilterOption<Value extends string> = { value: Value; label: string };
+type FilterOption<Value extends string> = { value: Value; labelKey: UiTextKey };
 
 const GAMES_DIFFICULTY_FILTERS: FilterOption<GamesDifficultyFilter>[] = [
-  { value: "all", label: "All" },
-  { value: "easy", label: "Easy" },
-  { value: "medium", label: "Medium" },
-  { value: "hard", label: "Hard" },
+  { value: "all", labelKey: "filter.all" },
+  { value: "easy", labelKey: DIFFICULTY_LABEL_KEY.easy },
+  { value: "medium", labelKey: DIFFICULTY_LABEL_KEY.medium },
+  { value: "hard", labelKey: DIFFICULTY_LABEL_KEY.hard },
 ];
 
+// A filter names a set of games, so Completed and Abandoned take the plural.
 const GAMES_STATUS_FILTERS: FilterOption<GamesStatusFilter>[] = [
-  { value: "all", label: "All" },
-  { value: "in_progress", label: "In progress" },
-  { value: "completed", label: "Completed" },
-  { value: "abandoned", label: "Abandoned" },
+  { value: "all", labelKey: "filter.all" },
+  { value: "in_progress", labelKey: GAME_STATUS_LABEL_KEY.in_progress },
+  { value: "completed", labelKey: "filter.done" },
+  { value: "abandoned", labelKey: "filter.left" },
 ];
 
 type FilterSelectProps<Value extends string> = {
@@ -44,6 +45,7 @@ function FilterSelect<Value extends string>({
   options,
   onChange,
 }: FilterSelectProps<Value>) {
+  const { t } = useUiText();
   const parse = (raw: string): Value => {
     const match = options.find((option) => option.value === raw);
     if (!match) {
@@ -64,7 +66,7 @@ function FilterSelect<Value extends string>({
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            {t(option.labelKey)}
           </option>
         ))}
       </select>
@@ -85,11 +87,12 @@ export function GamesFilters({
   onDifficultyChange,
   onStatusChange,
 }: GamesFiltersProps) {
+  const { t } = useUiText();
   return (
     <div className="gazette-stats-games-filters">
       <FilterSelect
         id="games-filter-difficulty"
-        label="Difficulty"
+        label={t("games.diff")}
         filterName="difficulty"
         value={difficultyFilter}
         options={GAMES_DIFFICULTY_FILTERS}
@@ -97,7 +100,7 @@ export function GamesFilters({
       />
       <FilterSelect
         id="games-filter-status"
-        label="Status"
+        label={t("games.status")}
         filterName="status"
         value={statusFilter}
         options={GAMES_STATUS_FILTERS}
@@ -175,7 +178,7 @@ function HistoryItemButton({ item, reviewBusy, onClick }: HistoryItemButtonProps
       <span className="gazette-stats-games-line">
         {item.is_party && (
           <>
-            Party
+            {t("common.party")}
             <LineDot />
           </>
         )}
@@ -219,14 +222,14 @@ export function FindGameForm({
       >
         <div className="gazette-stats-find-game-row">
           <label className="gazette-stats-find-game-label" htmlFor="find-game-code">
-            Find game
+            {t("games.find")}
           </label>
           <input
             id="find-game-code"
             type="text"
             className="gazette-stats-find-game-input"
             value={findCode}
-            placeholder="CODE"
+            placeholder={t("games.codePh")}
             autoComplete="off"
             spellCheck={false}
             onChange={(event) => onFindCodeChange(event.target.value.toUpperCase())}
@@ -236,7 +239,7 @@ export function FindGameForm({
             className="gazette-stats-find-game-submit"
             disabled={findBusy || !findCode.trim()}
           >
-            {findBusy ? "…" : "Go"}
+            {findBusy ? "…" : t("games.go")}
           </button>
         </div>
         {findError && <p className="gazette-stats-find-game-error">{t(findError)}</p>}
@@ -266,20 +269,19 @@ export function GamesLedger({
   onPageChange,
   onHistoryItemClick,
 }: GamesLedgerProps) {
+  const { t } = useUiText();
   const showInitialLoading = loading && history === null;
   const historyPageCount = Math.max(1, Math.ceil(historyTotal / GAMES_PAGE_SIZE));
   return (
     <div className="gazette-stats-ledger gazette-stats-games-ledger">
       {showInitialLoading && (
         <p className="py-10 text-center font-display text-lg italic text-muted-foreground">
-          Loading games…
+          {t("games.loading")}
         </p>
       )}
       {!showInitialLoading && history && history.length === 0 && (
         <p className="py-10 text-center text-sm text-muted-foreground">
-          {filtersActive
-            ? "No games match these filters."
-            : "No games yet. Start one from the home screen."}
+          {filtersActive ? t("games.noMatch") : t("games.none")}
         </p>
       )}
       {history && history.length > 0 && (

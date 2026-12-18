@@ -1,9 +1,11 @@
 import type { GameStatus, PartyResultPlayer } from "@/api/types";
+import { uiText } from "@/content/uiText/index";
 import { formatElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
+import type { Language } from "@/lib/i18n/language";
 
-export function partyPlayerTimeLabel(player: PartyResultPlayer): string {
+export function partyPlayerTimeLabel(player: PartyResultPlayer, language: Language): string {
   if (player.status === "abandoned") {
-    return "Left";
+    return uiText(language, "party.left");
   }
   if (player.status === "completed" && typeof player.elapsed_seconds === "number") {
     return formatElapsedSeconds(player.elapsed_seconds);

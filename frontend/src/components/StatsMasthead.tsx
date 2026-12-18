@@ -1,10 +1,12 @@
 import { ScreenHeader } from "@/components/ScreenHeader";
+import type { UiTextKey } from "@/content/uiText/en";
 import type { StatsMode } from "@/hooks/useStatsMode";
+import { useUiText } from "@/hooks/useUiText";
 
-const STATS_MODES = [
-  { value: "solo", label: "Stats" },
-  { value: "pvp", label: "Games" },
-] as const;
+const STATS_MODES: { value: StatsMode; labelKey: UiTextKey }[] = [
+  { value: "solo", labelKey: "stats.tab" },
+  { value: "pvp", labelKey: "stats.games" },
+];
 
 function StatsModeTabs({
   mode,
@@ -13,8 +15,9 @@ function StatsModeTabs({
   mode: StatsMode;
   onSelectMode: (mode: StatsMode) => void;
 }) {
+  const { t } = useUiText();
   return (
-    <div className="gazette-stats-mode" role="tablist" aria-label="Statistics mode">
+    <div className="gazette-stats-mode" role="tablist" aria-label={t("stats.modeAria")}>
       {STATS_MODES.map((option, index) => {
         const isActive = mode === option.value;
         return (
@@ -35,7 +38,7 @@ function StatsModeTabs({
               }
               onClick={() => onSelectMode(option.value)}
             >
-              {option.label}
+              {t(option.labelKey)}
             </button>
           </span>
         );
@@ -48,15 +51,7 @@ function PvpMastheadTitle({ title }: { title: string }) {
   return (
     <div className="gazette-stats-pvp-masthead-title-block">
       <div className="gazette-header-rule" aria-hidden="true" />
-      <h2
-        className={
-          title === "Games"
-            ? "gazette-stats-pvp-masthead-title gazette-stats-pvp-masthead-title-list"
-            : "gazette-stats-pvp-masthead-title"
-        }
-      >
-        {title}
-      </h2>
+      <h2 className="gazette-stats-pvp-masthead-title">{title}</h2>
     </div>
   );
 }

@@ -48,21 +48,6 @@
   transform: translateY(-0.04em);
 }
 
-.gazette-stats-pvp-masthead-title-list {
-  margin: 0.55rem 0 0;
-  padding: 0 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 600;
-  font-style: normal;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  line-height: 1.15;
-  text-align: center;
-  color: var(--ink);
-  transform: translateY(-0.04em);
-}
-
 .gazette-stats-pvp-difficulty {
   margin: 0.55rem 0 0;
   padding: 0 0.15rem;
@@ -709,6 +694,14 @@
 
 .stats-difficulty-table tbody td {
   color: var(--foreground);
+}
+
+/* From 360px the values keep one line and the row labels wrap. Narrower, the UA table would be
+   wider than the screen, so the values wrap there as before. */
+@media (min-width: 360px) {
+  .stats-level-table tbody td {
+    white-space: nowrap;
+  }
 }
 
 .gazette-stats-find-game {

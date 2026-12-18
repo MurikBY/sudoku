@@ -10,38 +10,38 @@ import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 
-const STATS_PERIODS: { value: StatsPeriod; label: string }[] = [
-  { value: "all", label: "All time" },
-  { value: "month", label: "30 days" },
-  { value: "week", label: "7 days" },
+const STATS_PERIODS: { value: StatsPeriod; labelKey: UiTextKey }[] = [
+  { value: "all", labelKey: "period.all" },
+  { value: "month", labelKey: "period.month" },
+  { value: "week", labelKey: "period.week" },
 ];
 
 const DIFFICULTY_ROWS: {
-  label: string;
+  labelKey: UiTextKey;
   value: (stats: DifficultyStats, language: Language) => ReactNode;
 }[] = [
   {
-    label: "Started",
+    labelKey: "stats.tStarted",
     value: (stats) => String(stats.games_started),
   },
   {
-    label: "Wins",
+    labelKey: "stats.wins",
     value: (stats) => <WinRateValue winRate={stats.win_rate} count={stats.games_completed} />,
   },
   {
-    label: "Clean Wins",
+    labelKey: "stats.tClean",
     value: (stats) => <WinRateValue winRate={stats.clean_win_rate} count={stats.clean_wins} />,
   },
   {
-    label: "Avg Clean Wins",
+    labelKey: "stats.tAvgClean",
     value: (stats) => formatOptionalElapsedSeconds(stats.avg_clean_seconds),
   },
   {
-    label: "Avg hints",
+    labelKey: "stats.avgHints",
     value: (stats, language) => formatOptionalAverage(stats.avg_hints, language),
   },
   {
-    label: "Avg pencil",
+    labelKey: "stats.avgPencil",
     value: (stats, language) => formatOptionalAverage(stats.avg_pencil, language),
   },
 ];
@@ -79,11 +79,12 @@ type StatsPeriodTabsProps = {
 };
 
 export function StatsPeriodTabs({ period, onPeriodChange }: StatsPeriodTabsProps) {
+  const { t } = useUiText();
   return (
     <div
       className="gazette-stats-chrome gazette-stats-period"
       role="tablist"
-      aria-label="Statistics period"
+      aria-label={t("period.aria")}
     >
       {STATS_PERIODS.map((option, index) => {
         const isActive = period === option.value;
@@ -105,7 +106,7 @@ export function StatsPeriodTabs({ period, onPeriodChange }: StatsPeriodTabsProps
               }
               onClick={() => onPeriodChange(option.value)}
             >
-              {option.label}
+              {t(option.labelKey)}
             </button>
           </span>
         );
@@ -115,22 +116,28 @@ export function StatsPeriodTabs({ period, onPeriodChange }: StatsPeriodTabsProps
 }
 
 export function SoloOverview({ stats }: { stats: UserStats }) {
-  const { language } = useUiText();
+  const { language, t } = useUiText();
   return (
     <section className="gazette-stats-ledger-block">
       <div className="gazette-stats-ledger-rule" aria-hidden="true" />
       <div className="flex flex-col">
-        <StatRow label="Games started" value={String(stats.games_started)} />
+        <StatRow label={t("stats.started")} value={String(stats.games_started)} />
         <StatRow
-          label="Wins"
+          label={t("stats.wins")}
           value={<WinRateValue winRate={stats.win_rate} count={stats.games_completed} />}
         />
         <StatRow
-          label="Clean Wins"
+          label={t("stats.clean")}
           value={<WinRateValue winRate={stats.clean_win_rate} count={stats.clean_wins} />}
         />
-        <StatRow label="Avg hints" value={formatOptionalAverage(stats.avg_hints, language)} />
-        <StatRow label="Avg pencil" value={formatOptionalAverage(stats.avg_pencil, language)} />
+        <StatRow
+          label={t("stats.avgHints")}
+          value={formatOptionalAverage(stats.avg_hints, language)}
+        />
+        <StatRow
+          label={t("stats.avgPencil")}
+          value={formatOptionalAverage(stats.avg_pencil, language)}
+        />
       </div>
       <div className="gazette-stats-ledger-rule" aria-hidden="true" />
     </section>
@@ -142,11 +149,11 @@ export function DifficultyTable({ stats }: { stats: UserStats }) {
   return (
     <section className="gazette-stats-ledger-block">
       <div className="gazette-stats-ledger-rule" aria-hidden="true" />
-      <table className="stats-difficulty-table">
+      <table className="stats-difficulty-table stats-level-table">
         <thead>
           <tr>
             <th scope="col" className="stats-difficulty-table-metric">
-              Metric
+              {t("stats.metric")}
             </th>
             {DIFFICULTIES.map((difficulty) => (
               <th key={difficulty} scope="col">
@@ -157,9 +164,9 @@ export function DifficultyTable({ stats }: { stats: UserStats }) {
         </thead>
         <tbody>
           {DIFFICULTY_ROWS.map((row) => (
-            <tr key={row.label}>
+            <tr key={row.labelKey}>
               <th scope="row" className="stats-difficulty-table-metric">
-                {row.label}
+                {t(row.labelKey)}
               </th>
               {DIFFICULTIES.map((difficulty) => (
                 <td key={difficulty}>{row.value(stats.by_difficulty[difficulty], language)}</td>
@@ -189,7 +196,7 @@ export function ResetStatsControl({ resetBusy, resetError, onReset }: ResetStats
         disabled={resetBusy}
         onClick={onReset}
       >
-        {resetBusy ? "Resetting…" : "Reset my stats"}
+        {resetBusy ? t("stats.resetting") : t("stats.reset")}
       </button>
       {resetError && <p className="error gazette-stats-reset-error">{t(resetError)}</p>}
     </div>

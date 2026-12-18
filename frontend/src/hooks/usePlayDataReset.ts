@@ -3,22 +3,23 @@ import { useState } from "react";
 import { resetPlayData } from "@/api/users";
 import { apiErrorMessageKey } from "@/lib/api/apiError";
 import type { UiTextKey } from "@/content/uiText/en";
+import { useUiText } from "@/hooks/useUiText";
 
-const RESET_PLAY_DATA_CONFIRM = "This erases your games, rating, and game history. Cannot undo.";
-
-function confirmResetPlayData(): Promise<boolean> {
+// Telegram labels the OK and Cancel buttons in its own language.
+function confirmResetPlayData(message: string): Promise<boolean> {
   const showConfirm = window.Telegram?.WebApp?.showConfirm;
   if (typeof showConfirm === "function") {
     return new Promise((resolve) => {
-      showConfirm(RESET_PLAY_DATA_CONFIRM, (confirmed) => {
+      showConfirm(message, (confirmed) => {
         resolve(confirmed);
       });
     });
   }
-  return Promise.resolve(window.confirm(RESET_PLAY_DATA_CONFIRM));
+  return Promise.resolve(window.confirm(message));
 }
 
 export function usePlayDataReset(onPlayDataReset: () => void) {
+  const { t } = useUiText();
   const [resetBusy, setResetBusy] = useState(false);
   const [resetError, setResetError] = useState<UiTextKey | null>(null);
 
@@ -26,7 +27,7 @@ export function usePlayDataReset(onPlayDataReset: () => void) {
     if (resetBusy) {
       return;
     }
-    const confirmed = await confirmResetPlayData();
+    const confirmed = await confirmResetPlayData(t("stats.resetConfirm"));
     if (!confirmed) {
       return;
     }

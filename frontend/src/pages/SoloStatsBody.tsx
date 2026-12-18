@@ -7,11 +7,8 @@ import {
   StatsPeriodTabs,
 } from "@/components/SoloStatsSections";
 import { usePlayDataReset } from "@/hooks/usePlayDataReset";
+import { useUiText } from "@/hooks/useUiText";
 import type { UiTextKey } from "@/content/uiText/en";
-
-const SUDOKU_FACTS = [
-  "The modern name Sudoku was coined in Japan in 1984; the grid itself first appeared in New York as Number Place in 1979.",
-] as const;
 
 type SoloStatsBodyProps = {
   stats: UserStats | null;
@@ -32,6 +29,7 @@ export function SoloStatsBody({
   onPeriodChange,
   onPlayDataReset,
 }: SoloStatsBodyProps) {
+  const { t } = useUiText();
   const showInitialLoading = loading && !stats;
   const reset = usePlayDataReset(onPlayDataReset);
 
@@ -55,13 +53,13 @@ export function SoloStatsBody({
 
           {showInitialLoading && (
             <p className="py-10 text-center font-display text-lg italic text-muted-foreground">
-              Loading statistics…
+              {t("stats.loading")}
             </p>
           )}
 
           {!showInitialLoading && !stats && !error && (
             <p className="py-10 text-center text-sm text-muted-foreground">
-              Statistics are not available right now.
+              {t("stats.unavailable")}
             </p>
           )}
 
@@ -69,7 +67,7 @@ export function SoloStatsBody({
             <>
               <SoloOverview stats={stats} />
               <div className="gazette-stats-chrome gazette-stats-chrome-fact">
-                <p className="gazette-stats-fact">{SUDOKU_FACTS[0]}</p>
+                <p className="gazette-stats-fact">{t("stats.fact")}</p>
               </div>
               <DifficultyTable stats={stats} />
               <ResetStatsControl

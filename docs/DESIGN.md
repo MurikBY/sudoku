@@ -98,6 +98,11 @@ Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx
 - The counters row under the header is `time · mistakes · hints`, with the sticky digit and pencil slots at its ends. When the row is wider than its box with the word `time` shown, that word is hidden from the eye (`sr-only`) and the time stays; a screen reader still reads it. The row is measured again after every render and every change of its width, so the word comes back once there is room. There are no breakpoints per language, and the slots and the other words do not change.
 - The bottom bar labels `Hint`, `Undo`, `Clear`, `Pencil` are uppercase `--type-label` with `0.06em` tracking in every language. The pressed `Pencil` is bold, in `--play-accent`.
 
+## My Stats
+
+- The table by level keeps each value on one line from a screen width of 360px (`white-space: nowrap` on `td`) and wraps the row labels instead. Below 360px the values wrap as before: otherwise the Ukrainian table is about 13px wider than a 320px screen.
+- Party results head the metric columns with short words (`Пам.`, `Падк.`, `Пазн.` in BY), and each heading carries the whole word as its `aria-label`. `Player` and `Time` stay whole.
+
 ## Settings
 
 Settings is one centered column: `Language`, `Appearance`, the intro, the assist toggles, the link to the Guide, and the credit.

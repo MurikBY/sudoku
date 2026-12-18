@@ -3,6 +3,7 @@ import { AssistsDetailGroups } from "@/components/AssistsDetailGroups";
 import { assistsFromPayload } from "@/lib/play/preferencesSync";
 import { partyPlayerStatLabel, partyPlayerTimeLabel } from "@/lib/play/partyResultsDisplay";
 import { useUiText } from "@/hooks/useUiText";
+import { formatDisplayName } from "@/lib/format/displayName";
 import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 type PartyResultsDetailProps = {
@@ -18,7 +19,7 @@ export function PartyResultsDetail({
   reviewBusy,
   onReviewPlayer,
 }: PartyResultsDetailProps) {
-  const { t } = useUiText();
+  const { language, t } = useUiText();
   return (
     <div className="gazette-stats-ledger gazette-stats-party-detail">
       <div
@@ -39,17 +40,7 @@ export function PartyResultsDetail({
           aria-hidden="true"
         />
         <table className="stats-difficulty-table gazette-stats-pvp-table">
-          <thead>
-            <tr>
-              <th scope="col" className="gazette-stats-pvp-player-col">
-                Player
-              </th>
-              <th scope="col">Time</th>
-              <th scope="col">Mistakes</th>
-              <th scope="col">Hints</th>
-              <th scope="col">Pencil</th>
-            </tr>
-          </thead>
+          <PartyResultsHead />
           <tbody>
             {results.players.map((player) => {
               const canReview = Boolean(player.share_code);
@@ -68,13 +59,13 @@ export function PartyResultsDetail({
                           onReviewPlayer(player.share_code);
                         }}
                       >
-                        {player.display_name}
+                        {formatDisplayName(player.display_name, language)}
                       </button>
                     ) : (
-                      player.display_name
+                      formatDisplayName(player.display_name, language)
                     )}
                   </th>
-                  <td>{partyPlayerTimeLabel(player)}</td>
+                  <td>{partyPlayerTimeLabel(player, language)}</td>
                   <td>{partyPlayerStatLabel(player, "mistakes_count")}</td>
                   <td>{partyPlayerStatLabel(player, "hints_count")}</td>
                   <td>{partyPlayerStatLabel(player, "pencil_count")}</td>
@@ -83,11 +74,33 @@ export function PartyResultsDetail({
             })}
           </tbody>
         </table>
-        <p className="gazette-stats-pvp-review-hint">
-          Tap a player name to open their Game Review.
-        </p>
+        <p className="gazette-stats-pvp-review-hint">{t("party.hint")}</p>
         <div className="gazette-stats-ledger-rule" aria-hidden="true" />
       </div>
     </div>
+  );
+}
+
+// The short heading fits the column; a screen reader hears the whole word.
+function PartyResultsHead() {
+  const { t } = useUiText();
+  return (
+    <thead>
+      <tr>
+        <th scope="col" className="gazette-stats-pvp-player-col">
+          {t("common.player")}
+        </th>
+        <th scope="col">{t("metric.time")}</th>
+        <th scope="col" aria-label={t("metric.mistakes")}>
+          {t("table.mistakes")}
+        </th>
+        <th scope="col" aria-label={t("metric.hints")}>
+          {t("table.hints")}
+        </th>
+        <th scope="col" aria-label={t("metric.pencil")}>
+          {t("table.pencil")}
+        </th>
+      </tr>
+    </thead>
   );
 }

@@ -1,3 +1,5 @@
+import { useUiText } from "@/hooks/useUiText";
+
 const GAMES_PAGE_JUMP = 10;
 
 type GamesPageControlsProps = {
@@ -13,6 +15,7 @@ export function GamesPageControls({
   disabled,
   onPageChange,
 }: GamesPageControlsProps) {
+  const { t } = useUiText();
   if (pageCount <= 1) {
     return null;
   }
@@ -30,7 +33,7 @@ export function GamesPageControls({
       <button
         type="button"
         className="gazette-stats-games-pager-btn"
-        aria-label={`Back ${GAMES_PAGE_JUMP} pages`}
+        aria-label={t("pager.back", { n: GAMES_PAGE_JUMP })}
         disabled={disabled || page === 0}
         onClick={() => go(-GAMES_PAGE_JUMP)}
       >
@@ -39,7 +42,7 @@ export function GamesPageControls({
       <button
         type="button"
         className="gazette-stats-games-pager-btn"
-        aria-label="Previous page"
+        aria-label={t("pager.prev")}
         disabled={disabled || page === 0}
         onClick={() => go(-1)}
       >
@@ -51,7 +54,7 @@ export function GamesPageControls({
       <button
         type="button"
         className="gazette-stats-games-pager-btn"
-        aria-label="Next page"
+        aria-label={t("pager.next")}
         disabled={disabled || page >= pageCount - 1}
         onClick={() => go(1)}
       >
@@ -60,7 +63,7 @@ export function GamesPageControls({
       <button
         type="button"
         className="gazette-stats-games-pager-btn"
-        aria-label={`Forward ${GAMES_PAGE_JUMP} pages`}
+        aria-label={t("pager.fwd", { n: GAMES_PAGE_JUMP })}
         disabled={disabled || page >= pageCount - 1}
         onClick={() => go(GAMES_PAGE_JUMP)}
       >
