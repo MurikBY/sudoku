@@ -41,7 +41,7 @@ With a migration, the old code cannot start on the migrated database, because al
 
 Keep this order. A revert deployed before the restore takes its own dump, which already holds the migration, and `restore-db.sh` compares the dump with the live database, not with the deployed code. Data written between the bad deploy and step 2 stays only in `sudoku_before_<restore time>`: nothing merges it back. If step 2 is skipped, `restore-db.sh` still leaves the backend stopped, because the dump's migration revision differs from the live database's.
 
-`alembic downgrade` is not the way back. Six of the 24 migrations have an empty `downgrade()`, because the data they delete or reshape cannot be put back ([DECISIONS.md](DECISIONS.md)), and only migration `023` has a tested downgrade.
+`alembic downgrade` is not the way back. Six of the 25 migrations have an empty `downgrade()`, because the data they delete or reshape cannot be put back ([DECISIONS.md](DECISIONS.md)), and only migrations `023` and `025` have a tested downgrade.
 
 ## Backups
 
