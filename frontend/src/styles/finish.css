@@ -1,8 +1,8 @@
 /* The finish screen of a solo or party game: four groups in a centered column. */
 
-/* Auto margins share the free height equally above, between and below the groups, as
-   space-evenly would; when the groups are taller than the screen they are 0, so the screen
-   scrolls from its top instead of cutting it off. */
+/* The spaces share the free height equally above, between and below the groups, as
+   space-evenly would. When the groups are taller than the screen, the column grows and
+   scrolls from its top instead of cutting it off, and the spaces between keep 0.75rem. */
 .gazette-finish {
   display: flex;
   min-height: 100%;
@@ -17,11 +17,14 @@
 
 .gazette-finish-group {
   width: min(100%, 24rem);
-  margin-top: auto;
 }
 
-.gazette-finish-group:last-child {
-  margin-bottom: auto;
+.gazette-finish-space {
+  flex: 1 0 0;
+}
+
+.gazette-finish-space-between {
+  min-height: 0.75rem;
 }
 
 @keyframes gazette-finish-enter {

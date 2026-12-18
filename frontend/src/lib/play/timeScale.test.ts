@@ -62,6 +62,11 @@ describe("placeScaleLabels for a pair", () => {
     expect(placeScaleLabels([at(600, 80), at(560, 60)], SCALE_WIDTH, GAP)).toEqual([621, 539]);
   });
 
+  it("keeps the order of the dots when the edge would push a wide label past a narrow one", () => {
+    expect(placeScaleLabels([at(20, 200), at(40, 40)], SCALE_WIDTH, GAP)).toEqual([100, 232]);
+    expect(placeScaleLabels([at(1004, 200), at(984, 40)], SCALE_WIDTH, GAP)).toEqual([924, 792]);
+  });
+
   it("puts labels wider together than the scale at its two edges", () => {
     expect(placeScaleLabels([at(400, 600), at(500, 500)], SCALE_WIDTH, GAP)).toEqual([300, 774]);
   });

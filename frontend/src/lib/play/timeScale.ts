@@ -29,7 +29,7 @@ export type ScaleLabel = {
   width: number;
 };
 
-type PlacedLabel = { center: number; width: number };
+type PlacedLabel = { position: number; center: number; width: number };
 
 // Label centers in px. One label is kept inside the scale; a pair is also kept apart by gap.
 export function placeScaleLabels(
@@ -38,6 +38,7 @@ export function placeScaleLabels(
   gap: number,
 ): number[] {
   const placed = labels.map((label) => ({
+    position: label.position,
     center: centerInside(label.position * scaleWidth, label.width, scaleWidth),
     width: label.width,
   }));
@@ -54,14 +55,16 @@ function centerInside(center: number, width: number, scaleWidth: number): number
   return Math.min(Math.max(center, width / 2), scaleWidth - width / 2);
 }
 
-// The centers come back in the order of the labels; on one point the first stays on the left.
+// Left and right follow the dots, not the centers kept inside the scale: at an edge a wide
+// label moves in further than a narrow one and would pass it. On one point the first is on the
+// left. The centers come back in the order of the labels.
 function separatePair(
   first: PlacedLabel,
   second: PlacedLabel,
   scaleWidth: number,
   gap: number,
 ): number[] {
-  if (second.center < first.center) {
+  if (second.position < first.position) {
     return pairCenters(second, first, scaleWidth, gap).reverse();
   }
   return pairCenters(first, second, scaleWidth, gap);

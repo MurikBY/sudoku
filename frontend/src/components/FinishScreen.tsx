@@ -6,6 +6,7 @@ import { FinishDotRow } from "@/components/FinishDotRow";
 import { FinishTimeScale } from "@/components/FinishTimeScale";
 import { useUiText, type UiTextTranslate } from "@/hooks/useUiText";
 import { formatElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
+import { cn } from "@/lib/classNames";
 import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 import {
   finishComparison,
@@ -127,6 +128,16 @@ function FinishCounters({ game }: { game: Game }) {
   );
 }
 
+// The free height goes to these in equal parts; the ones between groups keep a minimum.
+function FinishSpace({ between = false }: { between?: boolean }) {
+  return (
+    <div
+      className={cn("gazette-finish-space", between && "gazette-finish-space-between")}
+      aria-hidden="true"
+    />
+  );
+}
+
 // Solo and party games end here: the result, the comparison, the counters, then where to go.
 export function FinishScreen({
   game,
@@ -139,15 +150,24 @@ export function FinishScreen({
   return (
     <div className="gazette-play-complete">
       <div className="gazette-finish">
+        <FinishSpace />
         <FinishResult game={game} recap={recap} />
-        {comparison !== null && <FinishComparisonGroup comparison={comparison} />}
+        {comparison !== null && (
+          <>
+            <FinishSpace between />
+            <FinishComparisonGroup comparison={comparison} />
+          </>
+        )}
+        <FinishSpace between />
         <FinishCounters game={game} />
+        <FinishSpace between />
         <FinishActions
           game={game}
           session={session}
           onOpenRating={onOpenRating}
           onOpenPartyResults={onOpenPartyResults}
         />
+        <FinishSpace />
       </div>
     </div>
   );
