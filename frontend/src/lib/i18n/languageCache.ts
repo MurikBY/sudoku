@@ -5,7 +5,7 @@ const LANGUAGE_STORAGE_KEY = "sudoku.language";
 // The Guide flag stored country codes here before the language moved to Settings.
 const LEGACY_GUIDE_STORAGE_KEY = "sudoku.infoGuide.lang";
 
-function readCachedLanguage(): Language | null {
+export function readCachedLanguage(): Language | null {
   const raw = localStorage.getItem(LANGUAGE_STORAGE_KEY);
   if (raw === null) {
     return null;

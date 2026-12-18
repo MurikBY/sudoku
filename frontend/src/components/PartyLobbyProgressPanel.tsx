@@ -1,11 +1,13 @@
 import type { PartyProgress } from "@/api/types";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
+import type { UiTextKey } from "@/content/uiText/en";
+import { useUiText } from "@/hooks/useUiText";
 
 type PartyLobbyProgressPanelProps = {
   open: boolean;
   progress: PartyProgress | null;
   loading: boolean;
-  error: string | null;
+  error: UiTextKey | null;
   onClose: () => void;
 };
 
@@ -16,6 +18,7 @@ export function PartyLobbyProgressPanel({
   error,
   onClose,
 }: PartyLobbyProgressPanelProps) {
+  const { t } = useUiText();
   useTelegramBack(open ? onClose : null);
   if (!open) {
     return null;
@@ -35,7 +38,7 @@ export function PartyLobbyProgressPanel({
         aria-modal="true"
         aria-label="Lobby stats"
       >
-        {error && <p className="party-progress-error">{error}</p>}
+        {error && <p className="party-progress-error">{t(error)}</p>}
         {!error && loading && progress === null && <p className="party-progress-empty">Loading…</p>}
         {!error && progress && (
           <ul className="party-progress-list">

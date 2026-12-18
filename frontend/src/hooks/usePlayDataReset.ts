@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 import { resetPlayData } from "@/api/users";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
+import type { UiTextKey } from "@/content/uiText/en";
 
 const RESET_PLAY_DATA_CONFIRM = "This erases your games, rating, and game history. Cannot undo.";
 
@@ -19,7 +20,7 @@ function confirmResetPlayData(): Promise<boolean> {
 
 export function usePlayDataReset(onPlayDataReset: () => void) {
   const [resetBusy, setResetBusy] = useState(false);
-  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetError, setResetError] = useState<UiTextKey | null>(null);
 
   const requestReset = async () => {
     if (resetBusy) {
@@ -35,7 +36,7 @@ export function usePlayDataReset(onPlayDataReset: () => void) {
       await resetPlayData();
       onPlayDataReset();
     } catch (caught) {
-      setResetError(formatApiErrorMessage(caught));
+      setResetError(apiErrorMessageKey(caught));
     } finally {
       setResetBusy(false);
     }

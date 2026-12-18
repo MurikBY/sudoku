@@ -1,4 +1,5 @@
 import type { Game } from "@/api/types";
+import type { UiTextKey } from "@/content/uiText/en";
 
 const EMPTY_INDEX_SET = new Set<number>();
 
@@ -7,7 +8,7 @@ type PlayPhase = "playing" | "completing" | "completed";
 export type BoardState = {
   phase: PlayPhase;
   game: Game;
-  error: string | null;
+  error: UiTextKey | null;
   selectedIndex: number | null;
   isPencilMode: boolean;
   conflictIndices: Set<number>;
@@ -22,7 +23,7 @@ export type BoardAction =
   | { type: "togglePencil" }
   | { type: "clearSelection" }
   | { type: "setPhase"; phase: PlayPhase }
-  | { type: "setError"; error: string }
+  | { type: "setError"; error: UiTextKey }
   | { type: "clearError" }
   | { type: "setPencil"; pencil: boolean };
 

@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
 
 import type { GameReview } from "@/api/types";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
+import type { UiTextKey } from "@/content/uiText/en";
 
 type UseReviewOpenerArgs = {
   onOpenReview: (review: GameReview) => void;
-  setError: (error: string | null) => void;
+  setError: (error: UiTextKey | null) => void;
 };
 
 export function useReviewOpener({ onOpenReview, setError }: UseReviewOpenerArgs) {
@@ -18,7 +19,7 @@ export function useReviewOpener({ onOpenReview, setError }: UseReviewOpenerArgs)
       try {
         onOpenReview(await fetchReview());
       } catch (loadError) {
-        setError(formatApiErrorMessage(loadError));
+        setError(apiErrorMessageKey(loadError));
       } finally {
         setReviewBusy(false);
       }

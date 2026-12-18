@@ -4,12 +4,13 @@ import { useStatsMode, type StatsMode } from "@/hooks/useStatsMode";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { PvpStatsBody } from "@/pages/PvpStatsBody";
 import { SoloStatsBody } from "@/pages/SoloStatsBody";
+import type { UiTextKey } from "@/content/uiText/en";
 
 type StatsPageProps = {
   stats: UserStats | null;
   period: StatsPeriod;
   loading: boolean;
-  error: string | null;
+  error: UiTextKey | null;
   reconnecting?: boolean;
   onPeriodChange: (period: StatsPeriod) => void;
   onGoHome: () => void;

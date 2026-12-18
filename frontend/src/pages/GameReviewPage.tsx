@@ -11,6 +11,7 @@ import { useReviewReplay } from "@/hooks/useReviewReplay";
 import { useReviewShare } from "@/hooks/useReviewShare";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { formatByNickname } from "@/lib/format/formatByNickname";
+import type { UiTextKey } from "@/content/uiText/en";
 
 type GameReviewPageProps = {
   review: GameReview;
@@ -18,7 +19,7 @@ type GameReviewPageProps = {
   onOpenParty?: (partyId: string) => void;
   onPlayFromHere: (shareCode: string, eventIndex: number) => void;
   playFromHereBusy?: boolean;
-  playFromHereError?: string | null;
+  playFromHereError?: UiTextKey | null;
 };
 
 export function GameReviewPage({

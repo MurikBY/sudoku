@@ -2,14 +2,15 @@ import { useCallback, useRef, useState } from "react";
 
 import { fetchPlayLockStatus } from "@/api/playLock";
 import { usePlayLock, type PlayLockAttempt } from "@/hooks/usePlayLock";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 import { bestEffort } from "@/lib/api/bestEffort";
+import type { UiTextKey } from "@/content/uiText/en";
 
 // Returns what to do about a lost lock, or null to stay on the current screen.
 export type LockConflictHandler = () => (() => void) | null;
 
 type UsePlayLockGateArgs = {
-  onError: (message: string) => void;
+  onError: (message: UiTextKey) => void;
 };
 
 export function usePlayLockGate({ onError }: UsePlayLockGateArgs) {
@@ -54,7 +55,7 @@ export function usePlayLockGate({ onError }: UsePlayLockGateArgs) {
       setPlayLockedByOther(false);
       return "acquired";
     } catch (error) {
-      onError(formatApiErrorMessage(error));
+      onError(apiErrorMessageKey(error));
       return "failed";
     }
   }, [acquirePlayLock, onError]);

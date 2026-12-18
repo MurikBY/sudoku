@@ -6,7 +6,10 @@ import {
   type GamesStatusFilter,
 } from "@/hooks/usePvpHistory";
 import { formatElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
-import { formatPartyStartedAt } from "@/lib/format/formatPartyLobbyName";
+import { formatGameStartedAt } from "@/lib/i18n/calendar";
+import type { UiTextKey } from "@/content/uiText/en";
+import { useUiText } from "@/hooks/useUiText";
+import { DIFFICULTY_LABEL_KEY, GAME_STATUS_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 type FilterOption<Value extends string> = { value: Value; label: string };
 
@@ -104,18 +107,9 @@ export function GamesFilters({
   );
 }
 
-function formatHistoryStatus(status: GameHistoryItem["status"]): string {
-  if (status === "completed") {
-    return "Completed";
-  }
-  if (status === "abandoned") {
-    return "Abandoned";
-  }
-  return "In progress";
-}
-
 function HistoryStatusMark({ status }: { status: GameHistoryItem["status"] }) {
-  const label = formatHistoryStatus(status);
+  const { t } = useUiText();
+  const label = t(GAME_STATUS_LABEL_KEY[status]);
   return (
     <span className="gazette-stats-games-status" aria-label={label} title={label}>
       {status === "completed" ? (
@@ -169,6 +163,7 @@ type HistoryItemButtonProps = {
 };
 
 function HistoryItemButton({ item, reviewBusy, onClick }: HistoryItemButtonProps) {
+  const { language, t } = useUiText();
   const isClickable = !item.is_party || Boolean(item.party_id);
   return (
     <button
@@ -184,9 +179,9 @@ function HistoryItemButton({ item, reviewBusy, onClick }: HistoryItemButtonProps
             <LineDot />
           </>
         )}
-        {formatPartyStartedAt(item.started_at)}
+        {formatGameStartedAt(item.started_at, language)}
         <LineDot />
-        <span className="capitalize">{item.difficulty}</span>
+        {t(DIFFICULTY_LABEL_KEY[item.difficulty])}
         <LineDot />
         {formatElapsedSeconds(item.elapsed_seconds)}
         <LineDot />
@@ -199,7 +194,7 @@ function HistoryItemButton({ item, reviewBusy, onClick }: HistoryItemButtonProps
 type FindGameFormProps = {
   findCode: string;
   findBusy: boolean;
-  findError: string | null;
+  findError: UiTextKey | null;
   onFindCodeChange: (value: string) => void;
   onFindSubmit: () => void;
 };
@@ -211,6 +206,7 @@ export function FindGameForm({
   onFindCodeChange,
   onFindSubmit,
 }: FindGameFormProps) {
+  const { t } = useUiText();
   return (
     <footer className="gazette-stats-find-game-footer">
       <div className="gazette-stats-find-game-footer-rule" aria-hidden="true" />
@@ -243,7 +239,7 @@ export function FindGameForm({
             {findBusy ? "…" : "Go"}
           </button>
         </div>
-        {findError && <p className="gazette-stats-find-game-error">{findError}</p>}
+        {findError && <p className="gazette-stats-find-game-error">{t(findError)}</p>}
       </form>
     </footer>
   );

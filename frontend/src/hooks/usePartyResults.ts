@@ -10,15 +10,16 @@ import {
 
 import { fetchPartyResults } from "@/api/parties";
 import type { PartyResults } from "@/api/types";
-import { formatApiErrorMessage, isRetryableApiError } from "@/lib/api/apiError";
+import { apiErrorMessageKey, isRetryableApiError } from "@/lib/api/apiError";
 import { partyHasOpenPlayers } from "@/lib/play/partyResultsDisplay";
 import { retryUntilOk } from "@/lib/api/retryUntilOk";
+import type { UiTextKey } from "@/content/uiText/en";
 
 const PVP_POLL_MS = 8000;
 
 type LoadStatusSetters = {
   setLoading: Dispatch<SetStateAction<boolean>>;
-  setError: Dispatch<SetStateAction<string | null>>;
+  setError: Dispatch<SetStateAction<UiTextKey | null>>;
   setReconnecting: Dispatch<SetStateAction<boolean>>;
 };
 
@@ -37,7 +38,7 @@ async function loadWithRetry(partyId: string, signal: AbortSignal, sink: Results
       signal,
       shouldRetry: isRetryableApiError,
       onAttemptError: (loadError) => {
-        sink.setError(formatApiErrorMessage(loadError));
+        sink.setError(apiErrorMessageKey(loadError));
         sink.setReconnecting(true);
       },
     });
@@ -50,7 +51,7 @@ async function loadWithRetry(partyId: string, signal: AbortSignal, sink: Results
       return;
     }
     if (!isRetryableApiError(loadError)) {
-      sink.setError(formatApiErrorMessage(loadError));
+      sink.setError(apiErrorMessageKey(loadError));
       sink.setReconnecting(false);
       sink.clearResults();
     }
@@ -66,7 +67,7 @@ async function refreshQuietly(partyId: string, sink: ResultsSink) {
   try {
     sink.showResults(partyId, await fetchPartyResults(partyId));
   } catch (loadError) {
-    sink.setError(formatApiErrorMessage(loadError));
+    sink.setError(apiErrorMessageKey(loadError));
     if (isRetryableApiError(loadError)) {
       sink.setReconnecting(true);
     }

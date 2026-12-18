@@ -4,14 +4,16 @@ import type { Difficulty, Game } from "@/api/types";
 import { DifficultyLinks } from "@/components/DifficultyLinks";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { GazetteDialog, GazetteDialogTitle } from "@/components/GazetteDialog";
-import { DIFFICULTY_LABEL } from "@/lib/format/difficultyLabel";
 import { formatElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
+import type { UiTextKey } from "@/content/uiText/en";
+import { useUiText } from "@/hooks/useUiText";
+import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 type NewGameDialogProps = {
   difficulty: Difficulty;
   resumableGame: Game | null;
   starting: boolean;
-  error: string | null;
+  error: UiTextKey | null;
   onDifficultyChange: (difficulty: Difficulty) => void;
   onStart: () => void;
   onClose: () => void;
@@ -20,6 +22,7 @@ type NewGameDialogProps = {
 
 // While a game is being set up the window cannot be closed, so it never starts behind Home.
 export function NewGameDialog(props: NewGameDialogProps) {
+  const { t } = useUiText();
   const { starting, resumableGame } = props;
   // The window's error goes with the window, whatever closes it.
   const clearError = useEffectEvent(() => props.onClearError());
@@ -43,7 +46,7 @@ export function NewGameDialog(props: NewGameDialogProps) {
       <div className="gazette-new-game-body">
         {resumableGame !== null && (
           <p className="gazette-new-game-warning">
-            Your {DIFFICULTY_LABEL[resumableGame.difficulty]} game (
+            Your {t(DIFFICULTY_LABEL_KEY[resumableGame.difficulty])} game (
             {formatElapsedSeconds(resumableGame.elapsed_seconds)}) will end.
           </p>
         )}

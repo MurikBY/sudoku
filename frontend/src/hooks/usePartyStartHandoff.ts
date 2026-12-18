@@ -3,7 +3,7 @@ import { type Dispatch, useCallback, useEffect, useRef } from "react";
 import { fetchGame } from "@/api/games";
 import type { Game, PartyAssists } from "@/api/types";
 import type { PartyLobbyAction } from "@/hooks/partyLobbyState";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 import type { GameAssists } from "@/lib/play/gameSettings";
 import { assistsFromPayload } from "@/lib/play/preferencesSync";
 
@@ -50,7 +50,7 @@ export function usePartyStartHandoff({
         });
       } catch (err) {
         startedHandledRef.current = false;
-        dispatch({ type: "setError", error: formatApiErrorMessage(err) });
+        dispatch({ type: "setError", error: apiErrorMessageKey(err) });
       } finally {
         dispatch({ type: "setBusy", busy: false });
       }

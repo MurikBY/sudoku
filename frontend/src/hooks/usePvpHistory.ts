@@ -3,8 +3,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { fetchGameHistory, fetchGameReviewByCode } from "@/api/games";
 import type { Difficulty, GameHistoryItem, GameReview, GameStatus } from "@/api/types";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 import { queryInFlight, queryLoadError, queryLoadReconnecting } from "@/lib/api/queryLoadStatus";
+import type { UiTextKey } from "@/content/uiText/en";
 
 export const GAMES_PAGE_SIZE = 10;
 
@@ -22,7 +23,7 @@ export function usePvpHistory({ enabled, onOpenReview }: UsePvpHistoryArgs) {
   const [statusFilter, setStatusFilter] = useState<GamesStatusFilter>("all");
   const [findCode, setFindCode] = useState("");
   const [findBusy, setFindBusy] = useState(false);
-  const [findError, setFindError] = useState<string | null>(null);
+  const [findError, setFindError] = useState<UiTextKey | null>(null);
   const historyQuery = useQuery({
     queryKey: ["game-history", historyPage, difficultyFilter, statusFilter],
     queryFn: () =>
@@ -52,7 +53,7 @@ export function usePvpHistory({ enabled, onOpenReview }: UsePvpHistoryArgs) {
       const review = await fetchGameReviewByCode(trimmed);
       onOpenReview(review);
     } catch (loadError) {
-      setFindError(formatApiErrorMessage(loadError));
+      setFindError(apiErrorMessageKey(loadError));
     } finally {
       setFindBusy(false);
     }

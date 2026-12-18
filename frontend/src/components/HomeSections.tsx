@@ -1,15 +1,17 @@
 import { HomeIndexLink } from "@/components/HomeIndexLink";
-import { formatGazetteDateline } from "@/lib/format/gazetteDate";
+import { useUiText } from "@/hooks/useUiText";
+import { formatHomeDate } from "@/lib/i18n/calendar";
 
 const CONTINUE_IDLE_FACT = "A sudoku grid can be filled completely in about 6.67×10²¹ ways.";
 
 export function HomeMasthead() {
+  const { language } = useUiText();
   return (
     <header className="gazette-home-masthead home-masthead-panel">
       <p className="gazette-home-kicker">Puzzle edition</p>
       <h1 className="home-masthead home-masthead-title">The Daily Sudoku</h1>
       <p className="home-masthead-date font-mono tracking-[0.04em] text-muted-foreground">
-        {formatGazetteDateline()}
+        {formatHomeDate(new Date(), language)}
       </p>
       <div className="gazette-home-masthead-rule" />
     </header>

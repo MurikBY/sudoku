@@ -1,6 +1,7 @@
 import type { GameHistoryItem } from "@/api/types";
 import { FindGameForm, GamesFilters, GamesLedger } from "@/components/GamesHistorySections";
 import type { GamesDifficultyFilter, GamesStatusFilter } from "@/hooks/usePvpHistory";
+import type { UiTextKey } from "@/content/uiText/en";
 
 type GamesHistoryProps = {
   history: GameHistoryItem[] | null;
@@ -12,7 +13,7 @@ type GamesHistoryProps = {
   reviewBusy: boolean;
   findCode: string;
   findBusy: boolean;
-  findError: string | null;
+  findError: UiTextKey | null;
   onDifficultyChange: (value: GamesDifficultyFilter) => void;
   onStatusChange: (value: GamesStatusFilter) => void;
   onPageChange: (nextPage: number) => void;

@@ -1,8 +1,9 @@
 import type { Difficulty } from "@/api/types";
 import { ScreenHeader } from "@/components/ScreenHeader";
-import { DIFFICULTY_LABEL } from "@/lib/format/difficultyLabel";
 import { lessonHudTitle } from "@/lib/play/lessonArticleId";
 import type { PlayMode } from "@/lib/play/playMode";
+import { useUiText } from "@/hooks/useUiText";
+import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 type PlayMastheadProps = {
   mode: PlayMode;
@@ -29,7 +30,10 @@ export function PlayMasthead(props: PlayMastheadProps) {
 
 // The level is a small label: on the left, or in the middle while Lobby takes the left.
 function GameMasthead(props: PlayMastheadProps) {
-  const level = <h1 className="gazette-header-label">{DIFFICULTY_LABEL[props.difficulty]}</h1>;
+  const { t } = useUiText();
+  const level = (
+    <h1 className="gazette-header-label">{t(DIFFICULTY_LABEL_KEY[props.difficulty])}</h1>
+  );
   const lobby = props.isPlaying && props.isPartyGame && (
     <button
       type="button"

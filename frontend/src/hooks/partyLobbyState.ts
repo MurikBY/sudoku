@@ -1,4 +1,5 @@
 import type { Difficulty, Party, PartyMember } from "@/api/types";
+import type { UiTextKey } from "@/content/uiText/en";
 
 export type PartyLobbyPhase = "checking" | "checkFailed" | "chooser" | "host" | "guest" | "closed";
 
@@ -10,7 +11,7 @@ export type PartyLobbyState = {
   joinCode: string;
   joinedOk: boolean;
   busy: boolean;
-  error: string | null;
+  error: UiTextKey | null;
 };
 
 export type PartyLobbyAction =
@@ -36,7 +37,7 @@ export type PartyLobbyAction =
   | { type: "inviteFailed" }
   | { type: "leaveReset" }
   | { type: "setBusy"; busy: boolean }
-  | { type: "setError"; error: string }
+  | { type: "setError"; error: UiTextKey }
   | { type: "clearError" }
   | { type: "setJoinCode"; joinCode: string };
 

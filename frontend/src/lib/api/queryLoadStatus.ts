@@ -1,4 +1,5 @@
-import { formatApiErrorMessage, isRetryableApiError } from "@/lib/api/apiError";
+import { apiErrorMessageKey, isRetryableApiError } from "@/lib/api/apiError";
+import type { UiTextKey } from "@/content/uiText/en";
 
 const INITIAL_RETRY_DELAY_MS = 1000;
 const MAX_RETRY_DELAY_MS = 10_000;
@@ -21,12 +22,12 @@ export function queryRetryDelayMs(failureCount: number): number {
 
 export function queryLoadError(
   query: Pick<QueryLoadSnapshot, "failureReason" | "error">,
-): string | null {
+): UiTextKey | null {
   const reason = query.failureReason ?? query.error;
   if (reason == null) {
     return null;
   }
-  return formatApiErrorMessage(reason);
+  return apiErrorMessageKey(reason);
 }
 
 export function queryLoadReconnecting(query: QueryLoadSnapshot): boolean {

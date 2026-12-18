@@ -159,7 +159,7 @@ describe("useBoardMoves completion", () => {
       { type: "clearError" },
       { type: "setPhase", phase: "completing" },
       { type: "setPhase", phase: "playing" },
-      { type: "setError", error: "No connection." },
+      { type: "setError", error: "err.offline" },
     ]);
   });
 
@@ -202,11 +202,11 @@ describe("useBoardMoves completion", () => {
       { type: "clearError" },
       { type: "setPhase", phase: "completing" },
       { type: "setPhase", phase: "playing" },
-      { type: "setError", error: "That action is no longer possible." },
+      { type: "setError", error: "err.conflict" },
       { type: "clearError" },
       { type: "setPhase", phase: "completing" },
       { type: "setPhase", phase: "playing" },
-      { type: "setError", error: "That request was rejected." },
+      { type: "setError", error: "err.rejected" },
     ]);
   });
 

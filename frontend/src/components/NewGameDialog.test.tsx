@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Game } from "@/api/types";
 import { NewGameDialog } from "@/components/NewGameDialog";
 import { flushArrowSync, installFakeBackButton } from "@/test/fakeTelegramBackButton";
 import { gameFixture } from "@/test/fixtures";
+import { renderWithQueryClient } from "@/test/renderWithQueryClient";
 
 function renderDialog(resumableGame: Game | null) {
-  return render(
+  return renderWithQueryClient(
     <NewGameDialog
       difficulty="easy"
       resumableGame={resumableGame}
@@ -20,6 +21,7 @@ function renderDialog(resumableGame: Game | null) {
       onClose={vi.fn()}
       onClearError={vi.fn()}
     />,
+    "en",
   );
 }
 

@@ -3,14 +3,15 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { createGame, fetchResumableGame } from "@/api/games";
 import type { Difficulty, Game } from "@/api/types";
-import { formatApiErrorMessage, isPlayLockedError, isRetryableApiError } from "@/lib/api/apiError";
+import { apiErrorMessageKey, isPlayLockedError, isRetryableApiError } from "@/lib/api/apiError";
 import { queryInFlight, queryLoadError, queryLoadReconnecting } from "@/lib/api/queryLoadStatus";
+import type { UiTextKey } from "@/content/uiText/en";
 
 const RESUMABLE_GAME_QUERY_KEY = ["resumable-game"] as const;
 
 export function useHomeGames() {
   const queryClient = useQueryClient();
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<UiTextKey | null>(null);
   const [dismissedReason, setDismissedReason] = useState<unknown>(undefined);
   const resumableQuery = useQuery({
     queryKey: RESUMABLE_GAME_QUERY_KEY,
@@ -43,7 +44,7 @@ export function useHomeGames() {
         if (isPlayLockedError(createError)) {
           return null;
         }
-        setActionError(formatApiErrorMessage(createError));
+        setActionError(apiErrorMessageKey(createError));
         return null;
       }
     },

@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 
+import type { UiTextKey } from "@/content/uiText/en";
+import { useUiText } from "@/hooks/useUiText";
+
 type ErrorBannerProps = {
-  message: string;
+  message: UiTextKey;
   reconnecting?: boolean;
   onAutoClear?: () => void;
 };
@@ -9,6 +12,7 @@ type ErrorBannerProps = {
 const AUTO_CLEAR_MS = 5000;
 
 export function ErrorBanner({ message, reconnecting = false, onAutoClear }: ErrorBannerProps) {
+  const { t } = useUiText();
   useEffect(() => {
     if (reconnecting || !onAutoClear) {
       return undefined;
@@ -20,8 +24,8 @@ export function ErrorBanner({ message, reconnecting = false, onAutoClear }: Erro
   return (
     <div className="flex items-start justify-between gap-3 border border-destructive/40 bg-[color-mix(in_srgb,var(--destructive)_6%,transparent)] px-3 py-3 text-sm">
       <span className="font-mono tracking-wide text-destructive">
-        {message}
-        {reconnecting ? " · reconnecting…" : null}
+        {t(message)}
+        {reconnecting ? t("common.reconnecting") : null}
       </span>
     </div>
   );

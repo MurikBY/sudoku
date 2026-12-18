@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { TechniqueArticleId } from "@/content/techniquesGuideCopy";
+import type { UiTextKey } from "@/content/uiText/en";
 import { playModeFromScreen } from "@/lib/play/playMode";
 
 type SourceGame = {
@@ -27,7 +28,7 @@ function handlers() {
       practiceCalls.push({ technique, positionId });
     },
     practiceBusy: false,
-    practiceError: null as string | null,
+    practiceError: null as UiTextKey | null,
   };
   return { wired, practiceCalls };
 }
@@ -72,7 +73,7 @@ describe("playModeFromScreen", () => {
   it("returns lesson callbacks and copies the practice status", () => {
     const { wired, practiceCalls } = handlers();
     wired.practiceBusy = true;
-    wired.practiceError = "Play is locked on another device.";
+    wired.practiceError = "play.locked";
     const mode = playModeFromScreen(
       source({
         is_analysis: false,
@@ -89,7 +90,7 @@ describe("playModeFromScreen", () => {
     expect(practiceCalls).toEqual([{ technique: "naked_single", positionId: "pos-1" }]);
     expect(mode.onBackToGuide).toBe(wired.onBackToGuide);
     expect(mode.practiceBusy).toBe(true);
-    expect(mode.practiceError).toBe("Play is locked on another device.");
+    expect(mode.practiceError).toBe("play.locked");
   });
 
   it("throws the missing position id when try another is used", () => {

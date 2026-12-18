@@ -5,9 +5,10 @@ import type { Game } from "@/api/types";
 import type { PlaySessionAnalysis } from "@/hooks/playSessionTypes";
 import type { ScreenAction, ScreenState } from "@/hooks/screenState";
 import type { RunScreenExit } from "@/hooks/useScreenExitGuard";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 import { bestEffort } from "@/lib/api/bestEffort";
 import { assistsFromPayload } from "@/lib/play/preferencesSync";
+import type { UiTextKey } from "@/content/uiText/en";
 
 type UseAnalysisSessionArgs = {
   screen: ScreenState;
@@ -27,7 +28,7 @@ export function useAnalysisSession({
   runScreenExit,
 }: UseAnalysisSessionArgs): PlaySessionAnalysis {
   const [playFromHereBusy, setPlayFromHereBusy] = useState(false);
-  const [playFromHereError, setPlayFromHereError] = useState<string | null>(null);
+  const [playFromHereError, setPlayFromHereError] = useState<UiTextKey | null>(null);
 
   const handlePlayFromHere = useCallback(
     async (shareCode: string, eventIndex: number) => {
@@ -52,7 +53,7 @@ export function useAnalysisSession({
           review,
         });
       } catch (error) {
-        setPlayFromHereError(formatApiErrorMessage(error));
+        setPlayFromHereError(apiErrorMessageKey(error));
         await releasePlayLock();
       } finally {
         setPlayFromHereBusy(false);

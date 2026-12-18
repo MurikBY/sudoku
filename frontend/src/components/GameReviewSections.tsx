@@ -12,19 +12,12 @@ import type { GameReview } from "@/api/types";
 import type { useReviewReplay } from "@/hooks/useReviewReplay";
 import type { useReviewShare } from "@/hooks/useReviewShare";
 import { formatElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
+import type { UiTextKey } from "@/content/uiText/en";
+import { useUiText } from "@/hooks/useUiText";
+import { DIFFICULTY_LABEL_KEY, GAME_STATUS_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 type ReviewReplay = ReturnType<typeof useReviewReplay>;
 type ReviewShare = ReturnType<typeof useReviewShare>;
-
-function formatGameStatus(status: GameReview["status"]): string {
-  if (status === "completed") {
-    return "Completed";
-  }
-  if (status === "abandoned") {
-    return "Abandoned";
-  }
-  return "In progress";
-}
 
 function MetaSeparator() {
   return (
@@ -40,6 +33,7 @@ type ReviewMetaProps = {
 };
 
 export function ReviewMeta({ review, onOpenParty }: ReviewMetaProps) {
+  const { t } = useUiText();
   return (
     <div className="gazette-review-meta">
       <div className="gazette-review-meta-row">
@@ -63,11 +57,11 @@ export function ReviewMeta({ review, onOpenParty }: ReviewMetaProps) {
             <MetaSeparator />
           </>
         )}
-        <span className="capitalize">{review.difficulty}</span>
+        <span>{t(DIFFICULTY_LABEL_KEY[review.difficulty])}</span>
         <MetaSeparator />
         <span className="tabular-nums">{formatElapsedSeconds(review.elapsed_seconds)}</span>
         <MetaSeparator />
-        <span>{formatGameStatus(review.status)}</span>
+        <span>{t(GAME_STATUS_LABEL_KEY[review.status])}</span>
       </div>
       <div className="gazette-review-meta-row">
         <span>
@@ -189,11 +183,12 @@ export function ReplayControls({ replay }: { replay: ReviewReplay }) {
 type PlayFromHereProps = {
   available: boolean;
   busy: boolean;
-  error: string | null;
+  error: UiTextKey | null;
   onPlay: () => void;
 };
 
 export function PlayFromHere({ available, busy, error, onPlay }: PlayFromHereProps) {
+  const { t } = useUiText();
   if (!available) {
     return (
       <p className="gazette-review-replay-note">
@@ -213,7 +208,7 @@ export function PlayFromHere({ available, busy, error, onPlay }: PlayFromHerePro
       >
         {busy ? "Starting…" : "Play from current move"}
       </button>
-      {error && <p className="gazette-review-action-error">{error}</p>}
+      {error && <p className="gazette-review-action-error">{t(error)}</p>}
     </div>
   );
 }

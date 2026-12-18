@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { fetchTaughtLessonSnapshot } from "@/api/games";
 import type { TaughtLessonSnapshot } from "@/api/types";
 import { TechniqueLessonBoard } from "@/components/TechniqueLessonBoard";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 import type { Language } from "@/lib/i18n/language";
 import { renderTechniqueNameLinks } from "@/content/renderTechniqueNameLinks";
 import {
@@ -14,6 +14,8 @@ import {
   type TechniqueArticleId,
   type TechniqueProgressCounts,
 } from "@/content/techniquesGuideCopy";
+import type { UiTextKey } from "@/content/uiText/en";
+import { useUiText } from "@/hooks/useUiText";
 
 type TechniquesGuideProps = {
   lang: Language;
@@ -23,7 +25,7 @@ type TechniquesGuideProps = {
   onOpenLinkedArticle: (articleId: TechniqueArticleId) => void;
   onPracticeThis: (technique: TechniqueArticleId) => void;
   practiceBusy: boolean;
-  practiceError: string | null;
+  practiceError: UiTextKey | null;
 };
 
 export function TechniquesGuide({
@@ -97,8 +99,9 @@ function TechniqueArticle({
   onOpenLinkedArticle: (articleId: TechniqueArticleId) => void;
   onPracticeThis: (technique: TechniqueArticleId) => void;
   practiceBusy: boolean;
-  practiceError: string | null;
+  practiceError: UiTextKey | null;
 }) {
+  const { t } = useUiText();
   const copy = techniquesGuideCopy(lang);
   const { snapshot, error } = useTaughtLessonSnapshot(article.hasPractice ? article.id : null);
   const loadError = error ?? practiceError;
@@ -106,7 +109,7 @@ function TechniqueArticle({
     <div className="gazette-guide-technique-page">
       <div className="gazette-guide-rubric-body gazette-guide-technique-article gazette-guide-technique-article-scroll">
         {article.hasPractice && loadError !== null && (
-          <p className="gazette-guide-paragraph gazette-guide-technique-error">{loadError}</p>
+          <p className="gazette-guide-paragraph gazette-guide-technique-error">{t(loadError)}</p>
         )}
         <GuideParagraphs
           paragraphs={article.idea}
@@ -154,12 +157,12 @@ function GuideParagraphs({
 
 function useTaughtLessonSnapshot(technique: TechniqueArticleId | null): {
   snapshot: TaughtLessonSnapshot | null;
-  error: string | null;
+  error: UiTextKey | null;
 } {
   const [loaded, setLoaded] = useState<{
     technique: TechniqueArticleId;
     snapshot: TaughtLessonSnapshot | null;
-    error: string | null;
+    error: UiTextKey | null;
   } | null>(null);
 
   useEffect(() => {
@@ -175,7 +178,7 @@ function useTaughtLessonSnapshot(technique: TechniqueArticleId | null): {
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
-          setLoaded({ technique, snapshot: null, error: formatApiErrorMessage(loadError) });
+          setLoaded({ technique, snapshot: null, error: apiErrorMessageKey(loadError) });
         }
       });
     return () => {

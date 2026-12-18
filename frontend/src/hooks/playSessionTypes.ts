@@ -1,13 +1,14 @@
 import type { Difficulty, Game, GameReview, Party, PartyMember } from "@/api/types";
 import type { TechniqueArticleId } from "@/content/techniquesGuideCopy";
 import type { PartyLobbyPhase } from "@/hooks/partyLobbyState";
+import type { UiTextKey } from "@/content/uiText/en";
 
 export type PlaySessionHome = {
   playLocked: boolean;
   loading: boolean;
   starting: boolean;
-  error: string | null;
-  actionError: string | null;
+  error: UiTextKey | null;
+  actionError: UiTextKey | null;
   reconnecting: boolean;
   resumableGame: Game | null;
   clearError: () => void;
@@ -26,7 +27,7 @@ export type PlaySessionLobby = {
   joinCode: string;
   joinedOk: boolean;
   busy: boolean;
-  error: string | null;
+  error: UiTextKey | null;
   onDifficultyChange: (difficulty: Difficulty) => void;
   onJoinCodeChange: (value: string) => void;
   onChooseJoin: () => void;
@@ -49,7 +50,7 @@ export type PlaySessionReview = {
 export type PlaySessionAnalysis = {
   playFromHere: (shareCode: string, eventIndex: number) => void;
   busy: boolean;
-  error: string | null;
+  error: UiTextKey | null;
   onSolved: () => void;
   backToReview: () => void;
 };
@@ -62,7 +63,7 @@ export type PlaySessionLesson = {
   ) => void;
   back: () => void;
   busy: boolean;
-  error: string | null;
+  error: UiTextKey | null;
 };
 
 export type PlaySessionLeave = {

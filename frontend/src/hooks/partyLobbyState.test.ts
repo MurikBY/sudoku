@@ -52,7 +52,7 @@ function withParty(patch: Partial<PartyLobbyState> = {}): PartyLobbyState {
 
 describe("partyLobbyReducer", () => {
   it("opens in the checking phase without clearing a party", () => {
-    const next = partyLobbyReducer(withParty({ error: "nope", joinCode: "OLD" }), {
+    const next = partyLobbyReducer(withParty({ error: "err.gone", joinCode: "OLD" }), {
       type: "openChecking",
     });
     expect(next.open).toBe(true);
@@ -125,7 +125,7 @@ describe("partyLobbyReducer", () => {
 
   it("marks the lobby closed by the host", () => {
     expect(
-      partyLobbyReducer(withParty({ error: "x", joinedOk: true }), { type: "closedByHost" }),
+      partyLobbyReducer(withParty({ error: "err.gone", joinedOk: true }), { type: "closedByHost" }),
     ).toMatchObject({
       party: null,
       members: [],
@@ -138,7 +138,7 @@ describe("partyLobbyReducer", () => {
 
   it("closes, resetting a closed phase to the chooser", () => {
     expect(
-      partyLobbyReducer(withParty({ phase: "closed", error: "x" }), { type: "close" }),
+      partyLobbyReducer(withParty({ phase: "closed", error: "err.gone" }), { type: "close" }),
     ).toMatchObject({
       open: false,
       error: null,
@@ -149,7 +149,9 @@ describe("partyLobbyReducer", () => {
 
   it("dismisses the closed lobby", () => {
     expect(
-      partyLobbyReducer(withParty({ phase: "closed", error: "x" }), { type: "dismissClosed" }),
+      partyLobbyReducer(withParty({ phase: "closed", error: "err.gone" }), {
+        type: "dismissClosed",
+      }),
     ).toMatchObject({
       open: false,
       phase: "chooser",
@@ -224,7 +226,7 @@ describe("partyLobbyReducer", () => {
 
   it("sets busy, error, and join code", () => {
     const busy = partyLobbyReducer(initialPartyLobbyState, { type: "setBusy", busy: true });
-    const errored = partyLobbyReducer(busy, { type: "setError", error: "nope" });
+    const errored = partyLobbyReducer(busy, { type: "setError", error: "err.gone" });
     const coded = partyLobbyReducer(errored, { type: "setJoinCode", joinCode: "ZZ" });
     expect(partyLobbyReducer(coded, { type: "clearError" })).toMatchObject({
       busy: true,

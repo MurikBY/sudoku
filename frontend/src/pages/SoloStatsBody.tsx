@@ -7,6 +7,7 @@ import {
   StatsPeriodTabs,
 } from "@/components/SoloStatsSections";
 import { usePlayDataReset } from "@/hooks/usePlayDataReset";
+import type { UiTextKey } from "@/content/uiText/en";
 
 const SUDOKU_FACTS = [
   "The modern name Sudoku was coined in Japan in 1984; the grid itself first appeared in New York as Number Place in 1979.",
@@ -16,7 +17,7 @@ type SoloStatsBodyProps = {
   stats: UserStats | null;
   period: StatsPeriod;
   loading: boolean;
-  error: string | null;
+  error: UiTextKey | null;
   reconnecting?: boolean;
   onPeriodChange: (period: StatsPeriod) => void;
   onPlayDataReset: () => void;

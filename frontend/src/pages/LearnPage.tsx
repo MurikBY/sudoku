@@ -5,6 +5,7 @@ import { useLearnProgress } from "@/hooks/useLearnProgress";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { useUiText } from "@/hooks/useUiText";
 import { techniqueArticle, type TechniqueArticleId } from "@/content/techniquesGuideCopy";
+import type { UiTextKey } from "@/content/uiText/en";
 
 type LearnPageProps = {
   onBackFromList: () => void;
@@ -12,7 +13,7 @@ type LearnPageProps = {
   onArticleIdChange: (articleId: TechniqueArticleId | null) => void;
   onPracticeThis: (technique: TechniqueArticleId) => void;
   practiceBusy: boolean;
-  practiceError: string | null;
+  practiceError: UiTextKey | null;
 };
 
 export function LearnPage({
@@ -44,7 +45,7 @@ export function LearnPage({
           <div className="gazette-guide-rubric">
             {articleId === null && progressError !== null && (
               <p className="gazette-guide-paragraph gazette-guide-technique-error">
-                {progressError}
+                {t(progressError)}
               </p>
             )}
             {(articleId !== null || progressByTechnique !== null) && (

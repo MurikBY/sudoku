@@ -2,12 +2,13 @@ import { useCallback, useRef, type Dispatch, type RefObject } from "react";
 
 import { completeGame } from "@/api/games";
 import type { Game } from "@/api/types";
+import type { UiTextKey } from "@/content/uiText/en";
 import type { BoardAction } from "@/hooks/boardState";
-import { formatApiErrorMessage, isRetryableApiError } from "@/lib/api/apiError";
+import { apiErrorMessageKey, isRetryableApiError } from "@/lib/api/apiError";
 import { queryRetryDelayMs } from "@/lib/api/queryLoadStatus";
 import { waitMs } from "@/lib/waitMs";
 
-export const COMPLETION_CONNECTION_ERROR = "No connection.";
+export const COMPLETION_CONNECTION_ERROR: UiTextKey = "err.offline";
 
 const COMPLETION_RETRY_LIMIT = 3;
 
@@ -28,11 +29,11 @@ async function completeGameRetrying(gameId: string, elapsedSeconds: number): Pro
   }
 }
 
-function completionFailureMessage(completeError: unknown): string {
+function completionFailureMessage(completeError: unknown): UiTextKey {
   if (isRetryableApiError(completeError)) {
     return COMPLETION_CONNECTION_ERROR;
   }
-  return formatApiErrorMessage(completeError);
+  return apiErrorMessageKey(completeError);
 }
 
 type UseGameCompletionArgs = {

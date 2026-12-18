@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fetchPartyProgress } from "@/api/parties";
 import { queryLoadError } from "@/lib/api/queryLoadStatus";
+import type { UiTextKey } from "@/content/uiText/en";
 
 const PROGRESS_POLL_MS = 3500;
 
@@ -21,7 +22,7 @@ export function usePartyProgress(partyId: string | null, enabled: boolean) {
     refetchInterval: active ? PROGRESS_POLL_MS : false,
   });
   const liveError = active ? queryLoadError(progressQuery) : null;
-  const [heldError, setHeldError] = useState<string | null>(null);
+  const [heldError, setHeldError] = useState<UiTextKey | null>(null);
   if (!active && heldError !== null) {
     setHeldError(null);
   }

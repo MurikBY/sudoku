@@ -2,6 +2,7 @@ import { useUiText } from "@/hooks/useUiText";
 import { lessonArticleId } from "@/lib/play/lessonArticleId";
 import type { PlayMode } from "@/lib/play/playMode";
 import { lessonStartBrief, techniqueArticle } from "@/content/techniquesGuideCopy";
+import type { UiTextKey } from "@/content/uiText/en";
 
 function LessonBriefCard({
   technique,
@@ -57,11 +58,12 @@ function LessonSuccessCard({
 }: {
   technique: string | null;
   practiceBusy: boolean;
-  practiceError: string | null;
+  practiceError: UiTextKey | null;
   onKeepSolving: () => void;
   onTryAnotherPuzzle: () => void;
   onBackToGuide: () => void;
 }) {
+  const { t } = useUiText();
   if (technique === null) {
     throw new Error("lesson game missing lesson_technique");
   }
@@ -82,7 +84,9 @@ function LessonSuccessCard({
           <p className="lesson-brief-body">{copy.body}</p>
         </div>
         {practiceError !== null && (
-          <p className="gazette-guide-paragraph gazette-guide-technique-error">{practiceError}</p>
+          <p className="gazette-guide-paragraph gazette-guide-technique-error">
+            {t(practiceError)}
+          </p>
         )}
         <div className="lesson-brief-actions">
           <button type="button" className="lesson-brief-action" onClick={onKeepSolving}>

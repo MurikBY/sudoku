@@ -2,15 +2,16 @@ import { useEffect, useRef, type Dispatch } from "react";
 
 import { fetchGameReviewByCode } from "@/api/games";
 import type { ScreenAction } from "@/hooks/screenState";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 import { readTelegramDeepLink } from "@/lib/telegram/readTelegramDeepLink";
+import type { UiTextKey } from "@/content/uiText/en";
 
 type UseTelegramDeepLinkArgs = {
   dispatch: Dispatch<ScreenAction>;
   openPartyResults: (partyId: string) => void;
   playLockIsHeld: () => Promise<boolean>;
   openLobbyWithInviteCode: (code: string) => Promise<void>;
-  onError: (message: string) => void;
+  onError: (message: UiTextKey) => void;
 };
 
 // The start parameter is read once per launch: party results, a lobby invite, or a review code.
@@ -50,7 +51,7 @@ export function useTelegramDeepLink({
         dispatch({ type: "openReview", review });
       })
       .catch((error) => {
-        onError(formatApiErrorMessage(error));
+        onError(apiErrorMessageKey(error));
       });
   }, [dispatch, onError, openLobbyWithInviteCode, openPartyResults, playLockIsHeld]);
 }

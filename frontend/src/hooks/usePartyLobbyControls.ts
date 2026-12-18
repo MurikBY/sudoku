@@ -5,7 +5,7 @@ import type { Difficulty, Party, PartyAssists } from "@/api/types";
 import { partyActionErrorMessage } from "@/hooks/partyActionErrorMessage";
 import type { PartyLobbyAction } from "@/hooks/partyLobbyState";
 import { reportLobbyError } from "@/hooks/reportLobbyError";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 import { isTelegramUserHost } from "@/lib/telegram/isTelegramUserHost";
 
 type UsePartyLobbyControlsArgs = {
@@ -75,7 +75,7 @@ export function usePartyLobbyControls({
       disconnectSocket();
       dispatch({ type: "leaveReset" });
     } catch (err) {
-      dispatch({ type: "setError", error: formatApiErrorMessage(err) });
+      dispatch({ type: "setError", error: apiErrorMessageKey(err) });
     } finally {
       dispatch({ type: "setBusy", busy: false });
     }

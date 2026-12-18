@@ -1,5 +1,7 @@
 import type { Difficulty } from "@/api/types";
 import { cn } from "@/lib/classNames";
+import { useUiText } from "@/hooks/useUiText";
+import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 
@@ -16,6 +18,7 @@ export function DifficultyLinks({
   onDifficultyChange,
   className,
 }: DifficultyLinksProps) {
+  const { t } = useUiText();
   if (!readOnly && onDifficultyChange === undefined) {
     throw new Error("onDifficultyChange is required when difficulty links are editable");
   }
@@ -42,7 +45,7 @@ export function DifficultyLinks({
               difficulty === level && "home-difficulty-link-active",
             )}
           >
-            {level}
+            {t(DIFFICULTY_LABEL_KEY[level])}
           </button>
         </span>
       ))}

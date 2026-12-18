@@ -5,7 +5,7 @@ import type { CellNotesMap, Game, MoveCellResponse } from "@/api/types";
 import type { BoardAction } from "@/hooks/boardState";
 import { useGameCompletion } from "@/hooks/useGameCompletion";
 import { MOVE_PEER_NOTES_DELAY_MS } from "@/hooks/useHintFlash";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 import {
   cloneNotesMap,
   notesAfterDigitBeforePeerClear,
@@ -103,7 +103,7 @@ export function useBoardMoves({
           }
           return moveResult;
         } catch (moveError) {
-          dispatch({ type: "setError", error: formatApiErrorMessage(moveError) });
+          dispatch({ type: "setError", error: apiErrorMessageKey(moveError) });
           return null;
         }
       }),
@@ -132,7 +132,7 @@ export function useBoardMoves({
           showGame(hintResult);
           return hintResult;
         } catch (hintError) {
-          dispatch({ type: "setError", error: formatApiErrorMessage(hintError) });
+          dispatch({ type: "setError", error: apiErrorMessageKey(hintError) });
           return null;
         } finally {
           setHintPending(false);

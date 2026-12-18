@@ -1,21 +1,10 @@
-export function formatPartyStartedAt(startedAtIso: string): string {
-  const startedAt = new Date(startedAtIso);
-  if (Number.isNaN(startedAt.getTime())) {
-    throw new Error(`invalid party started_at: ${startedAtIso}`);
-  }
-  const datePart = new Intl.DateTimeFormat(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(startedAt);
-  const timePart = new Intl.DateTimeFormat(undefined, {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(startedAt);
-  return `${datePart} at ${timePart}`;
-}
+import { formatGameStartedAt } from "@/lib/i18n/calendar";
+import type { Language } from "@/lib/i18n/language";
 
-export function formatPartyLobbyName(code: string, startedAtIso: string): string {
-  return `${code} · ${formatPartyStartedAt(startedAtIso)}`;
+export function formatPartyLobbyName(
+  code: string,
+  startedAtIso: string,
+  language: Language,
+): string {
+  return `${code} · ${formatGameStartedAt(startedAtIso, language)}`;
 }

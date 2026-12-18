@@ -3,9 +3,10 @@ import { X } from "lucide-react";
 import type { CompletionRecap, Difficulty } from "@/api/types";
 import { AssistsDetailGroups } from "@/components/AssistsDetailGroups";
 import { LabeledMetric } from "@/components/LabeledMetric";
-import { DIFFICULTY_LABEL } from "@/lib/format/difficultyLabel";
 import { formatOptionalElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
 import type { GameAssists } from "@/lib/play/gameSettings";
+import { useUiText } from "@/hooks/useUiText";
+import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 type CompletionCardProps = {
   difficulty: Difficulty;
@@ -32,7 +33,8 @@ export function CompletionCard({
   onOpenRating,
   onPartyResults,
 }: CompletionCardProps) {
-  const difficultyLabel = DIFFICULTY_LABEL[difficulty];
+  const { t } = useUiText();
+  const difficultyLabel = t(DIFFICULTY_LABEL_KEY[difficulty]);
   const ratingMove = ratingMoveCopy(difficultyLabel, completion);
 
   return (
@@ -51,7 +53,7 @@ export function CompletionCard({
         </h2>
         <hr className="gazette-rule-double mx-auto mt-3 w-24" />
         <p className="pt-2 text-sm text-muted-foreground">
-          Difficulty: <span className="capitalize">{difficulty}</span>
+          {t("common.diffLine", { level: difficultyLabel })}
         </p>
         <p className="text-sm text-muted-foreground">
           {completion.clean ? "Clean win" : "Not a clean win"}

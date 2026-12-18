@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
 
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { PlayMasthead } from "@/components/PlayMasthead";
 import type { PlayMode } from "@/lib/play/playMode";
+import { renderWithQueryClient } from "@/test/renderWithQueryClient";
 
 const SOLO: PlayMode = { kind: "solo" };
 
 function renderMasthead(mode: PlayMode, isPartyGame: boolean, isPlaying = true) {
-  return render(
+  return renderWithQueryClient(
     <PlayMasthead
       mode={mode}
       isPlaying={isPlaying}
@@ -21,6 +22,7 @@ function renderMasthead(mode: PlayMode, isPartyGame: boolean, isPlaying = true) 
       onToggleLobby={vi.fn()}
       onTogglePause={vi.fn()}
     />,
+    "en",
   );
 }
 

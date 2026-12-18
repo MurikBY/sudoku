@@ -3,7 +3,7 @@ import { useCallback, type Dispatch, type RefObject } from "react";
 import { undoLastMove as postUndoLastMove } from "@/api/games";
 import type { Game } from "@/api/types";
 import type { BoardAction } from "@/hooks/boardState";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 
 type EnqueueBoardAction = <T>(action: () => Promise<T>) => Promise<T>;
 
@@ -39,7 +39,7 @@ export function useUndo({
           flashCells(undoResult.flashed_cell_indices);
           return undoResult;
         } catch (undoError) {
-          dispatch({ type: "setError", error: formatApiErrorMessage(undoError) });
+          dispatch({ type: "setError", error: apiErrorMessageKey(undoError) });
           return null;
         } finally {
           setUndoPending(false);

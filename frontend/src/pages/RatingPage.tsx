@@ -8,6 +8,8 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { useTelegramBack } from "@/hooks/useTelegramBack";
 import { formatOptionalElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
 import { queryInFlight, queryLoadError, queryLoadReconnecting } from "@/lib/api/queryLoadStatus";
+import { useUiText } from "@/hooks/useUiText";
+import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 const RATING_PREVIEW_LIMIT = 3;
@@ -37,12 +39,13 @@ function RatingDifficultyBlock({
   expanded: boolean;
   onExpand: () => void;
 }) {
+  const { t } = useUiText();
   const visibleEntries = expanded ? level.entries : level.entries.slice(0, RATING_PREVIEW_LIMIT);
   const canExpand = !expanded && level.entries.length > RATING_PREVIEW_LIMIT;
 
   return (
     <section className="gazette-stats-ledger-block">
-      <span className="gazette-stats-rating-difficulty capitalize">{difficulty}</span>
+      <span className="gazette-stats-rating-difficulty">{t(DIFFICULTY_LABEL_KEY[difficulty])}</span>
       <p className="gazette-stats-rating-average">
         {level.games_started} started
         {" · "}

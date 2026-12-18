@@ -1,6 +1,7 @@
 import type { Game, GameReview } from "@/api/types";
 import type { TechniqueArticleId } from "@/content/techniquesGuideCopy";
 import { lessonArticleId } from "@/lib/play/lessonArticleId";
+import type { UiTextKey } from "@/content/uiText/en";
 
 export type PlayMode =
   | { kind: "solo" }
@@ -15,7 +16,7 @@ export type PlayMode =
       onBackToGuide: () => void;
       onTryAnotherPuzzle: () => void;
       practiceBusy: boolean;
-      practiceError: string | null;
+      practiceError: UiTextKey | null;
     };
 
 type PlayModeSource = {
@@ -29,7 +30,7 @@ type PlayModeHandlers = {
   onBackToGuide: () => void;
   onStartPractice: (technique: TechniqueArticleId, excludePositionId: string | undefined) => void;
   practiceBusy: boolean;
-  practiceError: string | null;
+  practiceError: UiTextKey | null;
 };
 
 export function playModeFromScreen(screen: PlayModeSource, handlers: PlayModeHandlers): PlayMode {

@@ -3,6 +3,10 @@ import type { ReactNode } from "react";
 import type { Difficulty, DifficultyStats, StatsPeriod, UserStats } from "@/api/types";
 import { formatOptionalElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
 import { formatOptionalAverage, winRatePercentValue } from "@/lib/format/statsDisplay";
+import type { Language } from "@/lib/i18n/language";
+import type { UiTextKey } from "@/content/uiText/en";
+import { useUiText } from "@/hooks/useUiText";
+import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 
@@ -14,7 +18,7 @@ const STATS_PERIODS: { value: StatsPeriod; label: string }[] = [
 
 const DIFFICULTY_ROWS: {
   label: string;
-  value: (stats: DifficultyStats) => ReactNode;
+  value: (stats: DifficultyStats, language: Language) => ReactNode;
 }[] = [
   {
     label: "Started",
@@ -34,11 +38,11 @@ const DIFFICULTY_ROWS: {
   },
   {
     label: "Avg hints",
-    value: (stats) => formatOptionalAverage(stats.avg_hints),
+    value: (stats, language) => formatOptionalAverage(stats.avg_hints, language),
   },
   {
     label: "Avg pencil",
-    value: (stats) => formatOptionalAverage(stats.avg_pencil),
+    value: (stats, language) => formatOptionalAverage(stats.avg_pencil, language),
   },
 ];
 
@@ -111,6 +115,7 @@ export function StatsPeriodTabs({ period, onPeriodChange }: StatsPeriodTabsProps
 }
 
 export function SoloOverview({ stats }: { stats: UserStats }) {
+  const { language } = useUiText();
   return (
     <section className="gazette-stats-ledger-block">
       <div className="gazette-stats-ledger-rule" aria-hidden="true" />
@@ -124,8 +129,8 @@ export function SoloOverview({ stats }: { stats: UserStats }) {
           label="Clean Wins"
           value={<WinRateValue winRate={stats.clean_win_rate} count={stats.clean_wins} />}
         />
-        <StatRow label="Avg hints" value={formatOptionalAverage(stats.avg_hints)} />
-        <StatRow label="Avg pencil" value={formatOptionalAverage(stats.avg_pencil)} />
+        <StatRow label="Avg hints" value={formatOptionalAverage(stats.avg_hints, language)} />
+        <StatRow label="Avg pencil" value={formatOptionalAverage(stats.avg_pencil, language)} />
       </div>
       <div className="gazette-stats-ledger-rule" aria-hidden="true" />
     </section>
@@ -133,6 +138,7 @@ export function SoloOverview({ stats }: { stats: UserStats }) {
 }
 
 export function DifficultyTable({ stats }: { stats: UserStats }) {
+  const { language, t } = useUiText();
   return (
     <section className="gazette-stats-ledger-block">
       <div className="gazette-stats-ledger-rule" aria-hidden="true" />
@@ -143,8 +149,8 @@ export function DifficultyTable({ stats }: { stats: UserStats }) {
               Metric
             </th>
             {DIFFICULTIES.map((difficulty) => (
-              <th key={difficulty} scope="col" className="capitalize">
-                {difficulty}
+              <th key={difficulty} scope="col">
+                {t(DIFFICULTY_LABEL_KEY[difficulty])}
               </th>
             ))}
           </tr>
@@ -156,7 +162,7 @@ export function DifficultyTable({ stats }: { stats: UserStats }) {
                 {row.label}
               </th>
               {DIFFICULTIES.map((difficulty) => (
-                <td key={difficulty}>{row.value(stats.by_difficulty[difficulty])}</td>
+                <td key={difficulty}>{row.value(stats.by_difficulty[difficulty], language)}</td>
               ))}
             </tr>
           ))}
@@ -169,11 +175,12 @@ export function DifficultyTable({ stats }: { stats: UserStats }) {
 
 type ResetStatsControlProps = {
   resetBusy: boolean;
-  resetError: string | null;
+  resetError: UiTextKey | null;
   onReset: () => void;
 };
 
 export function ResetStatsControl({ resetBusy, resetError, onReset }: ResetStatsControlProps) {
+  const { t } = useUiText();
   return (
     <div className="gazette-stats-chrome gazette-stats-chrome-reset gazette-stats-reset">
       <button
@@ -184,7 +191,7 @@ export function ResetStatsControl({ resetBusy, resetError, onReset }: ResetStats
       >
         {resetBusy ? "Resetting…" : "Reset my stats"}
       </button>
-      {resetError && <p className="error gazette-stats-reset-error">{resetError}</p>}
+      {resetError && <p className="error gazette-stats-reset-error">{t(resetError)}</p>}
     </div>
   );
 }

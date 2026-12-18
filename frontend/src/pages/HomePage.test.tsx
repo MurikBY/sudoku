@@ -24,7 +24,10 @@ vi.mock("@/api/games", () => ({
   fetchResumableGame: vi.fn(),
 }));
 
-const NO_PUZZLES = "No puzzles ready for this difficulty. Try again in a couple of minutes.";
+// The server explains in English; the screen names the error by its kind instead.
+const POOL_EMPTY_SERVER_MESSAGE =
+  "No puzzles ready for this difficulty. Try again in a couple of minutes.";
+const NO_PUZZLES = "No puzzles are ready for this difficulty. Try again in a couple of minutes.";
 
 type HarnessProps = {
   playLockedByOther: boolean;
@@ -138,7 +141,9 @@ describe("HomePage", () => {
 
   it("keeps the window open with the reason when no puzzle is ready", async () => {
     installFakeBackButton();
-    vi.mocked(createGame).mockRejectedValue(apiErrorFromStatus(503, "pool_empty", NO_PUZZLES));
+    vi.mocked(createGame).mockRejectedValue(
+      apiErrorFromStatus(503, "pool_empty", POOL_EMPTY_SERVER_MESSAGE),
+    );
     const dispatch = vi.fn();
     renderWithQueryClient(<HomeWithSession playLockedByOther={false} dispatch={dispatch} />, "en");
 
@@ -203,7 +208,9 @@ describe("HomePage", () => {
 
   it("takes the window's error away with the window when another device closes it", async () => {
     installFakeBackButton();
-    vi.mocked(createGame).mockRejectedValue(apiErrorFromStatus(503, "pool_empty", NO_PUZZLES));
+    vi.mocked(createGame).mockRejectedValue(
+      apiErrorFromStatus(503, "pool_empty", POOL_EMPTY_SERVER_MESSAGE),
+    );
     const dispatch = vi.fn();
     const view = renderWithQueryClient(
       <HomeWithSession playLockedByOther={false} dispatch={dispatch} />,

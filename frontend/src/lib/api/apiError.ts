@@ -1,3 +1,5 @@
+import type { UiTextKey } from "@/content/uiText/en";
+
 export type ApiErrorKind =
   | "network"
   | "timeout"
@@ -64,52 +66,43 @@ export function isPlayLockedError(error: unknown): boolean {
   return error instanceof ApiError && error.code === "play_locked";
 }
 
-function messageForApiError(
-  kind: ApiErrorKind,
-  status: number | null,
-  serverMessage: string | null,
-): string {
+function messageKeyForApiError(kind: ApiErrorKind, status: number | null): UiTextKey {
   switch (kind) {
     case "network":
-      return "No connection. Retrying…";
+      return "err.offlineRetry";
     case "timeout":
-      return "The server is taking too long. Try again.";
+      return "err.timeout";
     case "unauthorized":
-      if (status === 403) {
-        return "That action isn't allowed.";
-      }
-      return "Your session expired. Reopen the app from Telegram.";
+      return status === 403 ? "err.forbidden" : "err.session";
     case "not_found":
-      return "That item no longer exists.";
+      return "err.gone";
     case "conflict":
-      return "That action is no longer possible.";
+      return "err.conflict";
     case "validation":
-      return "That request was rejected.";
+      return "err.rejected";
     case "unavailable":
-      return (
-        serverMessage ??
-        "No puzzles are ready for this difficulty. Try again in a couple of minutes."
-      );
+      return "err.pool";
     case "rate_limited":
-      return serverMessage ?? "Too many requests. Try again in a minute.";
+      return "err.rate";
     case "server":
-      return "Server error. Try again later.";
+      return "err.server";
     case "unknown":
-      return "Something went wrong.";
+      return "err.generic";
   }
 }
 
-export function formatApiErrorMessage(error: unknown): string {
+// The server's own message is English, so the screen names the error by its kind.
+export function apiErrorMessageKey(error: unknown): UiTextKey {
   if (error instanceof ApiError) {
-    return messageForApiError(error.kind, error.status, error.serverMessage);
+    return messageKeyForApiError(error.kind, error.status);
   }
   if (error instanceof TypeError) {
-    return messageForApiError("network", null, null);
+    return messageKeyForApiError("network", null);
   }
   if (error instanceof DOMException && error.name === "AbortError") {
-    return messageForApiError("timeout", null, null);
+    return messageKeyForApiError("timeout", null);
   }
-  return messageForApiError("unknown", null, null);
+  return messageKeyForApiError("unknown", null);
 }
 
 export function isRetryableApiError(error: unknown): boolean {

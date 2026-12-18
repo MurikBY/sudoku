@@ -3,7 +3,7 @@ import { useCallback, type Dispatch, type RefObject } from "react";
 import { setCellNotes } from "@/api/games";
 import type { CellNotesMap, Game } from "@/api/types";
 import type { BoardAction } from "@/hooks/boardState";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 import { notesWithCellDigits } from "@/lib/play/boardNotes";
 import {
   addNoteDigit,
@@ -72,7 +72,7 @@ async function sendPaintedNote(
       ...latestGame,
       notes: notesWithoutPaintedDigit(latestGame.notes, cellIndex, digit),
     });
-    store.dispatch({ type: "setError", error: formatApiErrorMessage(notesError) });
+    store.dispatch({ type: "setError", error: apiErrorMessageKey(notesError) });
     return null;
   }
 }
@@ -117,7 +117,7 @@ export function useNotes({
           storeGame(updatedGame);
           return updatedGame;
         } catch (notesError) {
-          dispatch({ type: "setError", error: formatApiErrorMessage(notesError) });
+          dispatch({ type: "setError", error: apiErrorMessageKey(notesError) });
           return null;
         }
       }),

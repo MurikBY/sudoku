@@ -2,6 +2,8 @@ import type { PartyResults } from "@/api/types";
 import { AssistsDetailGroups } from "@/components/AssistsDetailGroups";
 import { assistsFromPayload } from "@/lib/play/preferencesSync";
 import { partyPlayerStatLabel, partyPlayerTimeLabel } from "@/lib/play/partyResultsDisplay";
+import { useUiText } from "@/hooks/useUiText";
+import { DIFFICULTY_LABEL_KEY } from "@/lib/format/gameLabelKeys";
 
 type PartyResultsDetailProps = {
   results: PartyResults;
@@ -16,6 +18,7 @@ export function PartyResultsDetail({
   reviewBusy,
   onReviewPlayer,
 }: PartyResultsDetailProps) {
+  const { t } = useUiText();
   return (
     <div className="gazette-stats-ledger gazette-stats-party-detail">
       <div
@@ -26,7 +29,7 @@ export function PartyResultsDetail({
         }
       >
         <p className="gazette-stats-pvp-difficulty">
-          Difficulty: <span className="capitalize">{results.difficulty}</span>
+          {t("common.diffLine", { level: t(DIFFICULTY_LABEL_KEY[results.difficulty]) })}
         </p>
         <div className="gazette-stats-pvp-assists">
           <AssistsDetailGroups assists={assistsFromPayload(results.assists)} />

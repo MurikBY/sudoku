@@ -1,7 +1,8 @@
 import { ErrorBanner } from "@/components/ErrorBanner";
+import type { UiTextKey } from "@/content/uiText/en";
 
 type PlayErrorNoticeProps = {
-  message: string;
+  message: UiTextKey;
   needsRetry: boolean;
   onClearError: () => void;
   onRetry: () => void;

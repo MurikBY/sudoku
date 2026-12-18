@@ -5,10 +5,11 @@ import type { Game } from "@/api/types";
 import type { PlaySessionLesson } from "@/hooks/playSessionTypes";
 import type { ScreenAction } from "@/hooks/screenState";
 import type { RunScreenExit } from "@/hooks/useScreenExitGuard";
-import { formatApiErrorMessage } from "@/lib/api/apiError";
+import { apiErrorMessageKey } from "@/lib/api/apiError";
 import { bestEffort } from "@/lib/api/bestEffort";
 import { assistsFromPayload } from "@/lib/play/preferencesSync";
 import type { TechniqueArticleId } from "@/content/techniquesGuideCopy";
+import type { UiTextKey } from "@/content/uiText/en";
 
 type UseLessonSessionArgs = {
   dispatch: Dispatch<ScreenAction>;
@@ -26,7 +27,7 @@ export function useLessonSession({
   runScreenExit,
 }: UseLessonSessionArgs): PlaySessionLesson {
   const [lessonStartBusy, setLessonStartBusy] = useState(false);
-  const [lessonStartError, setLessonStartError] = useState<string | null>(null);
+  const [lessonStartError, setLessonStartError] = useState<UiTextKey | null>(null);
 
   const handleStartLesson = useCallback(
     async (
@@ -42,7 +43,7 @@ export function useLessonSession({
       try {
         const acquired = await acquirePlayLock();
         if (!acquired) {
-          setLessonStartError("Play is locked on another device.");
+          setLessonStartError("play.locked");
           return;
         }
         const game = await createLessonGame(technique, variant, excludePositionId);
@@ -53,7 +54,7 @@ export function useLessonSession({
           articleId: technique,
         });
       } catch (error) {
-        setLessonStartError(formatApiErrorMessage(error));
+        setLessonStartError(apiErrorMessageKey(error));
         await releasePlayLock();
       } finally {
         setLessonStartBusy(false);
