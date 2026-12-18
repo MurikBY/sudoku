@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 
 import type { CompletionRecap, Game } from "@/api/types";
 import { FinishActions, type FinishSession } from "@/components/FinishActions";
-import { FinishDotRow } from "@/components/FinishDotRow";
 import { FinishTimeScale } from "@/components/FinishTimeScale";
 import { useUiText, type UiTextTranslate } from "@/hooks/useUiText";
 import { formatElapsedSeconds } from "@/lib/format/formatElapsedSeconds";
@@ -89,7 +88,6 @@ function FinishComparisonGroup({ comparison }: { comparison: FinishComparison })
   const { t } = useUiText();
   return (
     <section className="gazette-finish-group">
-      <hr className="gazette-rule-double gazette-finish-rule" />
       {comparison.kind === "line" ? (
         <p className="gazette-finish-phrase">{t(comparison.key)}</p>
       ) : (
@@ -106,24 +104,27 @@ function FinishComparisonGroup({ comparison }: { comparison: FinishComparison })
   );
 }
 
+function FinishStat({ word, count }: { word: string; count: number }) {
+  return (
+    <p className="gazette-finish-stat">
+      <b className="gazette-finish-stat-count">{count}</b>
+      <span className="gazette-finish-stat-word">{word}</span>
+    </p>
+  );
+}
+
+// Mistakes and hints decide whether the win is rated, so they stand large; pencil marks do not.
 function FinishCounters({ game }: { game: Game }) {
   const { t } = useUiText();
-  const counters = [
-    [t("play.mistakes"), game.mistakes_count],
-    [t("play.hints"), game.hints_count],
-    [t("review.pencil"), game.pencil_count],
-  ] as const;
   return (
     <section className="gazette-finish-group">
-      <hr className="gazette-rule gazette-finish-rule" />
-      <FinishDotRow
-        className="gazette-finish-counters"
-        items={counters.map(([word, count]) => (
-          <>
-            {word} <b className="gazette-finish-count">{count}</b>
-          </>
-        ))}
-      />
+      <div className="gazette-finish-stats">
+        <FinishStat word={t("play.mistakes")} count={game.mistakes_count} />
+        <FinishStat word={t("play.hints")} count={game.hints_count} />
+      </div>
+      <p className="gazette-finish-pencil">
+        {t("review.pencil")} <b className="gazette-finish-pencil-count">{game.pencil_count}</b>
+      </p>
     </section>
   );
 }

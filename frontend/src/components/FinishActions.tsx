@@ -62,6 +62,7 @@ type FinishLinksProps = Pick<FinishActionsProps, "onOpenRating" | "onOpenPartyRe
   onOpenReview: () => void;
 };
 
+// Party results takes a line of its own: three links at this size do not fit one line.
 function FinishLinks({
   disabled,
   onOpenReview,
@@ -69,20 +70,19 @@ function FinishLinks({
   onOpenPartyResults,
 }: FinishLinksProps) {
   const { t } = useUiText();
-  const links: [string, () => void][] = [];
-  if (onOpenPartyResults !== null) {
-    links.push([t("done.party"), onOpenPartyResults]);
-  }
-  links.push([t("done.review"), onOpenReview], [t("done.rating"), onOpenRating]);
+  const link = (label: string, onClick: () => void) => (
+    <button type="button" className="gazette-finish-link" disabled={disabled} onClick={onClick}>
+      {label}
+    </button>
+  );
   return (
-    <FinishDotRow
-      className="gazette-finish-links"
-      items={links.map(([label, onClick]) => (
-        <button type="button" className="gazette-finish-link" disabled={disabled} onClick={onClick}>
-          {label}
-        </button>
-      ))}
-    />
+    <div className="gazette-finish-links">
+      {onOpenPartyResults !== null && <div>{link(t("done.party"), onOpenPartyResults)}</div>}
+      <FinishDotRow
+        className="gazette-finish-links-row"
+        items={[link(t("done.review"), onOpenReview), link(t("done.rating"), onOpenRating)]}
+      />
+    </div>
   );
 }
 

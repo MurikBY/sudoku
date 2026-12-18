@@ -96,6 +96,15 @@ beforeEach(() => {
   document.documentElement.style.fontSize = "16px";
 });
 
+// Mistakes and hints as number and word, then the pencil line.
+function finishCounters(container: HTMLElement) {
+  const stats = Array.from(container.querySelectorAll(".gazette-finish-stat")).map((stat) => [
+    stat.querySelector(".gazette-finish-stat-count")?.textContent,
+    stat.querySelector(".gazette-finish-stat-word")?.textContent,
+  ]);
+  return { stats, pencil: container.querySelector(".gazette-finish-pencil")?.textContent };
+}
+
 describe("FinishScreen result", () => {
   it("shows a clean win with a new place in Belarusian, without the old card", () => {
     const { container } = renderFinish(CLEAN_MEDIUM, recap({}), "be");
@@ -106,9 +115,15 @@ describe("FinishScreen result", () => {
     expect(container.querySelector(".gazette-finish-time")?.textContent).toBe("6:15");
     expect(screen.getByText("Рэйтынг «Сярэдні»: #4 (было #7)")).toBeInTheDocument();
     expect(screen.getByText("На 2:25 хутчэй за ваш сярэдні")).toBeInTheDocument();
-    expect(container.querySelector(".gazette-finish-counters")).toHaveTextContent(
-      "памылкі 0· падказкі 0· пазнакі 38",
-    );
+    expect(finishCounters(container)).toEqual({
+      stats: [
+        ["0", "памылкі"],
+        ["0", "падказкі"],
+      ],
+      pencil: "пазнакі 38",
+    });
+    // Groups are kept apart by space alone: no rule above the scale or the counters.
+    expect(container.querySelector("hr")).toBeNull();
     expect(screen.getByRole("button", { name: "Наступны пазл" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Разбор" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Рэйтынг" })).toBeInTheDocument();
@@ -136,9 +151,13 @@ describe("FinishScreen result", () => {
     );
     expect(container.querySelector(".gazette-finish-kicker")).toHaveTextContent(/^Середня$/);
     expect(screen.queryByText("Чиста перемога")).not.toBeInTheDocument();
-    expect(container.querySelector(".gazette-finish-counters")).toHaveTextContent(
-      "помилки 12· підказки 14· позначки 312",
-    );
+    expect(finishCounters(container)).toEqual({
+      stats: [
+        ["12", "помилки"],
+        ["14", "підказки"],
+      ],
+      pencil: "позначки 312",
+    });
   });
 
   it("says first clean win instead of the scale, and the entry into the rating", () => {
@@ -217,7 +236,12 @@ describe("FinishScreen scale", () => {
 describe("FinishScreen links", () => {
   it("opens Party results and Rating from a party game", async () => {
     const handlers = { onOpenRating: vi.fn(), onOpenPartyResults: vi.fn() };
-    renderFinish(CLEAN_MEDIUM, recap({}), "en", handlers);
+    const { container } = renderFinish(CLEAN_MEDIUM, recap({}), "en", handlers);
+
+    // Party results stands on a line of its own above the dotted Review · Rating row.
+    const dotRow = container.querySelector(".gazette-finish-links-row");
+    expect(dotRow).toHaveTextContent(/^Review· Rating$/);
+    expect(dotRow).not.toContainElement(screen.getByRole("button", { name: "Party results" }));
 
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
       "Next puzzle",
