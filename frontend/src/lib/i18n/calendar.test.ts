@@ -10,8 +10,13 @@ beforeAll(() => {
   expect(new Date("2026-12-16T22:00:00Z").getTimezoneOffset()).toBe(-120);
 });
 
+// Assigning undefined to an environment variable stores the string "undefined".
 afterAll(() => {
-  process.env.TZ = originalTimeZone;
+  if (originalTimeZone === undefined) {
+    delete process.env.TZ;
+  } else {
+    process.env.TZ = originalTimeZone;
+  }
 });
 
 describe("formatHomeDate", () => {
