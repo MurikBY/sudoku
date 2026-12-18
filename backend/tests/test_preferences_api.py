@@ -1,5 +1,5 @@
 import logging
-from typing import cast
+from typing import Any, cast
 
 import pytest
 from aiogram import Bot
@@ -158,17 +158,17 @@ class _MenuBot:
         return True
 
 
-async def _put_language_with_bot(
+async def _put_preferences_with_bot(
     async_client: AsyncClient,
     auth_headers: dict[str, str],
     bot: object | None,
-    language: Language,
+    preferences: dict[str, Any],
 ) -> int:
     app.state.bot = bot
     try:
         response = await async_client.put(
             "/api/users/me/preferences",
-            json=preferences_in_language(language),
+            json=preferences,
             headers=auth_headers,
         )
         await drain()
@@ -184,9 +184,13 @@ async def test_language_change_sets_the_chat_menu_button(
 ):
     bot = _MenuBot()
 
-    assert await _put_language_with_bot(async_client, auth_headers, bot, Language.be) == 200
-    assert await _put_language_with_bot(async_client, auth_headers, bot, Language.be) == 200
-    assert await _put_language_with_bot(async_client, auth_headers, bot, Language.en) == 200
+    belarusian = preferences_in_language(Language.be)
+    belarusian_hard = {**belarusian, "difficulty": "hard"}
+    english = preferences_in_language(Language.en)
+
+    assert await _put_preferences_with_bot(async_client, auth_headers, bot, belarusian) == 200
+    assert await _put_preferences_with_bot(async_client, auth_headers, bot, belarusian_hard) == 200
+    assert await _put_preferences_with_bot(async_client, auth_headers, bot, english) == 200
 
     assert bot.menu_buttons == [
         (42, "Гуляць у судоку", "https://sudoku.murik.dev"),
@@ -201,7 +205,8 @@ async def test_saving_the_default_language_leaves_the_menu_button(
 ):
     bot = _MenuBot()
 
-    assert await _put_language_with_bot(async_client, auth_headers, bot, Language.en) == 200
+    english = preferences_in_language(Language.en)
+    assert await _put_preferences_with_bot(async_client, auth_headers, bot, english) == 200
 
     assert bot.menu_buttons == []
 
@@ -216,7 +221,8 @@ async def test_menu_button_failure_is_logged_and_the_language_is_saved(
     capture_logger(caplog, monkeypatch, "app.services.chat_menu", logging.INFO)
     bot = _MenuBot(error=RuntimeError("chat not found"))
 
-    assert await _put_language_with_bot(async_client, auth_headers, bot, Language.uk) == 200
+    ukrainian = preferences_in_language(Language.uk)
+    assert await _put_preferences_with_bot(async_client, auth_headers, bot, ukrainian) == 200
 
     response = await async_client.get("/api/users/me/preferences", headers=auth_headers)
     assert response.json()["language"] == "uk"
@@ -233,7 +239,8 @@ async def test_language_change_without_a_bot_saves_and_calls_nothing(
     monkeypatch: pytest.MonkeyPatch,
 ):
     capture_logger(caplog, monkeypatch, "app.services.chat_menu", logging.INFO)
-    assert await _put_language_with_bot(async_client, auth_headers, None, Language.be) == 200
+    belarusian = preferences_in_language(Language.be)
+    assert await _put_preferences_with_bot(async_client, auth_headers, None, belarusian) == 200
 
     response = await async_client.get("/api/users/me/preferences", headers=auth_headers)
     assert response.json()["language"] == "be"
