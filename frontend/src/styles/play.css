@@ -425,6 +425,9 @@ html.dark .gazette-pad-key-sticky {
 .gazette-toolbar {
   position: relative;
   z-index: 5;
+  /* A grid item's automatic minimum would widen the board column to the counters row,
+     so the row would never be measured as too wide and the word "time" would never hide. */
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
