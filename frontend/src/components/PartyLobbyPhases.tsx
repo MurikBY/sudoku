@@ -4,7 +4,9 @@ import { Check, ClipboardPaste, X } from "lucide-react";
 import type { Difficulty, Party, PartyMember } from "@/api/types";
 import { DifficultyLinks } from "@/components/DifficultyLinks";
 import type { PlaySessionLobby } from "@/hooks/playSessionTypes";
+import { useUiText } from "@/hooks/useUiText";
 import { cn } from "@/lib/classNames";
+import { formatDisplayName } from "@/lib/format/displayName";
 
 async function copyText(value: string): Promise<void> {
   if (navigator.clipboard?.writeText) {
@@ -22,6 +24,7 @@ async function readClipboard(): Promise<string> {
 }
 
 function MemberList({ members }: { members: PartyMember[] }) {
+  const { language, t } = useUiText();
   if (members.length === 0) {
     return null;
   }
@@ -29,7 +32,9 @@ function MemberList({ members }: { members: PartyMember[] }) {
     <ul className="party-lobby-members">
       {members.map((member) => (
         <li key={member.user_id}>
-          {member.is_host ? `${member.display_name} (host)` : member.display_name}
+          {member.is_host
+            ? t("lobby.host", { name: formatDisplayName(member.display_name, language) })
+            : formatDisplayName(member.display_name, language)}
         </li>
       ))}
     </ul>
@@ -37,17 +42,18 @@ function MemberList({ members }: { members: PartyMember[] }) {
 }
 
 export function LobbyClosedNotice({ onDismiss }: { onDismiss: () => void }) {
+  const { t } = useUiText();
   return (
     <div className="party-lobby-closed">
       <button
         type="button"
         className="party-lobby-closed-dismiss"
-        aria-label="Dismiss"
+        aria-label={t("lobby.dismiss")}
         onClick={onDismiss}
       >
         <X className="size-4" strokeWidth={1.75} />
       </button>
-      <p className="party-lobby-closed-message">Lobby closed by the host</p>
+      <p className="party-lobby-closed-message">{t("lobby.closed")}</p>
     </div>
   );
 }
@@ -59,6 +65,7 @@ type LobbyChooserProps = {
 };
 
 function LobbyChooser({ busy, onCreate, onChooseJoin }: LobbyChooserProps) {
+  const { t } = useUiText();
   return (
     <div className="party-lobby-actions party-lobby-actions-row">
       <button
@@ -67,7 +74,7 @@ function LobbyChooser({ busy, onCreate, onChooseJoin }: LobbyChooserProps) {
         disabled={busy}
         onClick={onCreate}
       >
-        Create
+        {t("lobby.create")}
       </button>
       <button
         type="button"
@@ -75,7 +82,7 @@ function LobbyChooser({ busy, onCreate, onChooseJoin }: LobbyChooserProps) {
         disabled={busy}
         onClick={onChooseJoin}
       >
-        Join
+        {t("lobby.join")}
       </button>
     </div>
   );
@@ -112,6 +119,7 @@ function useCopiedCode() {
 }
 
 function InviteCode({ code, busy }: { code: string; busy: boolean }) {
+  const { t } = useUiText();
   const { toast, pulse, copy } = useCopiedCode();
   return (
     <div className="party-lobby-code-wrap">
@@ -122,13 +130,13 @@ function InviteCode({ code, busy }: { code: string; busy: boolean }) {
           pulse && "party-lobby-code-pulse",
           toast === "copied" && "party-lobby-code-copied",
         )}
-        aria-label="Copy invite code"
+        aria-label={t("lobby.copyAria")}
         disabled={busy}
         onClick={() => void copy(code)}
       >
         {code}
       </button>
-      <p className="party-lobby-code-hint">Tap code to copy</p>
+      <p className="party-lobby-code-hint">{t("lobby.tapCopy")}</p>
       <p
         className={cn(
           "party-lobby-copied-toast",
@@ -137,7 +145,7 @@ function InviteCode({ code, busy }: { code: string; busy: boolean }) {
         role="status"
         aria-live="polite"
       >
-        {toast === "failed" ? "Could not copy code" : "Code copied"}
+        {toast === "failed" ? t("lobby.copyFail") : t("lobby.copied")}
       </p>
     </div>
   );
@@ -152,6 +160,7 @@ type HostLobbyProps = {
 };
 
 function HostLobby({ party, members, busy, onDifficultyChange, onStart }: HostLobbyProps) {
+  const { t } = useUiText();
   const canStart = members.some((member) => !member.is_host);
   return (
     <div className="party-lobby-body">
@@ -164,7 +173,7 @@ function HostLobby({ party, members, busy, onDifficultyChange, onStart }: HostLo
         disabled={busy || !canStart}
         onClick={onStart}
       >
-        {busy ? "Starting…" : "Start game"}
+        {busy ? t("lobby.starting") : t("lobby.start")}
       </button>
     </div>
   );
@@ -178,10 +187,11 @@ type GuestJoinFormProps = {
 };
 
 function GuestJoinForm({ joinCode, busy, onJoinCodeChange, onJoin }: GuestJoinFormProps) {
+  const { t } = useUiText();
   return (
     <>
       <label className="party-lobby-label" htmlFor="party-join-code">
-        Invite code
+        {t("lobby.code")}
       </label>
       <div className="party-lobby-join-row">
         <input
@@ -206,7 +216,7 @@ function GuestJoinForm({ joinCode, busy, onJoinCodeChange, onJoin }: GuestJoinFo
           }}
         >
           <ClipboardPaste className="size-3.5" aria-hidden />
-          Paste
+          {t("lobby.paste")}
         </button>
       </div>
       <button
@@ -215,7 +225,7 @@ function GuestJoinForm({ joinCode, busy, onJoinCodeChange, onJoin }: GuestJoinFo
         disabled={busy || joinCode.trim().length < 4}
         onClick={onJoin}
       >
-        Join
+        {t("lobby.join")}
       </button>
     </>
   );
@@ -229,11 +239,12 @@ type GuestWaitingProps = {
 };
 
 function GuestWaiting({ party, members, busy, onLeave }: GuestWaitingProps) {
+  const { t } = useUiText();
   return (
     <>
       <div className="party-lobby-waiting">
         <Check className="size-5 text-primary" aria-hidden />
-        <p>Waiting for the host to start the game.</p>
+        <p>{t("lobby.waiting")}</p>
       </div>
       <MemberList members={members} />
       <DifficultyLinks difficulty={party.difficulty} readOnly />
@@ -243,7 +254,7 @@ function GuestWaiting({ party, members, busy, onLeave }: GuestWaitingProps) {
         disabled={busy}
         onClick={() => void onLeave()}
       >
-        Leave lobby
+        {t("lobby.leave")}
       </button>
     </>
   );
@@ -268,13 +279,14 @@ function GuestLobby({ lobby }: { lobby: PlaySessionLobby }) {
 }
 
 function LobbyCheckFailed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useUiText();
   return (
     <div className="party-lobby-body">
       <div className="party-lobby-waiting">
-        <p>Could not load your lobby.</p>
+        <p>{t("lobby.loadFail")}</p>
       </div>
       <button type="button" className="party-lobby-secondary mt-2" onClick={onRetry}>
-        Try again
+        {t("common.retry")}
       </button>
     </div>
   );

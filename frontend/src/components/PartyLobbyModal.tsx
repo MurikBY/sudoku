@@ -2,6 +2,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { GazetteDialog, GazetteDialogTitle } from "@/components/GazetteDialog";
 import { LobbyClosedNotice, LobbyPhaseBody } from "@/components/PartyLobbyPhases";
 import type { PlaySessionLobby } from "@/hooks/playSessionTypes";
+import { useUiText } from "@/hooks/useUiText";
 
 // Tap outside and the back arrow: the host cancels the lobby, a guest leaves it, a choice closes.
 function lobbyDismiss(lobby: PlaySessionLobby): () => void {
@@ -26,10 +27,11 @@ export function PartyLobbyModal({ lobby }: PartyLobbyModalProps) {
 }
 
 function OpenPartyLobbyModal({ lobby }: PartyLobbyModalProps) {
+  const { t } = useUiText();
   const { phase, busy, error, onLeave } = lobby;
   return (
     <GazetteDialog
-      label="Play with Friends"
+      label={t("lobby.title")}
       onBack={() => {
         if (!busy) {
           lobbyDismiss(lobby)();
@@ -42,10 +44,10 @@ function OpenPartyLobbyModal({ lobby }: PartyLobbyModalProps) {
       ) : (
         <>
           <GazetteDialogTitle
-            title="Play with Friends"
+            title={t("lobby.title")}
             close={
               phase === "host"
-                ? { label: "Cancel lobby", disabled: busy, onClose: onLeave }
+                ? { label: t("lobby.cancel"), disabled: busy, onClose: onLeave }
                 : undefined
             }
           />

@@ -2,13 +2,11 @@ import { HomeIndexLink } from "@/components/HomeIndexLink";
 import { useUiText } from "@/hooks/useUiText";
 import { formatHomeDate } from "@/lib/i18n/calendar";
 
-const CONTINUE_IDLE_FACT = "A sudoku grid can be filled completely in about 6.67×10²¹ ways.";
-
 export function HomeMasthead() {
-  const { language } = useUiText();
+  const { language, t } = useUiText();
   return (
     <header className="gazette-home-masthead home-masthead-panel">
-      <p className="gazette-home-kicker">Puzzle edition</p>
+      <p className="gazette-home-kicker">{t("home.kicker")}</p>
       <h1 className="home-masthead home-masthead-title">The Daily Sudoku</h1>
       <p className="home-masthead-date font-mono tracking-[0.04em] text-muted-foreground">
         {formatHomeDate(new Date(), language)}
@@ -19,9 +17,10 @@ export function HomeMasthead() {
 }
 
 export function PlayLockHint() {
+  const { t } = useUiText();
   return (
     <p className="home-play-lock-hint" role="status">
-      Another device is playing. Leave the game there, or wait about 30 seconds.
+      {t("home.lock")}
     </p>
   );
 }
@@ -49,22 +48,23 @@ export function HomeIndex({
   onOpenResults,
   onOpenRating,
 }: HomeIndexProps) {
+  const { t } = useUiText();
   return (
-    <nav className="home-index" aria-label="Home">
+    <nav className="home-index" aria-label={t("home.menuAria")}>
       <div className="home-index-group">
-        <HomeIndexLink label="Start New Game" disabled={playDisabled} onClick={onNewGame} />
+        <HomeIndexLink label={t("home.new")} disabled={playDisabled} onClick={onNewGame} />
         <HomeIndexLink
-          label="Play with Friends"
+          label={t("home.friends")}
           disabled={playDisabled}
           onClick={onPlayWithFriends}
         />
         <HomeIndexLink label={learningLabel} onClick={onOpenLearn} />
       </div>
       <div className="home-index-group">
-        <HomeIndexLink label="Guide" onClick={onOpenGuide} />
-        <HomeIndexLink label="Settings" onClick={onOpenSettings} />
-        <HomeIndexLink label="My Stats" onClick={onOpenResults} />
-        <HomeIndexLink label="Rating" onClick={onOpenRating} />
+        <HomeIndexLink label={t("home.guide")} onClick={onOpenGuide} />
+        <HomeIndexLink label={t("home.settings")} onClick={onOpenSettings} />
+        <HomeIndexLink label={t("home.stats")} onClick={onOpenResults} />
+        <HomeIndexLink label={t("home.rating")} onClick={onOpenRating} />
       </div>
     </nav>
   );
@@ -77,6 +77,7 @@ type HomeContinueProps = {
 };
 
 export function HomeContinue({ hasResumableGame, disabled, onContinue }: HomeContinueProps) {
+  const { t } = useUiText();
   return (
     <footer className="gazette-home-continue">
       <div className="gazette-home-continue-rule" />
@@ -88,11 +89,11 @@ export function HomeContinue({ hasResumableGame, disabled, onContinue }: HomeCon
             onClick={onContinue}
             className="home-play-button disabled:opacity-45"
           >
-            <span>Continue last game</span>
+            <span>{t("home.continue")}</span>
           </button>
         ) : (
           <p className="gazette-home-continue-idle" aria-hidden="true">
-            {CONTINUE_IDLE_FACT}
+            {t("home.fact")}
           </p>
         )}
       </div>

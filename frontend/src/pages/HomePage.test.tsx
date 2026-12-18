@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 
 import { useState, type Dispatch } from "react";
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createGame, fetchLessonProgress, fetchResumableGame } from "@/api/games";
 import type { Game } from "@/api/types";
+import { TECHNIQUE_ARTICLE_ORDER } from "@/content/techniquesGuideCopy";
 import { PartyLobbyModal } from "@/components/PartyLobbyModal";
 import type { PlaySessionHome, PlaySessionLobby } from "@/hooks/playSessionTypes";
 import type { ScreenAction } from "@/hooks/screenState";
@@ -17,6 +18,7 @@ import { HomePage } from "@/pages/HomePage";
 import { flushArrowSync, installFakeBackButton } from "@/test/fakeTelegramBackButton";
 import { deferred, gameFixture } from "@/test/fixtures";
 import { renderWithQueryClient } from "@/test/renderWithQueryClient";
+import type { Language } from "@/lib/i18n/language";
 
 vi.mock("@/api/games", () => ({
   createGame: vi.fn(),
@@ -104,6 +106,33 @@ function idleHome(): PlaySessionHome {
     continueGame: vi.fn(),
     playWithFriends: vi.fn(),
     refreshResumable: vi.fn(),
+  };
+}
+
+function renderIdleHome(home: PlaySessionHome, language: Language) {
+  return renderWithQueryClient(
+    <HomePage
+      difficulty="easy"
+      home={home}
+      onDifficultyChange={vi.fn()}
+      onOpenResults={vi.fn()}
+      onOpenRating={vi.fn()}
+      onOpenSettings={vi.fn()}
+      onOpenLearn={vi.fn()}
+      onOpenGuide={vi.fn()}
+    />,
+    language,
+  );
+}
+
+// Each of the eleven techniques has ten puzzles; three puzzles are solved in all.
+function lessonProgress() {
+  return {
+    items: TECHNIQUE_ARTICLE_ORDER.map((technique, index) => ({
+      technique,
+      pool_size: 10,
+      solved_count: index < 3 ? 1 : 0,
+    })),
   };
 }
 
@@ -242,5 +271,53 @@ describe("HomePage", () => {
     );
     expect(screen.getByRole("status")).toHaveTextContent("Another device is playing");
     await flushArrowSync();
+  });
+});
+
+describe("HomePage in Belarusian", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 17, 12, 0));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("prints the masthead, the menu and the continue row in Belarusian", async () => {
+    vi.mocked(fetchLessonProgress).mockResolvedValue(lessonProgress());
+    renderIdleHome({ ...idleHome(), resumableGame: gameFixture() }, "be");
+
+    expect(screen.getByText("Выпуск галаваломак")).toBeInTheDocument();
+    expect(screen.getByText("Чацвер, 17 снежня 2026")).toBeInTheDocument();
+    const menu = screen.getByRole("navigation", { name: "Галоўная" });
+    for (const row of ["Новая гульня", "Гульня з сябрамі", "Даведка", "Налады", "Мая статыстыка"]) {
+      expect(within(menu).getByRole("button", { name: row })).toBeInTheDocument();
+    }
+    expect(within(menu).getByRole("button", { name: "Рэйтынг" })).toBeInTheDocument();
+    expect(
+      await within(menu).findByRole("button", { name: "Навучанне (3/110)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Працягнуць гульню" })).toBeInTheDocument();
+  });
+
+  it("names Learning without a tally until the progress loads, and shows the fact", () => {
+    vi.mocked(fetchLessonProgress).mockReturnValue(new Promise(() => {}));
+    renderIdleHome(idleHome(), "be");
+
+    expect(screen.getByRole("button", { name: "Навучанне" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Сетку судоку можна цалкам запоўніць прыкладна 6,67×10²¹ спосабамі."),
+    ).toBeInTheDocument();
+  });
+
+  it("explains the play lock in Belarusian", () => {
+    vi.mocked(fetchLessonProgress).mockReturnValue(new Promise(() => {}));
+    renderIdleHome({ ...idleHome(), playLocked: true }, "be");
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Гульня ідзе на іншай прыладзе. Выйдзіце там або пачакайце каля 30 секунд.",
+    );
   });
 });

@@ -34,20 +34,22 @@ export function NewGameDialog(props: NewGameDialogProps) {
   };
   return (
     <GazetteDialog
-      label="New Game"
+      label={t("newgame.title")}
       className="gazette-new-game-panel"
       onBack={closeUnlessStarting}
       onBackdropClick={closeUnlessStarting}
     >
       <GazetteDialogTitle
-        title="New Game"
-        close={{ label: "Close", disabled: starting, onClose: props.onClose }}
+        title={t("newgame.title")}
+        close={{ label: t("common.close"), disabled: starting, onClose: props.onClose }}
       />
       <div className="gazette-new-game-body">
         {resumableGame !== null && (
           <p className="gazette-new-game-warning">
-            Your {t(DIFFICULTY_LABEL_KEY[resumableGame.difficulty])} game (
-            {formatElapsedSeconds(resumableGame.elapsed_seconds)}) will end.
+            {t("newgame.warn", {
+              level: t(DIFFICULTY_LABEL_KEY[resumableGame.difficulty]),
+              time: formatElapsedSeconds(resumableGame.elapsed_seconds),
+            })}
           </p>
         )}
         {props.error !== null && (
@@ -63,7 +65,7 @@ export function NewGameDialog(props: NewGameDialogProps) {
           disabled={starting}
           onClick={props.onStart}
         >
-          {starting ? "Setting the type…" : "Start game"}
+          {starting ? t("newgame.starting") : t("newgame.start")}
         </button>
       </div>
     </GazetteDialog>
