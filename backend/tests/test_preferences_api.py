@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from typing import Any, cast
 
@@ -6,6 +7,7 @@ from aiogram import Bot
 from aiogram.types import MenuButtonWebApp
 from httpx import AsyncClient
 from pydantic import ValidationError
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.background import drain
@@ -257,27 +259,79 @@ async def test_default_menu_button_is_english():
     assert bot.menu_buttons == [(None, "Play Sudoku", "https://sudoku.murik.dev")]
 
 
+def _update_in_language(language: Language) -> UserPreferencesUpdateRequest:
+    return UserPreferencesUpdateRequest.model_validate(preferences_in_language(language))
+
+
+async def _lock_waiters(session_factory: async_sessionmaker[AsyncSession]) -> int:
+    async with session_factory() as session:
+        waiting = await session.scalar(
+            text(
+                "SELECT count(*) FROM pg_stat_activity "
+                "WHERE datname = current_database() AND wait_event_type = 'Lock'"
+            ),
+        )
+    assert waiting is not None
+    return int(waiting)
+
+
+async def _until_waiting_on_a_lock_or_done(
+    session_factory: async_sessionmaker[AsyncSession],
+    task: asyncio.Task[None],
+) -> None:
+    # Postgres says nothing when a session starts waiting, so the test polls.
+    while True:
+        if task.done() or await _lock_waiters(session_factory) > 0:
+            return
+        await asyncio.sleep(0.01)
+
+
 @pytest.mark.asyncio
-async def test_language_change_compares_with_the_language_another_request_saved(
+async def test_overlapping_language_change_compares_with_the_language_the_first_saves(
     isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
 ):
-    bot = _MenuBot()
+    # The first PUT has read the row and not committed yet when the second one starts.
+    menu_bot = _MenuBot()
+    bot = cast(Bot, menu_bot)
     async with isolated_session_factory() as session:
         session.add(User(id=42, preferences={}))
         await session.commit()
+    first_holds_the_row = asyncio.Event()
+    release_first = asyncio.Event()
 
     async with isolated_session_factory() as first, isolated_session_factory() as second:
+        commit_first = first.commit
+
+        async def commit_first_after_release() -> None:
+            first_holds_the_row.set()
+            await asyncio.wait_for(release_first.wait(), timeout=3)
+            await commit_first()
+
+        monkeypatch.setattr(first, "commit", commit_first_after_release)
+
+        async def save_second() -> None:
+            await asyncio.wait_for(first_holds_the_row.wait(), timeout=3)
+            second_user = await require_user(second, 42)
+            await update_user_preferences(
+                second, second_user, _update_in_language(Language.en), bot
+            )
+
         first_user = await require_user(first, 42)
-        second_user = await require_user(second, 42)
-        belarusian = UserPreferencesUpdateRequest.model_validate(
-            preferences_in_language(Language.be)
+        first_save = asyncio.create_task(
+            update_user_preferences(first, first_user, _update_in_language(Language.be), bot),
         )
-        english = UserPreferencesUpdateRequest.model_validate(preferences_in_language(Language.en))
-        await update_user_preferences(first, first_user, belarusian, cast(Bot, bot))
-        await update_user_preferences(second, second_user, english, cast(Bot, bot))
+        second_save = asyncio.create_task(save_second())
+        await asyncio.wait_for(first_holds_the_row.wait(), timeout=3)
+        await asyncio.wait_for(
+            _until_waiting_on_a_lock_or_done(isolated_session_factory, second_save),
+            timeout=3,
+        )
+        release_first.set()
+        await asyncio.wait_for(asyncio.gather(first_save, second_save), timeout=5)
         await drain()
 
-    assert bot.menu_buttons == [
+    assert menu_bot.menu_buttons == [
         (42, "Гуляць у судоку", "https://sudoku.murik.dev"),
         (42, "Play Sudoku", "https://sudoku.murik.dev"),
     ]
