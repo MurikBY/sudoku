@@ -79,6 +79,27 @@
   color: var(--ink);
 }
 
+/* A party game: LOBBY · MEDIUM on the left. Only Lobby is a button, at least 44×44px. */
+.gazette-header-party {
+  display: inline-flex;
+  align-items: center;
+}
+
+.gazette-header-party-lobby {
+  padding-inline-end: 0;
+}
+
+.gazette-header-party-dot {
+  margin: 0 0.45em 0 0.35em;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  color: color-mix(in srgb, var(--muted-foreground) 50%, transparent);
+}
+
+.gazette-header-party-level {
+  padding-inline-start: 0;
+}
+
 .gazette-header-action:hover,
 .gazette-header-action[aria-expanded="true"] {
   color: var(--primary);

@@ -1,10 +1,13 @@
+import type { Ref } from "react";
+
 type LabeledMetricProps = {
   label: string;
   value: string | number;
   layout: "stacked" | "inline";
+  labelRef?: Ref<HTMLSpanElement>;
 };
 
-export function LabeledMetric({ label, value, layout }: LabeledMetricProps) {
+export function LabeledMetric({ label, value, layout, labelRef }: LabeledMetricProps) {
   if (layout === "stacked") {
     return (
       <div>
@@ -17,7 +20,9 @@ export function LabeledMetric({ label, value, layout }: LabeledMetricProps) {
   }
   return (
     <span>
-      <span className="text-muted-foreground">{label} </span>
+      <span ref={labelRef} className="text-muted-foreground">
+        {label}{" "}
+      </span>
       <span className="font-medium text-foreground">{value}</span>
     </span>
   );

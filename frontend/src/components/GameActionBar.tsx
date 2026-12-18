@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 
+import { useUiText } from "@/hooks/useUiText";
 import { cn } from "@/lib/classNames";
 
 type GameActionBarProps = {
@@ -140,19 +141,20 @@ export function GameActionBar({
   canUndo,
   disabled,
 }: GameActionBarProps) {
+  const { t } = useUiText();
   return (
     <div className="gazette-action-bar">
-      <ActionButton label="Hint" tap disabled={disabled || !canHint} onClick={onHint}>
+      <ActionButton label={t("act.hint")} tap disabled={disabled || !canHint} onClick={onHint}>
         <HintGlyph />
       </ActionButton>
-      <ActionButton label="Undo" tap disabled={disabled || !canUndo} onClick={onUndo}>
+      <ActionButton label={t("act.undo")} tap disabled={disabled || !canUndo} onClick={onUndo}>
         <UndoGlyph />
       </ActionButton>
-      <ActionButton label="Clear" tap disabled={disabled || !canClear} onClick={onClear}>
+      <ActionButton label={t("act.clear")} tap disabled={disabled || !canClear} onClick={onClear}>
         <EraserGlyph />
       </ActionButton>
       <ActionButton
-        label="Pencil"
+        label={t("act.pencil")}
         pressed={pencilActive}
         disabled={disabled}
         onClick={onTogglePencil}

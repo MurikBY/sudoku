@@ -47,6 +47,7 @@ export function PlayPage({
   onOpenPartyResults,
   mode,
 }: PlayPageProps) {
+  const { t } = useUiText();
   const play = usePlayPageState({ initialGame, assists, isPaused, onResume, onStatsRefresh, mode });
   const { board, session } = play;
   const { phase, game, error } = board;
@@ -87,7 +88,7 @@ export function PlayPage({
       )}
       {phase === "completing" && (
         <p className="flex flex-1 items-center justify-center font-display text-lg italic text-muted-foreground">
-          Checking solution…
+          {t("play.checking")}
         </p>
       )}
       <PlayCompletion

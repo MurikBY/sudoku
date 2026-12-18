@@ -438,7 +438,10 @@ html.dark .gazette-pad-key-sticky {
   line-height: 1;
 }
 
+/* min-width: 0 lets the row keep the toolbar's width, so scrollWidth shows an overflow. */
 .gazette-toolbar-row {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -625,7 +628,6 @@ html.dark .gazette-pad-key-sticky {
 
 .gazette-action-btn-active .gazette-action-btn-label {
   font-weight: 700;
-  letter-spacing: 0.06em;
   color: var(--primary);
 }
 
@@ -637,7 +639,7 @@ html.dark .gazette-pad-key-sticky {
   font-family: var(--font-mono);
   font-size: var(--type-label);
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 

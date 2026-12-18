@@ -1,6 +1,16 @@
-import { useEffect, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 
 import { LabeledMetric } from "@/components/LabeledMetric";
+import type { UiTextKey } from "@/content/uiText/en";
+import type { TemplateParams } from "@/content/uiText/fillTemplate";
+import { useTimeWordFit } from "@/hooks/useTimeWordFit";
+import { useUiText } from "@/hooks/useUiText";
 import { formatByNickname } from "@/lib/format/formatByNickname";
 import type { PlayMode } from "@/lib/play/playMode";
 
@@ -29,7 +39,9 @@ export function GameToolbar({
   stickyDigit,
   pencilActive,
 }: GameToolbarProps) {
+  const { t } = useUiText();
   const { shownHint, toggleModeHint } = useToolbarModeHint(stickyDigit, pencilActive);
+  const { observeRow, wordRef } = useTimeWordFit();
 
   if (mode.kind === "analysis") {
     return (
@@ -43,11 +55,11 @@ export function GameToolbar({
 
   return (
     <div className="gazette-toolbar">
-      <div className="gazette-toolbar-row">
+      <div ref={observeRow} className="gazette-toolbar-row">
         <ToolbarModeSlot>
           {stickyDigit !== null && (
             <ToolbarModeButton
-              label={`Sticky digit ${stickyDigit}`}
+              label={t("play.stickyAria", { n: stickyDigit })}
               expanded={shownHint === "sticky"}
               onToggle={() => toggleModeHint("sticky")}
             >
@@ -59,6 +71,7 @@ export function GameToolbar({
           ·
         </span>
         <ToolbarMetrics
+          timeWordRef={wordRef}
           showTime={mode.kind === "solo"}
           time={isPaused ? `${formattedElapsed} ‖` : formattedElapsed}
           showMistakes={showMistakes}
@@ -71,7 +84,7 @@ export function GameToolbar({
         <ToolbarModeSlot>
           {pencilActive && (
             <ToolbarModeButton
-              label="Pencil mode"
+              label={t("play.pencilAria")}
               expanded={shownHint === "pencil"}
               onToggle={() => toggleModeHint("pencil")}
             >
@@ -87,7 +100,7 @@ export function GameToolbar({
           role="status"
           aria-live="polite"
         >
-          {toolbarModeHintText(shownHint, stickyDigit)}
+          {t(...toolbarModeHintMessage(shownHint, stickyDigit))}
         </p>
       )}
     </div>
@@ -126,6 +139,7 @@ function ToolbarDot() {
 }
 
 type ToolbarMetricsProps = {
+  timeWordRef: Ref<HTMLSpanElement>;
   showTime: boolean;
   time: string;
   showMistakes: boolean;
@@ -134,23 +148,27 @@ type ToolbarMetricsProps = {
 };
 
 function ToolbarMetrics({
+  timeWordRef,
   showTime,
   time,
   showMistakes,
   mistakesCount,
   hintsCount,
 }: ToolbarMetricsProps) {
+  const { t } = useUiText();
   return (
     <>
-      {showTime && <LabeledMetric layout="inline" label="time" value={time} />}
+      {showTime && (
+        <LabeledMetric layout="inline" label={t("play.time")} value={time} labelRef={timeWordRef} />
+      )}
       {showMistakes && (
         <>
           {showTime && <ToolbarDot />}
-          <LabeledMetric layout="inline" label="mistakes" value={mistakesCount} />
+          <LabeledMetric layout="inline" label={t("play.mistakes")} value={mistakesCount} />
         </>
       )}
       <ToolbarDot />
-      <LabeledMetric layout="inline" label="hints" value={hintsCount} />
+      <LabeledMetric layout="inline" label={t("play.hints")} value={hintsCount} />
     </>
   );
 }
@@ -169,14 +187,17 @@ function visibleToolbarModeHint(
   return null;
 }
 
-function toolbarModeHintText(modeHint: ToolbarModeHint, stickyDigit: number | null): string {
+function toolbarModeHintMessage(
+  modeHint: ToolbarModeHint,
+  stickyDigit: number | null,
+): [UiTextKey, TemplateParams] {
   if (modeHint === "sticky") {
     if (stickyDigit === null) {
       throw new Error("stickyDigit required for sticky toolbar hint");
     }
-    return `Sticky ${stickyDigit} – tap empty cells to place it.`;
+    return ["play.stickyHint", { n: stickyDigit }];
   }
-  return "Pencil – taps add notes, not digits.";
+  return ["play.pencilHint", {}];
 }
 
 function stopToolbarHintPointer(event: ReactPointerEvent<HTMLElement>) {

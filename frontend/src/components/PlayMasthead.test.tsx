@@ -5,11 +5,17 @@ import { describe, expect, it, vi } from "vitest";
 
 import { PlayMasthead } from "@/components/PlayMasthead";
 import type { PlayMode } from "@/lib/play/playMode";
+import type { Language } from "@/lib/i18n/language";
 import { renderWithQueryClient } from "@/test/renderWithQueryClient";
 
 const SOLO: PlayMode = { kind: "solo" };
 
-function renderMasthead(mode: PlayMode, isPartyGame: boolean, isPlaying = true) {
+function renderMasthead(
+  mode: PlayMode,
+  isPartyGame: boolean,
+  isPlaying = true,
+  language: Language = "en",
+) {
   return renderWithQueryClient(
     <PlayMasthead
       mode={mode}
@@ -22,7 +28,7 @@ function renderMasthead(mode: PlayMode, isPartyGame: boolean, isPlaying = true) 
       onToggleLobby={vi.fn()}
       onTogglePause={vi.fn()}
     />,
-    "en",
+    language,
   );
 }
 
@@ -45,15 +51,37 @@ describe("PlayMasthead", () => {
     expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
   });
 
-  it("moves the level to the middle while Lobby takes the left of a party game", () => {
+  it("puts Lobby, a dot and the level on the left of a party game and leaves the middle empty", () => {
     const { container } = renderMasthead(SOLO, true);
 
-    expect(
-      within(slot(container, "gazette-header-left")).getByRole("button", { name: "Lobby" }),
-    ).toBeInTheDocument();
-    expect(within(slot(container, "gazette-header-title")).getByRole("heading")).toHaveTextContent(
-      "Medium",
-    );
+    const left = slot(container, "gazette-header-left");
+    expect(left).toHaveTextContent("Lobby·Medium");
+    expect(within(left).getByRole("button")).toHaveTextContent(/^Lobby$/);
+    expect(within(left).getByRole("heading")).toHaveTextContent("Medium");
+    expect(slot(container, "gazette-header-title")).toBeEmptyDOMElement();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+  });
+
+  it("sets the party header the same way in Belarusian", () => {
+    const { container } = renderMasthead(SOLO, true, true, "be");
+
+    const left = slot(container, "gazette-header-left");
+    expect(within(left).getByRole("button", { name: "Лобі" })).toBeInTheDocument();
+    expect(within(left).getByRole("heading")).toHaveTextContent("Сярэдні");
+    expect(slot(container, "gazette-header-title")).toBeEmptyDOMElement();
+    expect(screen.getByRole("button", { name: "Паўза" })).toBeInTheDocument();
+  });
+
+  it("names the analysis screen in the interface language", () => {
+    const analysis: PlayMode = {
+      kind: "analysis",
+      solverDisplayName: "anna",
+      onSolved: vi.fn(),
+      onBackToReview: vi.fn(),
+    };
+    const { container } = renderMasthead(analysis, false, true, "uk");
+
+    expect(slot(container, "gazette-header-title")).toHaveTextContent("Режим аналізу");
   });
 
   it("keeps the level on the left of a finished party game, which has no Lobby", () => {

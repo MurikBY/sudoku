@@ -19,39 +19,47 @@ type PlayMastheadProps = {
 
 // Lobby and Pause belong to a game in progress; a lesson, an analysis, or a finished game has none.
 export function PlayMasthead(props: PlayMastheadProps) {
+  const { t } = useUiText();
   if (props.mode.kind === "lesson") {
     return <ScreenHeader title={lessonHudTitle(props.lessonTechnique)} />;
   }
   if (props.mode.kind === "analysis") {
-    return <ScreenHeader title="Analysis mode" />;
+    return <ScreenHeader title={t("play.analysis")} />;
   }
   return <GameMasthead {...props} />;
 }
 
-// The level is a small label: on the left, or in the middle while Lobby takes the left.
+// The level is a small label on the left. A party game in progress puts Lobby before it,
+// so the middle stays empty in every language.
 function GameMasthead(props: PlayMastheadProps) {
   const { t } = useUiText();
-  const level = (
-    <h1 className="gazette-header-label">{t(DIFFICULTY_LABEL_KEY[props.difficulty])}</h1>
-  );
-  const lobby = props.isPlaying && props.isPartyGame && (
-    <button
-      type="button"
-      className="gazette-header-action"
-      aria-expanded={props.lobbyOpen}
-      onClick={props.onToggleLobby}
-    >
-      Lobby
-    </button>
-  );
+  const levelText = t(DIFFICULTY_LABEL_KEY[props.difficulty]);
+  const left =
+    props.isPlaying && props.isPartyGame ? (
+      <div className="gazette-header-party">
+        <button
+          type="button"
+          className="gazette-header-action gazette-header-party-lobby"
+          aria-expanded={props.lobbyOpen}
+          onClick={props.onToggleLobby}
+        >
+          {t("play.lobby")}
+        </button>
+        <span className="gazette-header-party-dot" aria-hidden="true">
+          ·
+        </span>
+        <h1 className="gazette-header-label gazette-header-party-level">{levelText}</h1>
+      </div>
+    ) : (
+      <h1 className="gazette-header-label">{levelText}</h1>
+    );
   return (
     <ScreenHeader
-      title={lobby ? level : undefined}
-      left={lobby || level}
+      left={left}
       right={
         props.isPlaying && (
           <button type="button" className="gazette-header-action" onClick={props.onTogglePause}>
-            {props.isPaused ? "Resume" : "Pause"}
+            {props.isPaused ? t("play.resume") : t("play.pause")}
           </button>
         )
       }

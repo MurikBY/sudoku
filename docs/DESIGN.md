@@ -89,9 +89,14 @@ Every screen except Home opens with `ScreenHeader` (`components/ScreenHeader.tsx
 
 - The title is `--type-title` and never wraps or truncates. The side columns are `1fr`, so a side action wider than its half of the free space moves the title over instead of covering it.
 - A side action is `.gazette-header-action`: uppercase, `--type-body`, semibold, muted, at least 44×44px.
-- A game has no big title: its level is `.gazette-header-label`, set like a side action but in ink, on the left. In a party game `Lobby` takes the left, so the level sits in the middle. A lesson and an analysis keep a title.
+- A game has no big title: its level is `.gazette-header-label`, set like a side action but in ink, on the left. A party game in progress puts `Lobby`, a muted dot, and the level together on the left (`LOBBY · MEDIUM`): only `Lobby` is a button, and the middle stays empty in every language. A party game that is being checked or is finished shows the level alone, as solo does. A lesson and an analysis keep a title.
 - My Stats puts its `Stats · Games` tabs where the title goes. A party name is the header's second row.
 - Guide and Learning have no side action: the language is picked in Settings.
+
+## Game
+
+- The counters row under the header is `time · mistakes · hints`, with the sticky digit and pencil slots at its ends. When the row is wider than its box with the word `time` shown, that word is hidden from the eye (`sr-only`) and the time stays; a screen reader still reads it. The row is measured again after every render and every change of its width, so the word comes back once there is room. There are no breakpoints per language, and the slots and the other words do not change.
+- The bottom bar labels `Hint`, `Undo`, `Clear`, `Pencil` are uppercase `--type-label` with `0.06em` tracking in every language. The pressed `Pencil` is bold, in `--play-accent`.
 
 ## Settings
 
