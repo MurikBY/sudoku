@@ -67,7 +67,7 @@ export const EN_UI_TEXT = {
   "done.rating": "Rating",
   "done.party": "Party results",
   "done.entered": "Entered {level} rating at #{rank}",
-  "done.moved": "Moved to #{rank} in {level} rating (from #{prev})",
+  "done.moved": "Moved to #{rank} in {level} rating (from #{prev})",
   "done.notRatedMistakes": "With mistakes – not rated",
   "done.notRatedHints": "With hints – not rated",
   "done.notRatedBoth": "With mistakes and hints – not rated",

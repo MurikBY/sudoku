@@ -69,7 +69,7 @@ export const BE_UI_TEXT: Record<UiTextKey, string> = {
   "done.rating": "Рэйтынг",
   "done.party": "Вынікі партыі",
   "done.entered": "Вы ў рэйтынгу «{level}»: #{rank}",
-  "done.moved": "Рэйтынг «{level}»: #{rank} (было #{prev})",
+  "done.moved": "Рэйтынг «{level}»: #{rank} (было #{prev})",
   "done.notRatedMistakes": "З памылкамі – без рэйтынгу",
   "done.notRatedHints": "З падказкамі – без рэйтынгу",
   "done.notRatedBoth": "З памылкамі і падказкамі – без рэйтынгу",

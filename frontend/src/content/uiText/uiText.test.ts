@@ -37,6 +37,12 @@ describe("ui text dictionaries", () => {
       expect(empty, language).toEqual([]);
     }
   });
+
+  it("join the previous rating place to its word, so «#7)» never wraps alone", () => {
+    for (const [language, dictionary] of Object.entries(DICTIONARIES)) {
+      expect(dictionary["done.moved"], language).toMatch(/\u00a0#\{prev\}\)$/);
+    }
+  });
 });
 
 describe("uiText", () => {
